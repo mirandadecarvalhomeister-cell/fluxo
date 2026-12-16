@@ -1,7 +1,6 @@
 import React from 'react';
 import { useApp } from './store/AppContext';
 import Auth from './components/Auth';
-import { Logo } from './components/Brand';
 import GuestGate from './components/GuestGate';
 import IconSprite from './components/Icon';
 import ModalHost from './components/ModalHost';
@@ -20,8 +19,13 @@ export default function App() {
     <>
       <IconSprite />
       {!ready ? (
-        <div className="boot" role="status" aria-live="polite" aria-label="Carregando Fluxo">
-          <span className="logo-word boot-word">FLUXO</span>
+        <div className="boot" role="status" aria-live="polite" aria-label="Carregando">
+          <div className="boot-orbs" aria-hidden="true">
+            <span className="boot-orb" />
+            <span className="boot-orb" />
+            <span className="boot-orb" />
+          </div>
+          <p className="boot-label">carregando</p>
         </div>
       ) : recovery ? (
         <ResetPassword />
