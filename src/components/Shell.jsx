@@ -8,7 +8,6 @@ import Connections from './Connections';
 import Feed from './Feed';
 import { Icon } from './Icon';
 import Messages from './Messages';
-import NavArt from './NavArt';
 import Profile from './Profile';
 import SidePanel from './SidePanel';
 
@@ -19,6 +18,15 @@ const NAV = [
   ['conexoes', 'Conexões', 'orbit'],
 ];
 
+// Bottom bar mobile web (P1): ordem e itens solicitados. Conexões segue acessível na navegação lateral e no topo mobile.
+const MOBILE_NAV = [
+  { key: 'feed', label: 'Feed', icon: 'feed', type: 'route' },
+  { key: 'buscar', label: 'Buscar', icon: 'search', type: 'action' },
+  { key: 'criar', label: 'Criar', icon: 'plus', type: 'action' },
+  { key: 'mensagens', label: 'Mensagens', icon: 'chat', type: 'route' },
+  { key: 'perfil', label: 'Perfil', icon: 'user', type: 'route' },
+];
+
 const TITLES = {
   feed: 'Feed',
   perfil: 'Perfil',
@@ -26,7 +34,6 @@ const TITLES = {
   conexoes: 'Conexões',
   comunidade: 'Comunidade',
 };
-
 // Ordem das abas para a navegação por deslize horizontal no mobile.
 const SWIPE_ORDER = NAV.map(([key]) => key);
 // Não inicia o gesto em campos de digitação, vídeos ou áreas marcadas.
@@ -156,7 +163,7 @@ export default function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [actions]);
 
-  // Deslizar para o lado troca de aba (Feed ⇄ Perfil ⇄ Mensagens ⇄ Conexões).
+  // Deslizar para o lado troca de aba entre rotas principais (mobile web).
   // O gesto fica desativado sobre carrosséis, listas horizontais, campos e
   // dentro de uma conversa aberta.
   const swipeStart = useRef(null);
@@ -283,7 +290,7 @@ export default function Shell() {
         actions.go(key);
       }}
     >
-      <NavArt name={icon} />
+      <span className="nav-ic" aria-hidden="true"><Icon name={icon} /></span>
       <span>{label}</span>
       {key === 'mensagens' && unread ? <span className="badge">{unread}</span> : null}
     </a>
@@ -399,7 +406,45 @@ export default function Shell() {
         </aside>
       </div>
       <nav className="tabbar" aria-label="Navegação">
-        {NAV.map(navLink)}
+        {MOBILE_NAV.map((item) => {
+          if (item.type === 'action') {
+            const isCreate = item.key === 'criar';
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={isCreate ? 'tabbar-action tabbar-create' : 'tabbar-action'}
+                onClick={isCreate ? compose : actions.openSearch}
+                aria-label={isCreate ? 'Criar publicação' : 'Buscar no Fluxo'}
+                title={isCreate ? 'Criar publicação' : 'Buscar'}
+              >
+                <span className={isCreate ? 'tabbar-create-icon' : 'tabbar-icon'}>
+                  <Icon name={item.icon} />
+                </span>
+                <span className="tabbar-label">{item.label}</span>
+              </button>
+            );
+          }
+          const active = ui.route === item.key;
+          return (
+            <a
+              key={item.key}
+              href={`#${item.key}`}
+              className={active ? 'on' : ''}
+              aria-current={active ? 'page' : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                actions.go(item.key);
+              }}
+            >
+              <span className="tabbar-icon">
+                <Icon name={item.icon} />
+                {item.key === 'mensagens' && unread ? <span className="badge">{unread}</span> : null}
+              </span>
+              <span className="tabbar-label">{item.label}</span>
+            </a>
+          );
+        })}
       </nav>
     </>
   );

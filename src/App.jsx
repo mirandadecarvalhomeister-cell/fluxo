@@ -20,9 +20,8 @@ export default function App() {
     <>
       <IconSprite />
       {!ready ? (
-        <div className="boot" role="status" aria-live="polite">
-          <Logo size={44} />
-          <span className="muted sm">Entrando no fluxo…</span>
+        <div className="boot" role="status" aria-live="polite" aria-label="Carregando Fluxo">
+          <span className="logo-word boot-word">FLUXO</span>
         </div>
       ) : recovery ? (
         <ResetPassword />

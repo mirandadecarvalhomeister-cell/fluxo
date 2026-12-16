@@ -769,7 +769,11 @@ function Room({ channel }) {
 export default function Connections() {
   const { data, ui, actions } = useApp();
   const [section, setSection] = useState('ao-vivo');
-  const enigmaProgress = readEnigmaProgress();
+  const [enigmaProgress, setEnigmaProgress] = useState(() => readEnigmaProgress());
+
+  useEffect(() => {
+    if (!ui?.enigmasOpen) setEnigmaProgress(readEnigmaProgress());
+  }, [ui?.enigmasOpen]);
   const currentRoom = ui.room ? data.chans.find((c) => c.id === ui.room) : null;
   const missingRoom = Boolean(ui.room && !currentRoom);
   const actionsRef = useRef(actions);

@@ -9,11 +9,9 @@ import { TagText, Verified } from './Brand';
 import ChatPicker from './ChatPicker';
 import { Icon } from './Icon';
 import { VideoViewer } from './VideoPlayer';
-import AnimatedEmoji from './AnimatedEmoji';
 import EmojiText from './EmojiText';
 import AudioPlayer from './AudioPlayer';
 import VoiceRecorder from './VoiceRecorder';
-import { hasAnimatedEmoji } from '../lib/animatedEmoji';
 
 // Mensagens formadas só por emojis aparecem grandes já no campo de digitação.
 const ONLY_EMOJI_RE = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\s]+$/u;
@@ -398,21 +396,16 @@ function Attachment({ attachment, onOpen, onForward, onOpenArena, sender }) {
   );
 }
 
-// Texto com emojis animados do Noto inline (links continuam funcionando via TagText).
+// Texto da mensagem (links/menções clicáveis). Emojis ficam como texto normal.
 function MessageText({ text }) {
   const value = String(text || '');
   const onlyEmoji = ONLY_EMOJI_RE.test(value.trim());
-  const parts = value.split(/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu);
-  const size = onlyEmoji ? 40 : 21;
   return (
     <span className={onlyEmoji ? 'msg-emoji-only' : undefined}>
-      {parts.map((part, i) => hasAnimatedEmoji(part)
-        ? <AnimatedEmoji key={i} emoji={part} size={size} />
-        : <TagText key={i} text={part} links />)}
+      <TagText text={value} links />
     </span>
   );
 }
-
 function ChatMessage({ message, index, chat, author, onMenu, onOpenMedia, onForward }) {
   const { actions } = useApp();
   const [revealed, setRevealed] = useState(false);
