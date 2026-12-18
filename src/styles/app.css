@@ -94,7 +94,7 @@ textarea.in{resize:vertical;min-height:44px}
 .seg button:hover{color:var(--fg)}
 .seg button:active{transform:scale(.98)}
 .seg button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
-.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:2px 0 18px;padding:0 2px}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:4px 0 24px;padding:0 2px}
 
 /* avatar + ring */
 .av{width:var(--s,40px);height:var(--s,40px);border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:inline-grid;place-items:center;color:#fff;font:700 calc(var(--s,40px)*.38) var(--f-display);overflow:hidden;flex:none}
@@ -106,16 +106,16 @@ textarea.in{resize:vertical;min-height:44px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--surface)}
 
 /* shell */
-.app{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;align-items:start}
+.app{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:248px minmax(0,1fr);gap:32px;align-items:start}
 .app.has-side{grid-template-columns:248px minmax(0,640px) 320px;justify-content:space-between}
-.rail{position:sticky;top:14px;display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 28px);padding:14px 12px;border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,var(--bg));border:1px solid color-mix(in srgb,var(--line) 82%,transparent);backdrop-filter:blur(10px)}
+.rail{position:sticky;top:14px;display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 28px);padding:16px 14px;border-radius:24px;background:color-mix(in srgb,var(--surface) 90%,var(--bg));border:1px solid color-mix(in srgb,var(--line) 82%,transparent);backdrop-filter:blur(10px)}
 .logo{display:flex;align-items:center;gap:10px;font:800 1.55rem var(--f-display);letter-spacing:.04em;padding:5px 10px;width:fit-content;color:var(--fg);background:transparent;border:0;border-radius:0;box-shadow:none}
 .logo-word{font:inherit;font-weight:800;line-height:1;color:var(--fg)}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .logo-word{background:linear-gradient(100deg,var(--grad-a),var(--grad-b) 55%,var(--grad-c));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 }
-.nav{display:grid;gap:6px;margin-top:6px}
-.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;font-weight:600;font-size:15px;line-height:1.2;color:var(--muted);position:relative;border:1px solid transparent;background:transparent;min-height:46px;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.nav{display:grid;gap:8px;margin-top:8px}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;line-height:1.2;color:var(--muted);position:relative;border:1px solid transparent;background:transparent;min-height:48px;transition:background .18s ease,color .18s ease,border-color .18s ease}
 .nav-ic{width:22px;height:22px;display:grid;place-items:center;flex:none;color:color-mix(in srgb,var(--fg) 68%,var(--muted));transition:color .18s ease}
 .nav a .ic{width:22px;height:22px;stroke-width:1.8}
 .nav a:hover{background:color-mix(in srgb,var(--accent) 7%,transparent);border-color:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--fg)}
@@ -128,7 +128,7 @@ textarea.in{resize:vertical;min-height:44px}
 .rail .spacer{flex:1}
 .me-mini{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
 .mobtop,.tabbar{display:none}
-#side{display:grid;gap:16px;position:sticky;top:14px}
+#side{display:grid;gap:20px;position:sticky;top:14px}
 .srow{display:flex;align-items:center;gap:10px;padding:8px 0;width:100%}
 .srow.link:hover{opacity:.85}
 .cthumb{width:40px;height:40px;border-radius:12px;background-size:cover;background-position:center;flex:none}
@@ -161,15 +161,15 @@ textarea.in{resize:vertical;min-height:44px}
 .reset-page .logo{padding:7px 12px}
 
 /* composer + posts */
-.composer{padding:18px;margin-bottom:18px;display:grid;gap:12px;border-radius:22px}
+.composer{padding:20px;margin-bottom:22px;display:grid;gap:14px;border-radius:22px}
 .composer textarea{border:0;background:transparent;padding:10px 4px;resize:none;width:100%;min-height:56px}
 .composer textarea:focus{outline:none}
 .comp-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
 .cprev{position:relative;border-radius:14px;overflow:hidden;max-height:300px}
 .cprev img,.cprev video{width:100%;max-height:300px;object-fit:cover;display:block}
 .cprev .x{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
-.posts{display:grid;gap:16px}
-.post{padding:18px;border-radius:22px}
+.posts{display:grid;gap:20px}
+.post{padding:20px;border-radius:22px}
 .post:not(.post-detail){cursor:pointer}
 .post-detail{border:0;box-shadow:none;background:transparent;padding:46px 20px 22px}
 .post-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -376,7 +376,7 @@ video.media-video{display:block;width:auto;height:auto;max-width:100%;max-height
 .ptabs button{padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;border-radius:10px 10px 0 0;transition:color .16s ease,background .16s ease,border-color .16s ease}
 .ptabs button:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .ptabs button.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:24px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin-bottom:24px}
 .comm{overflow:hidden;display:flex;flex-direction:column;border-radius:20px;transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
 .comm:hover{transform:translateY(-2px);box-shadow:0 18px 40px -28px rgba(0,0,0,.35)}
 .ccover{height:110px;background-size:cover;background-position:center;position:relative}
@@ -402,7 +402,7 @@ video.media-video{display:block;width:auto;height:auto;max-width:100%;max-height
 .sheet h2{font-size:1.35rem;margin-bottom:14px;letter-spacing:-.01em}
 .sheet .x{position:absolute;right:14px;top:14px;z-index:2}
 .sheet .mcover{height:150px;background-size:cover;background-position:center}
-.sheet .mbody{padding:22px 24px 26px;display:grid;gap:16px}
+.sheet .mbody{padding:24px 26px 28px;display:grid;gap:18px}
 .mrow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches button{width:52px;height:36px;border-radius:10px;background-size:cover;border:3px solid transparent}
@@ -1238,9 +1238,9 @@ mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;b
 
 /* Feed mais amplo e imersivo. */
 .app{max-width:1320px}
-.app.has-side{grid-template-columns:224px minmax(0,1fr) 292px}
-.posts{gap:16px}
-.post{padding:18px 20px;border-radius:22px}
+.app.has-side{grid-template-columns:236px minmax(0,1fr) 300px}
+.posts{gap:20px}
+.post{padding:20px 22px;border-radius:22px}
 .post .media,.post .carousel{border-radius:12px}
 .media img,.media video{max-height:min(92vh,980px)}
 .views-row{display:flex;justify-content:flex-end;padding:2px 0 7px}
@@ -1530,12 +1530,12 @@ mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;b
   #toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
   /* Feed imersivo. */
-  .mobtop{padding:0 2px 9px}
-  .posts{gap:9px}
-  .post{padding:12px 10px 9px;border-radius:12px}
+  .mobtop{padding:0 2px 11px}
+  .posts{gap:12px}
+  .post{padding:14px 12px 12px;border-radius:12px}
   .post .media,.post .carousel{border-radius:10px}
   .media img,.media video{max-height:74dvh}
-  .pagehead{margin:2px 0 10px}
+  .pagehead{margin:4px 0 14px}
   .pagehead h1{font-size:1.35rem}
 
   /* Conversa em tela cheia, edge-to-edge. */

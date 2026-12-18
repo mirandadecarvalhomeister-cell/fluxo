@@ -343,21 +343,30 @@ function Lobby({ arena, onLeave, notify }) {
 
 function PlayerResultRow({ player }) {
   return (
-    <tr className={player.isWinner ? 'winner' : ''}>
-      <td>#{player.rank || '-'}</td>
-      <td>
-        <span className="arena-result-name">
-          <Avatar
-            user={{ id: player.id, name: player.name, handle: player.handle, avatar: player.avatar }}
-            size={26}
-          />
-          {player.name}
+    <div className={`arena-result-row${player.isWinner ? ' winner' : ''}`}>
+      <span className="arena-result-pos">#{player.rank || '-'}</span>
+      <span className="arena-result-name">
+        <Avatar
+          user={{ id: player.id, name: player.name, handle: player.handle, avatar: player.avatar }}
+          size={26}
+        />
+        {player.name}
+      </span>
+      <span className="arena-result-metrics">
+        <span>
+          <b>{player.kills || 0}</b>
+          <small>Abates</small>
         </span>
-      </td>
-      <td>{player.kills || 0}</td>
-      <td>{fmt(player.damage || 0)}</td>
-      <td>{clock(player.survivedMs || 0)}</td>
-    </tr>
+        <span>
+          <b>{fmt(player.damage || 0)}</b>
+          <small>Dano</small>
+        </span>
+        <span>
+          <b>{clock(player.survivedMs || 0)}</b>
+          <small>Tempo</small>
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -409,26 +418,14 @@ function ResultOverlay({ result, view, isHost, saved, onShare, onRematch, onLeav
           </div>
         </div>
 
-        <div className="arena-result-table">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Jogador</th>
-                <th>Abates</th>
-                <th>Dano</th>
-                <th>Tempo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(result?.players || [])
-                .slice()
-                .sort((a, b) => (a.rank || 99) - (b.rank || 99))
-                .map((player) => (
-                  <PlayerResultRow key={`${player.id}-${player.rank}`} player={player} />
-                ))}
-            </tbody>
-          </table>
+        <div className="arena-result-list">
+          <p className="arena-result-list-title">Classificação</p>
+          {(result?.players || [])
+            .slice()
+            .sort((a, b) => (a.rank || 99) - (b.rank || 99))
+            .map((player) => (
+              <PlayerResultRow key={`${player.id}-${player.rank}`} player={player} />
+            ))}
         </div>
 
         <div className="row wrap arena-result-actions">
