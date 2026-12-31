@@ -139,7 +139,7 @@ export function Support({profile,signed,onSign,onActive}){
   <small>ASSINATURA MENSAL{promo&&' · PROMOÇÃO'}</small>
   <b>{money(amount)} <em>/ mês</em></b>
   <span>A cobrança será mensal. Você poderá cancelar quando quiser.</span>
-  {promo&&<span>Após a promoção, <b>R$ 49,90 por mês</b>.</span>}
+  {promo&&<span>Quem assina agora continua em {money(amount)} enquanto mantiver a assinatura. Após a promoção, novas assinaturas custam <b>R$ 49,90 por mês</b>.</span>}
  </div>
  {(profile?.supporter||plan?.supporter)&&<strong>Adorno ativo na sua conta</strong>}
  {plan?.test&&<p className="rz-wait">Modo de teste: nenhum valor real é cobrado.</p>}

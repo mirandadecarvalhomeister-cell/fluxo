@@ -1,6 +1,6 @@
 # Apoiador de Rank Zero
 
-Assinatura com cobrança mensal de R$ 19,90 durante a promoção e preço mensal posterior de R$ 49,90. O assinante pode cancelar quando quiser, pela própria página de apoio. A duração da promoção ainda não foi definida. A moldura é liberada na primeira fatura paga e é permanente: continua na conta depois do cancelamento.
+Assinatura com cobrança mensal de R$ 19,90 durante a promoção e preço mensal posterior de R$ 49,90. O assinante pode cancelar quando quiser, pela própria página de apoio. A duração da promoção ainda não foi definida. Quem assina na promoção continua em R$ 19,90 enquanto mantiver a assinatura; o novo preço vale só para novas assinaturas. A moldura é liberada na primeira fatura paga e é permanente: continua na conta depois do cancelamento.
 
 Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas em breve" e não cobra ninguém.
 
