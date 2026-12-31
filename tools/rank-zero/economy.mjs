@@ -25,12 +25,15 @@ export function economy(html) {
   patch('player.gold += 6;', 'globalThis.rzEvent("crab");player.gold += 6;')
   patch('A.completed.add(t.id),A.unspent+=e','globalThis.rzEvent("quest",t.id),A.completed.add(t.id),A.unspent+=e')
   patch('M+=a.complete(R)','M+=((value)=>{if(value)globalThis.rzEvent("hunt",R);return value})(a.complete(R))')
-  patch('return rzPortalPayout(o,l,D,N)','globalThis.rzEvent("portal",A,String(t.forgeId??t.seed),o.species.length,o.mini.length,l,D,N);return rzPortalPayout(o,l,D,N)')
+  patch('const award=rzPortalPayout(o,l,D,N)','globalThis.rzEvent("portal",A,String(t.forgeId??t.seed),o.species.length,o.mini.length,l,D,N);const award=rzPortalPayout(o,l,D,N)')
   patch('K.done&&(b(X),t(Math.round(Y0[X.rank].gold','K.done&&(globalThis.rzEvent("rift",X.rank,String(X.book?.forgeId??X.book?.seed??(X.x+"_"+X.y+"_"+X.age))),b(X),t(Math.round(Y0[X.rank].gold')
   for(const [token,item] of [
     ['A.gold-=e}else if(t!=="lunar")','t'],['A.gold-=Y1','"lunar"'],['A.gold-=e.cost','o'],
-    ['A.gold-=fB','"guild"'],['player.gold -= fee;','"boat"'],['p.gold -= price;','slot'],
-    ['p.gold -= cutPrice;','"cut"'],['p.gold -= dyePrice;','"dye"']
+    ['A.gold-=fB','"guild"'],['player.gold -= fee;','"boat"'],['p.gold -= pickPrice;','"pick"']
   ])patch(token,'globalThis.rzEvent("spend",'+item+'),'+token)
+  patch("p.gold += gold2;",'globalThis.rzEvent("classGift",p.role);p.gold += gold2;')
+  patch("p.gold -= c2.gold;",'if(c2.gold===35)globalThis.rzEvent("spend","botas");p.gold -= c2.gold;')
+  patch('if (!m.pick) p.gold += pickPrice;', 'if (!m.pick){globalThis.rzEvent("pickGift");p.gold += pickPrice;}')
+  patch('&& !m.pick) p.gold += pickPrice;', '&& !m.pick){globalThis.rzEvent("pickGift");p.gold += pickPrice;}')
   return html
 }

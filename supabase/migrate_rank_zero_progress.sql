@@ -35,7 +35,7 @@ declare
  prior jsonb:=(before_doc->>slot)::jsonb;
  hero jsonb:=(doc->>slot)::jsonb;
  events jsonb:=coalesce((doc->>'rank-zero:events')::jsonb,'[]');
- farm constant jsonb:='[[2,9,30,16,14,10],[3,11,35,19,16,12],[4,11,38,20,18,13],[5,13,44,23,20,15],[3,11,36,19,17,12],[4,12,40,21,19,13],[6,13,45,24,21,15],[2,10,33,18,15,11],[5,12,41,22,19,14],[6,13,44,24,21,15],[5,12,40,22,19,13],[5,13,43,23,20,14],[1,6,19,10,9,6],[1,7,23,12,11,8],[1,6,19,10,9,6],[1,7,23,12,11,8],[1,6,19,10,9,6],[1,7,23,12,11,8],[2,9,31,17,14,10],[2,9,28,15,13,9],[2,9,30,16,14,10],[3,11,35,19,17,12],[4,11,37,20,17,12],[5,12,41,22,19,14],[6,14,46,25,22,15],[6,13,45,24,21,15],[6,14,45,24,21,15],[1,7,24,13,11,8],[1,8,25,13,12,8],[1,7,23,12,11,8],[1,7,25,13,12,8],[7,15,49,26,23,16],[8,16,52,28,24,17],[9,17,57,30,26,19],[9,17,58,31,27,19],[11,19,62,33,29,21],[12,20,66,35,31,22],[13,21,70,37,33,23],[13,21,70,38,33,23],[14,21,70,38,33,23],[12,21,69,37,32,23],[15,21,70,38,33,23],[7,15,49,26,23,16],[7,15,50,27,23,17],[8,16,55,29,25,18],[9,17,58,31,27,19],[10,18,61,33,29,20],[11,19,65,34,30,22],[12,21,69,37,32,23],[13,21,70,38,33,23],[14,21,70,38,33,23],[12,20,66,35,31,22],[14,21,70,38,33,23],[7,15,51,27,24,17],[8,16,53,28,25,18],[9,17,57,31,27,19],[10,18,60,32,28,20],[11,19,64,34,30,21],[12,20,68,36,32,23],[13,21,70,38,33,23],[14,21,70,38,33,23],[14,21,70,38,33,23],[8,16,52,28,24,17],[10,18,60,32,28,20],[10,18,61,32,28,20],[13,21,70,37,33,23],[7,15,50,27,23,17],[10,18,60,32,28,20],[10,19,62,33,29,21],[13,21,70,38,33,23],[11,19,64,34,30,21],[14,21,70,38,33,23],[11,20,65,35,30,22],[15,21,70,38,33,23]]';
+ farm constant jsonb:='[[2,2,6,3,3,2],[3,2,7,4,4,2],[4,3,8,4,4,3],[5,3,9,4,4,3],[3,2,7,4,4,2],[4,3,8,4,4,3],[6,3,9,4,4,3],[2,2,7,3,3,2],[5,3,8,4,4,3],[6,3,9,4,4,3],[5,3,8,4,4,3],[5,3,9,4,4,3],[1,1,4,2,2,1],[1,2,5,2,2,2],[1,1,4,2,2,1],[1,2,5,2,2,2],[1,1,4,2,2,1],[1,2,5,2,2,2],[2,2,6,3,3,2],[2,2,6,3,3,2],[2,2,6,3,3,2],[3,2,7,4,4,2],[4,2,7,4,4,2],[5,3,8,4,4,3],[6,3,9,5,5,3],[6,3,9,4,4,3],[6,3,9,5,5,3],[1,2,5,2,2,2],[1,2,5,3,3,2],[1,2,5,2,2,2],[1,2,5,2,2,2],[7,3,10,5,5,3],[8,3,10,5,5,3],[9,4,11,6,6,4],[9,4,12,6,6,4],[11,4,12,6,6,4],[12,4,13,7,7,4],[13,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[12,5,14,7,7,5],[15,5,14,7,7,5],[7,3,10,5,5,3],[7,3,10,5,5,3],[8,4,11,5,5,4],[9,4,12,6,6,4],[10,4,12,6,6,4],[11,4,13,6,6,4],[12,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[12,4,13,7,7,4],[14,5,14,7,7,5],[7,3,10,5,5,3],[8,4,11,5,5,4],[9,4,11,6,6,4],[10,4,12,6,6,4],[11,4,13,6,6,4],[12,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[14,5,14,7,7,5],[8,3,10,5,5,3],[10,4,12,6,6,4],[10,4,12,6,6,4],[13,5,14,7,7,5],[7,3,10,5,5,3],[10,4,12,6,6,4],[10,4,12,6,6,4],[13,5,14,7,7,5],[11,4,13,6,6,4],[14,5,14,7,7,5],[11,4,13,7,7,4],[15,5,14,7,7,5]]';
  money bigint:=coalesce((prior->>'gold')::bigint,0);
  xp bigint:=coalesce((prior->>'xp')::bigint,0);
  lvl int:=coalesce((prior->>'level')::int,1);
@@ -43,7 +43,7 @@ declare
  wins int:=coalesce((prior->>'victories')::int,0);
  wallet public.rank_zero_ledger;
  ev jsonb; kind text; tag text; receipt text; pos text; pack jsonb;
- mat text; need int; cost int; i int; idx int; base int; ex int; reward int; factor float8;
+ mat text; need int; cost int; i int; idx int; base int; reward int; factor float8;
  now_at timestamptz:=clock_timestamp();
 begin
  if hero is null then
@@ -86,9 +86,9 @@ begin
    when 'bat' then
      if tag is null or tag not in ('0','1','2') then raise exception 'RZ_ECONOMY';end if;
      wallet.loot:=jsonb_set(wallet.loot,'{bat}',to_jsonb(coalesce((wallet.loot->>'bat')::int,0)+1));
-     xp:=xp+19+5*tag::int;money:=money+5;wallet.credits:=wallet.credits-1;
+     xp:=xp+3+tag::int;money:=money+5;wallet.credits:=wallet.credits-1;
    when 'crab' then
-     xp:=xp+24;money:=money+6;wallet.credits:=wallet.credits-1;
+     xp:=xp+4;money:=money+6;wallet.credits:=wallet.credits-1;
    when 'hunt' then
      if tag::int not between 0 and 73 or tag is null or not exists(
        select 1 from jsonb_array_elements(events) z where z->>1='kill' and z->>3=tag and (z->>0)::bigint=wallet.seq-1
@@ -101,15 +101,22 @@ begin
         then raise exception 'RZ_ECONOMY';end if;
      receipt:='training:arena';
      xp:=300;
+   when 'classGift' then
+     reward:=('{"Lutador":90,"Predador":75,"Mago":110,"Atirador":100}'::jsonb->>tag)::int;
+     if reward is null or hero->>'role' is distinct from tag or not (completed ? 'operacoes') then raise exception 'RZ_ECONOMY';end if;
+     receipt:='gift:weapon';money:=money+reward;
+   when 'pickGift' then
+     if hero#>>'{rzMundo,kit}' is distinct from 'true' or not (hero->'completed' ? 'arma') then raise exception 'RZ_ECONOMY';end if;
+     receipt:='gift:pick';money:=money+30;
    when 'quest' then
-     reward:=('{"couro":50,"arena":20,"operacoes":10,"jardim":20,"entrega":30,"campos":40,"bosque":50,"pedra":50,"escarpa":60,"raizes":70,"resgate":80,"alianca":100,"entalhe":20,"vigia":30,"penas":40,"antidoto":50,"ecos":40}'::jsonb->>tag)::int;
+     reward:=('{"couro":50,"arena":20,"operacoes":10,"arma":10,"portal1":20,"iris1":30,"iris2":40,"iris3":50,"iris4":60,"jardim":20,"entrega":30,"campos":40,"bosque":50,"pedra":50,"escarpa":60,"raizes":70,"resgate":80,"alianca":100,"entalhe":20,"vigia":30,"penas":40,"antidoto":50,"ecos":40}'::jsonb->>tag)::int;
      if reward is null or completed ? tag or not (hero->'completed' ? tag) then raise exception 'RZ_ECONOMY';end if;
      mat:='{"couro":"urso","entalhe":"javali","vigia":"lobo","penas":"águia","antidoto":"serpente","ecos":"bat"}'::jsonb->>tag;
      need:=('{"couro":1,"entalhe":2,"vigia":3,"penas":3,"antidoto":4,"ecos":2}'::jsonb->>tag)::int;
      if mat is not null and coalesce((wallet.loot->>mat)::int,0)<need then raise exception 'RZ_ECONOMY';end if;
      completed:=completed||jsonb_build_array(tag);
      receipt:='quest:'||tag;
-     money:=money+coalesce(('{"couro":40,"entalhe":34,"vigia":55,"penas":72,"antidoto":96,"ecos":80}'::jsonb->>tag)::int,0);
+     money:=money+coalesce(('{"couro":40,"portal1":80,"iris1":60,"iris2":80,"iris3":110,"iris4":140,"entalhe":34,"vigia":55,"penas":72,"antidoto":96,"ecos":80}'::jsonb->>tag)::int,0);
      if tag='couro' and lvl=1 and xp<100 then xp:=100;
      elsif tag='arena' and lvl=2 and xp<300 then xp:=300;
      else xp:=xp+reward;end if;
@@ -134,10 +141,13 @@ begin
        if not exists(select 1 from jsonb_array_elements(prior#>'{rifts,gates}') gate where gate->>'rank'=tag) then raise exception 'RZ_ECONOMY';end if;
        factor:=.08;wallet.credits:=wallet.credits-6;
      end if;
-     money:=money+floor((array[160,320,592,960,1600,2400])[idx]*factor+.5)::int;
-     xp:=xp+floor((array[500,1000,1850,3000,5000,7500])[idx]*factor+.5)::int;
+     base:=(array[160,320,592,960,1600,2400])[idx];
+     reward:=floor(base*factor+.5)::int;
+     money:=money+reward;
+     xp:=xp+case when kind='rift' then (array[240,2640,6480,10920,15960,21600])[idx]
+       else floor((array[450,4950,12150,20475,29925,40500])[idx]*(1+least(.5::float8,greatest(0::float8,(reward-base)::float8/base)*.5))+.5)::int end;
    when 'spend' then
-     cost:=('{"quebrada":40,"faca":40,"bow":40,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20}'::jsonb->>tag)::int;
+     cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20}'::jsonb->>tag)::int;
      if cost is null or money<cost then raise exception 'RZ_ECONOMY';end if;
      money:=money-cost;
    else raise exception 'RZ_ECONOMY';
@@ -149,11 +159,17 @@ begin
    end if;
  end loop;
  loop
-   ex:=greatest(0,lvl-20);
-   base:=case lvl when 1 then 100 when 2 then 300 else 1000+200*(lvl-3)+12*ex*ex end;
+   base:=case when lvl=1 then 100 when lvl=2 then 300 when lvl<=8 then 1000+250*lvl*(lvl-3) else 11000+3000*(lvl-8)+50*(lvl-8)*(lvl-9) end;
    exit when xp<base;
    xp:=xp-base;lvl:=lvl+1;
  end loop;
+ if completed ? 'operacoes' and not (completed ? 'arma') and hero->'completed' ? 'arma'
+    and (hero->'weapons') ?| (case hero->>'role' when 'Lutador' then array['longsword'] when 'Predador' then array['daggers'] when 'Mago' then array['staff','grimoire'] when 'Atirador' then array['huntbow'] end)
+ then completed:=completed||'["arma"]'::jsonb;end if;
+ -- Migração de personagens que já tinham equipamento ou vitórias antes do tutorial.
+ if prior is not null and prior->'rzMundo' is null and wins>0 and hero->'completed' ? 'portal1' and not (completed ? 'portal1') then
+   completed:=completed||'["portal1"]'::jsonb;
+ end if;
  if hero->>'portalRank' is not null and coalesce(array_position(array['E','D','C','B','A','S'],hero->>'portalRank'),99)>
     (select count(*) from unnest(array[0,2,5,9,14,21]) threshold where threshold<=wins)
  then raise exception 'RZ_ECONOMY';end if;

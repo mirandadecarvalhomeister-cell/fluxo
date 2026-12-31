@@ -25,4 +25,4 @@ O artefato servido fica em public/rank-zero/game.html. Os adaptadores de corrida
 
 ## Progressão inicial
 
-Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro nível. O último exercício da arena completa o nível 3 para quem está no segundo. Falar com Otávio mantém a recompensa própria da missão. A partir do nível 3, o próximo nível custa 1.000 XP mais 200 por nível acima do 3, com acréscimo quadrático depois do nível 20. Em bancos já configurados, migrate_rank_zero_levels.sql atualiza apenas o validador. Em instalações novas, o mesmo código está em migrate_rank_zero_progress.sql.
+Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro nível. O último exercício da arena completa o nível 3 para quem está no segundo. Falar com Otávio mantém a recompensa própria da missão. Os custos dos níveis 3 a 8 são 1.000, 2.000, 3.500, 5.500, 8.000 e 11.000 XP. Depois, o incremento começa em 3.000 e cresce 100 por nível. Em bancos já configurados, migrate_rank_zero_levels.sql atualiza apenas o validador. Em instalações novas, o mesmo código está em migrate_rank_zero_progress.sql.
