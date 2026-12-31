@@ -98,9 +98,13 @@ export function Support({profile}){
  return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>
  <p>Ajude a construir os próximos capítulos do jogo e receba uma moldura permanente para o seu nome, com uma estrela dourada e luz turquesa.</p>
  <p>O apoio é opcional e exclusivamente visual. Não altera atributos, XP ou recompensas.</p>
- {profile?.supporter?<strong>Adorno ativo na sua conta</strong>:<>
- <div className="rz-offer"><small>VALOR PROMOCIONAL</small><b>R$ 19,90</b><span>Após a promoção, <b>R$ 49,90</b></span></div>
- <p className="rz-wait">Em breve. Ainda não estamos recebendo contribuições.</p></>}</div>
+ <div className="rz-offer">
+  <small>ASSINATURA MENSAL · PROMOÇÃO</small>
+  <b>R$ 19,90 <em>/ mês</em></b>
+  <span>A cobrança será mensal. Você poderá cancelar quando quiser.</span>
+  <span>Após a promoção, <b>R$ 49,90 por mês</b>.</span>
+ </div>
+ {profile?.supporter?<strong>Adorno ativo na sua conta</strong>:<p className="rz-wait">Assinaturas em breve. Nenhuma cobrança será feita agora.</p>}</div>
  <figure><Crest/><span>✦　{profile?.avatar?.name||'Ren'}　✦</span><figcaption>Apoiador de Rank Zero</figcaption></figure></section>
 }
 export function Landing({start,disabled,resume}){

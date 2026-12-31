@@ -1,6 +1,6 @@
 # Apoiador de Rank Zero
 
-Valor promocional de R$ 19,90 e valor posterior de R$ 49,90. A duração da promoção ainda não foi definida. A página exibe apenas uma prévia, sem cobrança.
+Assinatura com cobrança mensal de R$ 19,90 durante a promoção e preço mensal posterior de R$ 49,90. O assinante poderá cancelar quando quiser. A duração da promoção ainda não foi definida. A página exibe apenas uma prévia, sem cobrança.
 
 Execute [a migração](supabase/migrate_rank_zero_support.sql) no SQL Editor do Supabase como administrador. O apoio fica vinculado à conta, sem alterar saldo, inventário ou progresso.
 

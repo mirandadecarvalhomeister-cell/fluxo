@@ -114,6 +114,7 @@
 .rz-vale .rz-support h2{font-size:clamp(32px,4vw,52px);text-wrap:balance}
 .rz-offer{border-left:2px solid var(--gold);padding:12px 20px;background:linear-gradient(90deg,#163237,transparent);display:grid;gap:5px}
 .rz-offer small{color:var(--aqua)}
+.rz-offer>b em{font:500 19px/1.2 system-ui;color:var(--aqua);white-space:nowrap}
 .rz-offer>b{font:600 42px/1.12 Georgia,serif}
 .rz-offer span,.rz-support .rz-wait{color:#c3d6d5;font:15px/1.55 system-ui}
 .rz-offer span b{color:inherit;white-space:nowrap}
