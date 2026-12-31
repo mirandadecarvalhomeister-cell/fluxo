@@ -35,5 +35,6 @@ export function balanceFixes(html){
   swap('y.hp=y.max=Math.round(y.max*y.bio.health);','y.hp=y.max=rzMobHp(y.max*y.bio.health,A,D,i);')
   swap('N=t.found.length-D,Z=Math.round(o.gold*(.03*s.length+.16*o.mini.length+.09*D+.012*N+.025*l));return{gold:o.gold+Z,xp:rankVisual.dungeonPrize(A,o.gold?Z/o.gold:0),chests:D,crystals:N}',
     'N=t.found.length-D;const award=rzPortalPayout(o,l,D,N);award.xp=rankVisual.dungeonPrize(A,(award.gold-o.gold)/o.gold);return award')
+  swap('const nA=T?.(sA,X[sA.index],Z)??Z;', 'const nA=rankVisual.fieldDamage(T?.(sA,X[sA.index],Z)??Z,sA.stats.level);')
   return html
 }

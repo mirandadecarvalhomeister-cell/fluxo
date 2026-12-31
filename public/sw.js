@@ -1,4 +1,4 @@
-const CACHE = 'fluxo-v9';
+const CACHE = 'fluxo-v10';
 const CORE = [
   '/',
   '/manifest.webmanifest',
