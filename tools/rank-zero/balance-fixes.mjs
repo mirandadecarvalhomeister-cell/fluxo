@@ -36,5 +36,22 @@ export function balanceFixes(html){
   swap('N=t.found.length-D,Z=Math.round(o.gold*(.03*s.length+.16*o.mini.length+.09*D+.012*N+.025*l));return{gold:o.gold+Z,xp:rankVisual.dungeonPrize(A,o.gold?Z/o.gold:0),chests:D,crystals:N}',
     'N=t.found.length-D;const award=rzPortalPayout(o,l,D,N);award.xp=rankVisual.dungeonPrize(A,(award.gold-o.gold)/o.gold);return award')
   swap('const nA=T?.(sA,X[sA.index],Z)??Z;', 'const nA=rankVisual.fieldDamage(T?.(sA,X[sA.index],Z)??Z,sA.stats.level);')
+  // A mesma arena também é usada nas rupturas. Só a instância interna recebe a nova defesa.
+  swap('const e=Y0[A],o=e.index,g=A==="E",s=Cn[A].light', 'const mitigate=vein?(raw,mob)=>rankVisual.dungeonDamage(raw,A,mob.boss,mob.miniBoss):raw=>raw;const e=Y0[A],o=e.index,g=A==="E",s=Cn[A].light')
+  swap('Math.round((y?.(H,!0,N)??N)*fieldBrain.multiplier(H)/(1+o*.045+H.bio.grade*.012+(D>180&&["golem","knight","giant"].includes(H.bio.family)?.12:0)))',
+    'Math.round(mitigate((y?.(H,!0,N)??N)*fieldBrain.multiplier(H)/(1+o*.045+H.bio.grade*.012+(D>180&&["golem","knight","giant"].includes(H.bio.family)?.12:0)),H))')
+  swap('d=R1[N].map((y,F)=>','d=rankVisual.wolfPack(R1[N]).map((y,F)=>')
+  swap('T=oc(y,N);return{...H,home:H,index:N,species:y,stats:T','alpha=F===R1[N].length,T=alpha?rankVisual.alphaStats(oc(y,N)):oc(y,N);return{...H,home:H,index:N,species:y,alpha,stats:T')
+  swap('Uh(l,Z.flash,F=>Z.hp&&Z.attack','l.save();if(Z.alpha)l.scale(1.2,1.2);Uh(l,Z.flash,F=>Z.hp&&Z.attack')
+  swap(':150):y(F))}if(Z.hp&&',':150):y(F));l.restore()}if(Z.hp&&')
+  swap('const F="Nv. "+Z.stats.level;', 'l.font=Z.alpha?"bold 16px system-ui":"bold 14px system-ui";l.lineWidth=4;if(Z.alpha)l.fillStyle="#ffd16a";const F=rankVisual.fieldName(Z.species,Z.alpha)+" · Nv. "+Z.stats.level;')
+  const lifted='Z.wolfMode!=="bite"?-116:Z.stats.bar'
+  if(html.split(lifted).length!==3)throw Error('Altura do lobo incompatível')
+  html=html.replaceAll(lifted,'Z.wolfMode!=="bite"?(Z.alpha?-139:-116):Z.stats.bar')
+  for(const [name,bar,y] of [['Caranguejo','-29, -57, 58, 7',-63],['Morcego','-23, -82, 46, 6',-88]]){
+    const rect='c2.fillRect('+bar+');'
+    swap(rect,rect+'c2.save();c2.font="bold 14px system-ui";c2.textAlign="center";c2.strokeStyle="#151325";c2.lineWidth=3;c2.fillStyle="#fff0cc";c2.strokeText("'+name+'",0,'+y+');c2.fillText("'+name+'",0,'+y+');c2.restore();')
+    swap('c2.fillText("!", 0, '+y+');','c2.fillText("!", 0, '+(y-16)+');')
+  }
   return html
 }
