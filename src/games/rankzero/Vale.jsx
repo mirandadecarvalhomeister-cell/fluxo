@@ -15,11 +15,13 @@ export function Crest(){
  return <svg width="44" height="50" viewBox="0 0 44 50" fill="none" aria-hidden="true"><path d="M22 2 42 22 22 48 2 22Z M13 11 4 9 10 22 22 38 34 22 40 9 31 11" stroke="#e3b971" strokeWidth="1.7"/><path d="m22 6 3 13 10 3-10 3-3 14-3-14-10-3 10-3Z" fill="#8bf3dd"/></svg>
 }
 export function Support({profile}){
- return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Guardião da Aurora</h2>
- <p>Uma estrela sobre o Vale para quem ajudar a construir os próximos capítulos de Rank Zero. O adorno permanente emoldura o nome do seu personagem com ouro e luz turquesa.</p>
- <p>O apoio é opcional. A moldura não altera atributos, XP ou recompensas.</p><strong>{profile?.supporter?'Adorno ativo na sua conta':'Contribuições em breve'}</strong>
- {!profile?.supporter&&<p>Esta é uma prévia. Ainda não estamos recebendo pagamentos.</p>}</div>
- <figure><Crest/><span>✦　{profile?.avatar?.name||'Ren'}　✦</span><figcaption>GUARDIÃO DA AURORA</figcaption></figure></section>
+ return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>
+ <p>Ajude a construir os próximos capítulos do jogo e receba uma moldura permanente para o seu nome, com uma estrela dourada e luz turquesa.</p>
+ <p>O apoio é opcional e exclusivamente visual. Não altera atributos, XP ou recompensas.</p>
+ {profile?.supporter?<strong>Adorno ativo na sua conta</strong>:<>
+ <div className="rz-offer"><small>VALOR PROMOCIONAL</small><b>R$ 19,90</b><span>Após a promoção, <b>R$ 49,90</b></span></div>
+ <p className="rz-wait">Em breve. Ainda não estamos recebendo contribuições.</p></>}</div>
+ <figure><Crest/><span>✦　{profile?.avatar?.name||'Ren'}　✦</span><figcaption>Apoiador de Rank Zero</figcaption></figure></section>
 }
 export function Landing({start,disabled,resume}){
  return <>
@@ -33,7 +35,7 @@ export function Landing({start,disabled,resume}){
  <section className="rz-trails">{[
  ['historias','01','O Despertar','O dia em que o rio subiu ao céu.','ren'],
  ['bestiario','02','Bestiário','Criaturas dos portais de E a S.','kael'],
- ['apoio','03','Apoie o jogo','Conheça o Guardião da Aurora.','lia']
+ ['apoio','03','Apoiador de Rank Zero','Conheça o adorno e o valor promocional.','lia']
  ].map(([page,n,title,text,pic])=><a key={page} href={root+'/'+page}><img src={'/rank-zero/'+pic+'.webp'} alt=""/><small>✦　{n}</small><h3>{title}</h3><p>{text}</p></a>)}</section>
  <details className="rz-controls"><summary>Como jogar</summary><p>Use WASD para andar, o mouse para atacar, E para interagir e M para abrir o mapa. Seu progresso acompanha a conta do Fluxo. Procure Caio na vila para comprar equipamentos e mudar sua aparência.</p></details></>
 }
