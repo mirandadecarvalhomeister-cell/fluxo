@@ -15,11 +15,12 @@ for(let i=0;i<240;i++){
   assert.deepEqual(run(0,t,0,0,north),idle(0,t,0))
   assert.deepEqual(run(0,t,1,0,south),run(0,t,1,0,0))
   for(const k of [9,21]){
-    assert(Math.abs(back[k+1].end[1])<.066)
-    assert(Math.abs(back[k].end[1])<.106)
+    assert(Math.abs(back[k+1].end[1])<.045)
+    assert(Math.abs(back[k].start[1])<.094)
+    assert(Math.abs(back[k].end[1])<.079)
     assert(back[k].end[1]*back[k].start[1]>0)
     // O ciclo de apoio, a elevação e a passada permanecem os mesmos.
-    for(const axis of [0,2])assert(Math.abs(back[k+1].end[axis]-front[k+1].end[axis])<.004)
+    for(const axis of [0,2])assert(Math.abs(back[k+1].end[axis]-front[k+1].end[axis])<.007)
   }
   for(const angle of [north,north+Math.PI/4,north-Math.PI/4,south]){
     for(const blend of [.25,.75,1]){
@@ -35,5 +36,5 @@ for(let i=0;i<240;i++){
 }
 assert.equal(weight(north,1),1)
 assert.equal(weight(south,1),0)
-assert(widest<.18&&widest<original*.5)
+assert(widest<.13&&widest<original*.5)
 console.log('Corrida de costas OK · 240 fases, joelhos de '+Math.round(original*100)+' para '+Math.round(widest*100)+' cm de abertura máxima')

@@ -32,7 +32,7 @@ const key='rank-zero:journey:v1'
 function journey(gold,n=25){
   const events=[]
   for(let k=0;k<n;k++)events.push([2*k+1,'kill','urso',0,k,0],[2*k+2,'loot',k,0])
-  return {[key]:JSON.stringify({version:1,level:5,xp:30*n-700,victories:0,completed:[],active:{},attributes:{},position:{x:11,y:42},gold}),'rank-zero:events':JSON.stringify(events)}
+  return {[key]:JSON.stringify({version:1,level:3,xp:30*n-400,victories:0,completed:[],active:{},attributes:{},position:{x:11,y:42},gold}),'rank-zero:events':JSON.stringify(events)}
 }
 const balance=s=>JSON.parse(s.storage[key]).gold
 let lose=false
@@ -87,16 +87,29 @@ const claim=(event,patch,base=last)=>{
   return sync('',{account_id:id,op:'save',expected:base.revision,token:crypto.randomUUID(),payload:{storage}})
 }
 assert.match((await claim(['loot',26,0],{gold:58})).error.message,/RZ_ECONOMY/)
-assert.match((await claim(['quest','vigia'],{gold:102,xp:140,completed:['vigia']})).error.message,/RZ_ECONOMY/)
+assert.match((await claim(['quest','vigia'],{gold:102,xp:440,completed:['vigia']})).error.message,/RZ_ECONOMY/)
 assert.match((await claim(['portal','S','fake',4,1,1,0,0],{})).error.message,/RZ_ECONOMY/)
-const turnIn=await claim(['quest','couro'],{gold:87,xp:160,completed:['couro']})
+const turnIn=await claim(['quest','couro'],{gold:87,xp:460,completed:['couro']})
 assert.equal(balance(turnIn.data),87)
-assert.match((await claim(['quest','couro'],{gold:127,xp:210},turnIn.data)).error.message,/RZ_ECONOMY/)
+assert.match((await claim(['quest','couro'],{gold:127,xp:510},turnIn.data)).error.message,/RZ_ECONOMY/)
 const weapon=await claim(['spend','bow'],{gold:47,weapons:['bow']},turnIn.data)
 assert.equal(balance(weapon.data),47)
 await login(2)
 await assert.rejects(first.download(id))
 assert.deepEqual((await third.download(uid(2))).storage,{})
+const intro=device(),startId=uid(2),fresh=await intro.download(startId)
+const training=intro.session(startId,fresh,()=>{})
+const log=[[1,'kill','urso',0,17,20],[2,'loot',17,20],[3,'quest','couro']]
+function stage(level,xp){
+  training.write({[key]:JSON.stringify({version:1,level,xp,victories:0,completed:['couro'],active:{arena:0},attributes:{},position:{x:11,y:42},gold:51,rzArena:{done:level===3}}),'rank-zero:events':JSON.stringify(log)})
+}
+stage(2,0)
+await training.flush()
+log.push([4,'training'])
+stage(3,0)
+await training.flush()
+await training.dispose()
+assert.equal(JSON.parse((await device().download(startId)).storage[key]).level,3)
 await assert.rejects(db.exec('update public.rank_zero_progress set revision=0'))
 console.log('Sincronização OK · migração, compra, reconexão, conflito e isolamento entre contas')
 await db.close()

@@ -95,6 +95,12 @@ begin
      ) then raise exception 'RZ_ECONOMY';end if;
      money:=money+case when tag::int>=18 then 28 else 12 end;
      wallet.credits:=wallet.credits-3;
+   when 'training' then
+     if lvl<>2 or xp>=300 or not (completed ? 'couro')
+        or (hero#>>'{rzArena,done}') is distinct from 'true' or prior#>>'{rzArena,done}'='true'
+        then raise exception 'RZ_ECONOMY';end if;
+     receipt:='training:arena';
+     xp:=300;
    when 'quest' then
      reward:=('{"couro":50,"arena":20,"operacoes":10,"jardim":20,"entrega":30,"campos":40,"bosque":50,"pedra":50,"escarpa":60,"raizes":70,"resgate":80,"alianca":100,"entalhe":20,"vigia":30,"penas":40,"antidoto":50,"ecos":40}'::jsonb->>tag)::int;
      if reward is null or completed ? tag or not (hero->'completed' ? tag) then raise exception 'RZ_ECONOMY';end if;
@@ -104,7 +110,9 @@ begin
      completed:=completed||jsonb_build_array(tag);
      receipt:='quest:'||tag;
      money:=money+coalesce(('{"couro":40,"entalhe":34,"vigia":55,"penas":72,"antidoto":96,"ecos":80}'::jsonb->>tag)::int,0);
-     xp:=xp+reward;
+     if tag='couro' and lvl=1 and xp<100 then xp:=100;
+     elsif tag='arena' and lvl=2 and xp<300 then xp:=300;
+     else xp:=xp+reward;end if;
      wallet.credits:=wallet.credits-2;
    when 'portal','rift' then
      idx:=array_position(array['E','D','C','B','A','S'],tag);
@@ -142,7 +150,7 @@ begin
  end loop;
  loop
    ex:=greatest(0,lvl-20);
-   base:=100+(lvl-1)*50+65*ex+12*ex*ex;
+   base:=case lvl when 1 then 100 when 2 then 300 else 1000+200*(lvl-3)+12*ex*ex end;
    exit when xp<base;
    xp:=xp-base;lvl:=lvl+1;
  end loop;
