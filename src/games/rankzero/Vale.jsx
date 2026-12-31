@@ -1,4 +1,5 @@
-import React from 'react'
+import React,{useState,useEffect} from 'react'
+import {supabase} from '../../lib/supabase'
 const root='#jogos/rank-zero'
 const chapters=[
   [
@@ -94,17 +95,59 @@ export function Story(){
 export function Crest(){
  return <svg width="44" height="50" viewBox="0 0 44 50" fill="none" aria-hidden="true"><path d="M22 2 42 22 22 48 2 22Z M13 11 4 9 10 22 22 38 34 22 40 9 31 11" stroke="#e3b971" strokeWidth="1.7"/><path d="m22 6 3 13 10 3-10 3-3 14-3-14-10-3 10-3Z" fill="#8bf3dd"/></svg>
 }
-export function Support({profile}){
+const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const day=d=>new Date(d).toLocaleDateString('pt-BR')
+async function ask(action){
+ const {data,error}=await supabase.functions.invoke('rank-zero-apoio',{body:{action}})
+ if(!error)return data
+ throw Error((await error.context?.json?.().catch(()=>null))?.error||'Não foi possível falar com o servidor. Tente de novo.')
+}
+function useSupport(onActive){
+ const [plan,set]=useState(null),[busy,lock]=useState(false),[notice,tell]=useState('')
+ useEffect(()=>{
+  if(!supabase)return
+  let active=true,timer
+  const paid=new URLSearchParams(location.search).get('apoio')==='ok'
+  // O pagamento é confirmado pelo Stripe alguns segundos depois da volta.
+  const read=async left=>{
+   const next=await ask('status').catch(()=>null)
+   if(!active)return
+   if(next)set(next)
+   if(next?.supporter)onActive()
+   if(!paid)return
+   if(next?.status==='active'&&next.supporter){tell('Assinatura confirmada. Obrigado por apoiar o jogo!');history.replaceState(null,'',location.pathname+location.hash)}
+   else if(left){tell('Confirmando o pagamento…');timer=setTimeout(read,2500,left-1)}
+   else tell('O pagamento ainda está em processamento. A moldura aparece aqui assim que ele for confirmado.')
+  }
+  read(8)
+  return ()=>{active=false;clearTimeout(timer)}
+ },[])
+ async function go(action){
+  lock(true);tell('')
+  try{location.assign((await ask(action)).url)}catch(e){tell(e.message)}finally{lock(false)}
+ }
+ return {plan,busy,notice,go}
+}
+export function Support({profile,signed,onSign,onActive}){
+ const {plan,busy,notice,go}=useSupport(onActive)
+ const amount=plan?.amount??1990,promo=amount<4990
+ const current=['active','past_due','unpaid','trialing','paused'].includes(plan?.status)
  return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>
  <p>Ajude a construir os próximos capítulos do jogo e receba uma moldura permanente para o seu nome, com uma estrela dourada e luz turquesa.</p>
  <p>O apoio é opcional e exclusivamente visual. Não altera atributos, XP ou recompensas.</p>
  <div className="rz-offer">
-  <small>ASSINATURA MENSAL · PROMOÇÃO</small>
-  <b>R$ 19,90 <em>/ mês</em></b>
+  <small>ASSINATURA MENSAL{promo&&' · PROMOÇÃO'}</small>
+  <b>{money(amount)} <em>/ mês</em></b>
   <span>A cobrança será mensal. Você poderá cancelar quando quiser.</span>
-  <span>Após a promoção, <b>R$ 49,90 por mês</b>.</span>
+  {promo&&<span>Após a promoção, <b>R$ 49,90 por mês</b>.</span>}
  </div>
- {profile?.supporter?<strong>Adorno ativo na sua conta</strong>:<p className="rz-wait">Assinaturas em breve. Nenhuma cobrança será feita agora.</p>}</div>
+ {(profile?.supporter||plan?.supporter)&&<strong>Adorno ativo na sua conta</strong>}
+ {plan?.test&&<p className="rz-wait">Modo de teste: nenhum valor real é cobrado.</p>}
+ {current&&<p className="rz-wait">{plan.status==='past_due'||plan.status==='unpaid'?'O último pagamento não foi concluído. Atualize a forma de pagamento.':plan.ending?`Assinatura cancelada. Vale até ${day(plan.until)}.`:`Assinatura ativa. Próxima cobrança em ${day(plan.until)}.`}</p>}
+ {plan?.available&&!current&&<button className="rz-gold" disabled={busy} onClick={()=>signed?go('checkout'):onSign()}>{busy?'Abrindo…':signed?`Assinar por ${money(amount)} por mês`:'Entrar para assinar'}</button>}
+ {plan?.manage&&plan.status&&<button disabled={busy} onClick={()=>go('portal')}>{current?'Gerenciar ou cancelar':'Ver cobranças'}</button>}
+ {!plan?.available&&!current&&!profile?.supporter&&<p className="rz-wait">Assinaturas em breve. Nenhuma cobrança será feita agora.</p>}
+ {notice&&<p className="rz-wait" role="status">{notice}</p>}</div>
  <figure><Crest/><span>✦　{profile?.avatar?.name||'Ren'}　✦</span><figcaption>Apoiador de Rank Zero</figcaption></figure></section>
 }
 export function Landing({start,disabled,resume}){
