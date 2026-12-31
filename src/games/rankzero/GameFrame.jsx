@@ -18,6 +18,7 @@ function bridge(config) {
   });
   Object.defineProperty(window,'localStorage',{value:storage});
   window.fluxoAvatar=config.avatar;
+  window.fluxoJogadores=config.players;
   if(!config.preview)window.fluxoWardrobe=()=>{
     window.rzJ?.save();
     sync();queueMicrotask(()=>send('rz-exited','wardrobe'));
@@ -43,7 +44,7 @@ function bridge(config) {
   });
 }
 
-export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onExit}){
+export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,onExit}){
   const ref=useRef(null),initial=useRef(avatar);
   const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[img,draw]=useState(''),[error,fail]=useState('');
@@ -73,7 +74,7 @@ export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onE
     const mount=()=>fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(game=>{
       if(abort.signal.aborted)return;
       if(!game.includes('fluxoPreview'))throw Error();
-      const cfg=JSON.stringify({avatar:initial.current,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
+      const cfg=JSON.stringify({avatar:initial.current,players,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
       html(game.replace('<head>',()=>'<head><script>('+bridge.toString()+')('+cfg+')</script>'));
     }).catch(()=>{if(!abort.signal.aborted)fail('Não foi possível carregar Rank Zero.')});
     if(preview)mount();

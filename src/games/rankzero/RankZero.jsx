@@ -31,6 +31,7 @@ function Hub({id,page}){
  const [state,update]=useState(null),[notice,tell]=useState(''),[busy,lock]=useState(false),[tryOn,inspect]=useState('');
  const [playing,play]=useState(false),[auth,login]=useState(false);
  const [station,enter]=useState('');
+ const [players,crowd]=useState(null);
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
@@ -42,9 +43,13 @@ function Hub({id,page}){
      const l=cloud&&p.avatar?await withJourney(id,()=>cloud.download(id)):local(id);
      if(!active)return;
      if(l.warning)tell(l.warning);
-     const supporter=supabase?(await supabase.rpc('rank_zero_supporter')).data===true:false;
+     // Sem a contagem, o jogo usa a regra de mundo pequeno.
+     const [supporter,players]=supabase?await Promise.all([
+       supabase.rpc('rank_zero_supporter').then(r=>r.data===true),
+       supabase.rpc('rank_zero_population').then(r=>r.data??null)
+     ]):[false,null];
      if(!active)return;
-     update(l);load({...p,supporter});
+     crowd(players);update(l);load({...p,supporter});
      if(p.avatar)set({...p.avatar,style:p.avatar.style>=5&&p.avatar.style<8&&!l.owned.includes('hair:'+p.avatar.style)?0:p.avatar.style});
    }).catch(e=>active&&tell(e.message));
    return ()=>{active=false};
@@ -78,7 +83,7 @@ function Hub({id,page}){
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} players={players} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k);
  const view=!!station;
  const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};
@@ -99,7 +104,9 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support profile={profile}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
+   <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
+   <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
    <h3>O vale</h3><p>Os rios correm, às vezes chove, e a floresta, a água e as águias têm som próprio. O jogo ganhou música, o mapa mostra cada missão e seis moradores têm pedidos novos.</p>
    <h3>Caçadas e portais</h3><p>A vitória nas masmorras rende menos experiência. O ouro e os prêmios das fugas continuam iguais. Cada bando de lobos tem um alfa e os chefes resistem mais a golpes fortes.</p>
    <h3>A vida na vila</h3><p>Dante, Yara, Caio, Raizen e Raul voltaram a pedir ajuda. Depois do primeiro portal, procure os postos da Íris. Para experimentar novos visuais, fale com Caio e abra Aparências e personalização na loja.</p></article></>}

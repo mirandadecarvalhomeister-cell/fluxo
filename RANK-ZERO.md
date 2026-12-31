@@ -29,11 +29,13 @@ Um em cada três animais da mesma espécie deixa itens e ouro. O abate sem saque
 
 ## Fuga do portal e portais de Rank maior
 
-A ruptura agora se chama fuga do portal. Ela só acontece quando alguém entra em um portal e sai sem derrotar o chefe; portal que ninguém abriu fecha sozinho. O evento continua sendo ["rift", rank, semente], uma vez por portal, depois da última onda. O jogo avisa e deixa entrar em portal de Rank maior, então o validador aceita a vitória e cobra 6 créditos a mais por Rank acima.
+A ruptura agora se chama fuga do portal. Ela acontece quando alguém entra em um portal e sai sem derrotar o chefe. O portal que ninguém abriu fecha sozinho enquanto o jogo tem menos de 100 jogadores e também rompe a partir de 100. O evento continua sendo ["rift", rank, semente], uma vez por portal, depois da última onda. O jogo avisa e deixa entrar em portal de Rank maior, então o validador aceita a vitória e cobra 6 créditos a mais por Rank acima.
+
+O total de jogadores é o número de caçadores criados. A função rank_zero_population (migrate_rank_zero_population.sql) devolve só esse número, a página o lê ao abrir o jogo e o entrega em window.fluxoJogadores. Sem resposta, vale a regra de menos de 100.
 
 As missões cartas, bussola, lanterna, sino, trigo e braseiros são dos moradores Celina, Olavo, Rui, Maíra, Gael e Elian.
 
-Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql no banco já configurado. Sem ela, o validador recusa essas missões e as vitórias em Rank maior. A versão anterior do jogo continua funcionando com o validador novo.
+Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql e migrate_rank_zero_population.sql no banco já configurado (feito no banco do Fluxo em 31/12/2026). Sem ela, o validador recusa essas missões e as vitórias em Rank maior. A versão anterior do jogo continua funcionando com o validador novo.
 
 ## Progressão inicial
 
