@@ -125,4 +125,10 @@ for(const [level,cost] of [[3,1000],[4,2000],[5,3500],[6,5500],[7,8000],[8,11000
 const veteran={level:3,xp:0,gold:0,role:'Lutador',completed:['couro','arena','operacoes'],victories:0}
 await validate(veteran,{...veteran,xp:10,completed:[...veteran.completed,'arma'],weapons:['longsword'],rzMundo:{kit:true,pick:true}},[[++n,'classGift','Lutador'],[++n,'spend','longsword'],[++n,'quest','arma'],[++n,'pickGift'],[++n,'spend','pick']])
 console.log('Curva de XP e arma de classe com picareta OK')
+// Só um em cada três animais deixa saque. O abate sem saque paga XP e não soma ouro ao próximo do mesmo lugar.
+const hunter={level:3,xp:0,gold:0,role:'Lutador',completed:['couro'],victories:0}
+const bears=(x,y)=>[[++n,'kill','urso',0,x,y],[++n,'kill','urso',0,500,600],[++n,'loot',500,600]]
+await assert.rejects(validate(hunter,{...hunter,xp:12,gold:11},bears(500,600)),/RZ_ECONOMY/);n-=3
+await validate(hunter,{...hunter,xp:12,gold:11},bears('-','-'))
+console.log('Saque de um em cada três animais OK')
 await db.close()

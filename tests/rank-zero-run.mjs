@@ -4,7 +4,7 @@ import {runBack} from '../tools/rank-zero/run-back.mjs'
 
 const source = readFileSync(new URL('../public/rank-zero/game.html', import.meta.url), 'utf8')
 const html = source.includes('function rzBackWeight(') ? source : runBack(source)
-assert(html.includes('const rawStance=MA?.base??rzSprint(WA/1e3,m,b,I,r);'))
+assert(/const rawStance=MA\?\.base\?\?(rzSprint\(|rankVisual\.passoBase\(rzSprint,)WA\/1e3,m,b,I,r\);/.test(html))
 const code = html.slice(html.indexOf('const oa=2.7,'), html.indexOf('const R0={Lutador:'))
 const {run,idle,weight} = Function(code+';return {run:rzSprint,idle:Sa,weight:rzBackWeight}')()
 const north = -3*Math.PI/4, south = Math.PI/4

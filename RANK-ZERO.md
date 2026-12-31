@@ -23,6 +23,10 @@ As escritas usam revisão, identificador da conta e identificador idempotente de
 
 O artefato servido fica em public/rank-zero/game.html. Os adaptadores de corrida e eventos estão em tools/rank-zero. Para atualizar o pacote no projeto do jogo, aplique economy(runBack(html)) após os ajustes de combate. Mantenha as tabelas de preços e recompensas da migração em sincronia com os ganchos. O projeto fluxosocial no Cloudflare Pages usa envio manual. As variáveis locais de ambiente não fazem parte do commit.
 
+## Saque dos animais
+
+Um em cada três animais da mesma espécie deixa itens e ouro. O abate sem saque chega em rank-zero:events como ["kill", espécie, bando, "-", "-"]. O validador paga o XP e nunca recebe um loot para esse lugar, por isso as funções atuais do Supabase não mudam. As missões dos estabelecimentos usam os mesmos identificadores e recompensas de antes.
+
 ## Progressão inicial
 
 Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro nível. O último exercício da arena completa o nível 3 para quem está no segundo. Falar com Otávio mantém a recompensa própria da missão. Os custos dos níveis 3 a 8 são 1.000, 2.000, 3.500, 5.500, 8.000 e 11.000 XP. Depois, o incremento começa em 3.000 e cresce 100 por nível. Em bancos já configurados, migrate_rank_zero_levels.sql atualiza apenas o validador. Em instalações novas, o mesmo código está em migrate_rank_zero_progress.sql.
