@@ -119,3 +119,7 @@
 .rz-offer span b{color:inherit;white-space:nowrap}
 .rz-support figcaption{text-transform:uppercase}
 .rz-trails a:last-child h3{max-width:69%;text-wrap:balance}
+
+.rz-story h2{text-wrap:balance}
+.rz-story blockquote{margin:18px 0 30px;padding:22px 5%;border-block:1px solid #956e4266;text-align:center;color:var(--gold);font:italic clamp(20px,2vw,26px)/1.5 Georgia,serif;text-wrap:balance}
+.rz-story>div p:last-child{margin-bottom:0}
