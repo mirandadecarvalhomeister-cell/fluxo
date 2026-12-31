@@ -3,7 +3,7 @@ import {useApp} from '../../store/AppContext';
 import Auth from '../../components/Auth';
 import GameFrame from './GameFrame';
 import guide from './bestiary.json';
-import {base,cuts,prices,rare,account,local,payGold,gold,withJourney} from './profile';
+import {base,cuts,prices,rare,account,local,payGold,gold,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -39,9 +39,11 @@ function Hub({id,page}){
  const clean=a=>a.style>=5&&!owned.includes('hair:'+a.style)?{...a,style:0}:a;
  useEffect(()=>{
    let active=true;
-   if(id)account(id).then(p=>{
+   if(id)account(id).then(async p=>{
      if(!active)return;
-     const l=local(id);
+     const l=cloud&&p.avatar?await withJourney(id,()=>cloud.download(id)):local(id);
+     if(!active)return;
+     if(l.warning)tell(l.warning);
      update(l);load(p);
      if(p.avatar)set({...p.avatar,style:p.avatar.style>=5&&p.avatar.style<8&&!l.owned.includes('hair:'+p.avatar.style)?0:p.avatar.style});
    }).catch(e=>active&&tell(e.message));
@@ -102,7 +104,7 @@ function Hub({id,page}){
    </>}
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<><h2>Crônicas do Vale</h2><div className="rz-cards">{stories.map(([pic,n,title,text])=><article key={n}><img src={'/rank-zero/'+pic+'.webp'} alt={n}/><small>{n}</small><h3>{title}</h3><p>{text}</p></article>)}</div></>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>VERSÃO DE TESTE · VALE DO ECLIPSE</small><h3>De volta ao Vale</h3><p>O despertar ganhou cortinas animadas e luz da manhã. Agora, cada promoção também exige uma vitória no rank atual. Revisamos o XP dos portais e a restauração da classe.</p><h3>Seu caçador no Fluxo</h3><p>Crie um personagem por conta. A aventura e as compras com ouro ficam neste navegador. A loja de Crystal é exclusiva para aparências. A beta não vende moeda por dinheiro real.</p></article></>}
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>VERSÃO DE TESTE · VALE DO ECLIPSE</small><h3>De volta ao Vale</h3><p>O despertar ganhou cortinas animadas e luz da manhã. Agora, cada promoção também exige uma vitória no rank atual. Revisamos o XP dos portais e a restauração da classe.</p><h3>Seu caçador no Fluxo</h3><p>Crie um personagem por conta. A conta sincroniza sua jornada, ouro e compras entre dispositivos. Na demonstração, os dados ficam neste navegador. A loja de Crystal é exclusiva para aparências. A beta não vende moeda por dinheiro real.</p></article></>}
 
    {view&&(!id?<article><h2>Entre no Fluxo</h2><p>Use a mesma conta do site para criar seu caçador.</p><button className="rz-gold" onClick={()=>sign('up')}>Criar conta</button> <button onClick={()=>sign('in')}>Entrar</button></article>:!profile?<p>{!notice&&'Carregando perfil…'}</p>:
     <div className="rz-editor">
@@ -119,15 +121,15 @@ function Hub({id,page}){
         <fieldset><legend>Corte de cabelo</legend><div className="rz-line">{cuts[draft.body].map((n,i)=>(i<5||owned.includes('hair:'+i))&&<button key={n} type="button" aria-pressed={draft.style===i} onClick={()=>change({style:i})}>{n}</button>)}</div></fieldset>
         <Palette label="Cabelo" value={draft.hair} colors="e4e8f7 272734 774334 b88149 e8c371 b34453 46898c" change={hair=>change({hair})}/>
         {owned.includes('skin:sombrio')&&<button type="button" aria-pressed={draft.outfit==='sombrio'} onClick={()=>change({outfit:draft.outfit==='sombrio'?'none':'sombrio'})}>Caçador das Sombras</button>}
-        <p>O progresso da aventura fica neste navegador.</p>
+        <p>{cloud?'O progresso e o ouro acompanham sua conta do Fluxo.':'O progresso da demonstração fica neste navegador.'}</p>
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
       </form>:<article><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Loja</h2>
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; {profile.crystal} Crystal {mode==='demo'?'· saldo de teste':''}</p>
       {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(-1))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
-      <p>Selecione para experimentar. Compras com ouro ficam neste navegador. Os cortes incluem as duas versões.</p>
+      <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
       {!profile.avatar?<a href={root+'/personagem'}>Crie seu personagem primeiro →</a>:tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<a href={root+'/personagem'}>Equipar no personagem →</a>}
       </article>}
     </div>)}
-   <footer>RANK ZERO &nbsp; ✦ &nbsp; FLUXO &nbsp; / &nbsp; {mode==='demo'?'Demonstração local · dados e moeda de teste':'Beta individual · progresso salvo neste dispositivo'}</footer>
+   <footer>RANK ZERO &nbsp; ✦ &nbsp; FLUXO &nbsp; / &nbsp; {mode==='demo'?'Demonstração local · dados e moeda de teste':'Beta individual · progresso na conta do Fluxo'}</footer>
  </div></div>
 }

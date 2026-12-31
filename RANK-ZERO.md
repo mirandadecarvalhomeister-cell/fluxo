@@ -4,8 +4,16 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 
 ## Beta individual
 
-- Aplique supabase/migrate_rank_zero.sql primeiro em homologação. A função rank_zero_account usa a sessão do Fluxo e devolve o avatar e o inventário de Crystal. Uma conta começa com zero Crystal. Nenhuma recarga ou cobrança está habilitada.
-- O progresso, ouro e cortes 5 a 7 ficam no navegador por conta e origem. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
+- Em homologação, aplique supabase/migrate_rank_zero.sql e depois supabase/migrate_rank_zero_progress.sql. A função rank_zero_account usa a sessão do Fluxo e devolve o avatar e o inventário de Crystal. Uma conta começa com zero Crystal. Nenhuma recarga ou cobrança está habilitada.
+- Com Supabase ativo, rank_zero_sync guarda a jornada, o ouro e os cortes 5 a 7 por conta. A demonstração offline continua local. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
 - Para atualizar o cliente, gere Jogar Rank Zero.html no repositório do jogo e copie para public/rank-zero/game.html. Atualize bestiary.json a partir de fieldGuide. O arquivo HTML deve ser o pacote com avatar-hooks.
 - Para testar a migração sem Supabase, instale @electric-sql/pglite em um ambiente de teste e execute node tests/rank-zero-db.mjs na raiz. O teste cria roles e auth.uid simulados apenas em memória.
-- Antes da publicação, valide cadastro e confirmação de e-mail no Supabase de homologação, persistência e restauração, navegadores e campanhas completas. Transfira a autoridade sobre progresso e ouro para o servidor antes de abrir uma economia compartilhada. Web Locks reduz conflitos de abas, sem substituir essa validação.
+- Antes da publicação, valide cadastro e confirmação de e-mail no Supabase de homologação, persistência e restauração, navegadores e campanhas completas. O servidor sincroniza a jornada e debita compras de ouro por transação, mas o cliente ainda calcula ganhos e envia o saldo completo. Antes de abrir uma economia compartilhada, valide cada recompensa e gasto de jogo no servidor. Web Locks reduz conflitos de abas, sem substituir essa validação.
+
+## Continuar em outro dispositivo
+
+Use a mesma conta do Fluxo. No primeiro acesso com personagem já criado, se a conta não tiver jornada remota, o navegador envia a cópia daquela conta, incluindo os cortes de ouro. Não há importação automática de saves de visitantes, de outros domínios ou do HTML avulso.
+
+O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
+
+As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.

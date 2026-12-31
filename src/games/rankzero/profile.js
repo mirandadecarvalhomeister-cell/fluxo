@@ -1,3 +1,4 @@
+import {progressClient} from './sync';
 import {supabase} from '../../lib/supabase';
 
 export const cuts = {
@@ -18,7 +19,8 @@ export function commit(id,value){localStorage.setItem(key(id),JSON.stringify(val
 export function gold(state){
   try{return JSON.parse(state.storage[journey])?.gold||0}catch{return 0}
 }
-export function payGold(id,item){
+export async function payGold(id,item){
+  if(cloud)return cloud.buy(id,item);
   const state=local(id),price=prices[item];
   if(!price||rare(item)||state.owned.includes(item))throw Error('Item indisponível.');
   if(gold(state)<price)throw Error('Ouro insuficiente.');
@@ -57,3 +59,8 @@ export function withJourney(id,task){
     return task();
   });
 }
+
+export const cloud=supabase?progressClient({rpc:async(name,args)=>{
+  const {data,error}=await supabase.rpc(name,args);
+  return {data,error};
+},local,commit}):null;

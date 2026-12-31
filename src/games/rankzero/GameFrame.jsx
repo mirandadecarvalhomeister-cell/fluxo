@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {commit,local,withJourney} from './profile';
+import {commit,local,withJourney,cloud} from './profile';
 
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
 function bridge(config) {
@@ -41,10 +41,13 @@ function bridge(config) {
 
 export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onExit}){
   const ref=useRef(null),initial=useRef(avatar);
+  const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[img,draw]=useState(''),[error,fail]=useState('');
   useEffect(()=>{
     const abort=new AbortController();
-    let saved=true;
+    let saved=true,session,leaving=false;
+    const flush=()=>session?.flush().catch(()=>{});
+    window.addEventListener('online',flush);window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',flush);
     function receive(e){
       if(e.source!==ref.current?.contentWindow||e.origin!=='null')return;
       const {type,data}=e.data||{};
@@ -52,10 +55,15 @@ export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onE
       if(type==='rz-error'){console.error(data);fail('Falha ao executar o jogo. Reabra esta página.')}
       if(type==='rz-frame'&&preview)draw(data);
       if(type==='rz-save'&&!preview){
-        try{commit(id,{...local(id),storage:data});saved=true;fail('')}
-        catch{saved=false;fail('Sem espaço para salvar. Libere espaço antes de sair.')}
+        if(leaving)return;
+        try{if(session)session.write(data);else commit(id,{...local(id),storage:data});saved=true;fail('')}
+        catch(err){saved=false;fail(err.conflict?err.message:'Sem espaço para salvar. Libere espaço antes de sair.')}
       }
-      if(type==='rz-exited'&&saved)onExit?.();
+      if(type==='rz-exited'&&saved&&!leaving){
+        leaving=true;
+        if(!session)return onExit?.();
+        session.flush().then(()=>onExit?.()).catch(err=>{leaving=false;fail(err.message)});
+      }
     }
     window.addEventListener('message',receive);
     const mount=()=>fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(game=>{
@@ -65,13 +73,19 @@ export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onE
       html(game.replace('<head>',()=>'<head><script>('+bridge.toString()+')('+cfg+')</script>'));
     }).catch(()=>{if(!abort.signal.aborted)fail('Não foi possível carregar Rank Zero.')});
     if(preview)mount();
-    else withJourney(id,async()=>{
+    else queueMicrotask(()=>{if(!abort.signal.aborted)withJourney(id,async()=>{
       if(abort.signal.aborted)return;
       const done=new Promise(resolve=>abort.signal.addEventListener('abort',resolve,{once:true}));
+      if(cloud){
+        const latest=await cloud.download(id);
+        if(abort.signal.aborted)return;
+        initial.current={...avatar,owned:[...avatar.owned.filter(k=>!['hair:5','hair:6','hair:7'].includes(k)),...latest.owned]};
+        session=cloud.session(id,latest,notify);
+      }
       await mount();
-      await done;
-    }).catch(e=>fail(e.message));
-    return ()=>{abort.abort();window.removeEventListener('message',receive)};
+      await done;await session?.dispose();
+    }).catch(e=>fail(e.message))});
+    return ()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',flush);abort.abort();window.removeEventListener('message',receive)};
   },[id,preview]);
   useEffect(()=>{
     if(ready&&preview)ref.current.contentWindow.postMessage({type:'preview',avatar,dir,close},'*');
@@ -80,6 +94,7 @@ export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onE
     {source&&<iframe ref={ref} title={preview?'Motor de prévia':'Rank Zero'} sandbox="allow-scripts allow-pointer-lock" srcDoc={source} tabIndex={preview?-1:0}/>}
     {preview&&img&&<img alt="Prévia do seu personagem" src={img}/>}
     {(!ready||error)&&<p role="status">{error||'Preparando o Vale…'}</p>}
-    {!preview&&<button onClick={()=>ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>Sair do jogo</button>}
+    {!preview&&status&&<small className="rz-sync">{status}</small>}
+    {!preview&&<button onClick={()=>error?onExit():ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}
   </div>
 }
