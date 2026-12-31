@@ -878,14 +878,19 @@ export default function Connections({games=false}) {
 
       {section === 'jogos' ? (
         <div className="games-entry-grid">
-          <section className="card arena-entry" style={{background:'linear-gradient(90deg,#07191e 10%,#0c2c34c9 65%,#10202333),url(/rank-zero/ren.webp) right 30% / auto 145% no-repeat #174649',color:'#fff2d7',border:'1px solid #967746'}}>
-            <div className="arena-entry-copy">
-              <small style={{color:'#e5c28c'}}>RPG DE AÇÃO · BETA</small>
-              <h3 style={{color:'#fff3d7'}}>Rank Zero — Awakening</h3>
-              <p className="sm">Do Vale do Eclipse aos portais de Rank S.</p>
+          <a className="vale-banner" href="#jogos/rank-zero" aria-label="Conhecer o jogo Rank Zero — Awakening">
+            <img className="vale-scene" src="/rank-zero/vale.png" alt="" fetchPriority="high" />
+            <div className="vale-heading">
+              <span className="vale-tag"><i/> RPG de ação <b>Beta</b></span>
+              <h3>Rank Zero <span>Awakening</span></h3>
+              <p>Do Vale do Eclipse aos portais de Rank S.</p>
+              <span className="vale-link">Conhecer o jogo <svg viewBox="0 0 32 16" width="29" height="16" fill="none" aria-hidden="true"><path d="M1 8h28M21 2l8 6-8 6" stroke="currentColor" strokeWidth="1.7"/><path d="M3 5 6 8 3 11 0 8Z" fill="currentColor"/></svg></span>
             </div>
-            <a className="btn primary" href="#jogos/rank-zero">Conhecer o jogo</a>
-          </section>
+            <svg className="vale-filigree" width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true">
+              <path d="M3 67V21L21 3H67M3 35 35 3M3 14V3h11" stroke="currentColor"/>
+              <path d="M10 1 12 8 19 10 12 12 10 19 8 12 1 10 8 8Z" fill="#ffebac"/>
+            </svg>
+          </a>
           <section className="card arena-entry quiz-entry">
             <div className="arena-entry-copy">
               <span className="pill acc">
