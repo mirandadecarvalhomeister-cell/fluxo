@@ -1,15 +1,95 @@
 import React from 'react'
 const root='#jogos/rank-zero'
 const chapters=[
- ['I','A água que subiu','A primeira pessoa a ver um portal foi a menina que levava água aos guardas do Vale do Eclipse. Ao chegar à ponte, viu o rio subir em fios finos até um círculo de luz suspenso no ar. Do outro lado, entre os pinheiros de uma floresta que ninguém conhecia, nevava em pleno verão.'],
- ['II','A noite das três portas','Durante seis dias, a patrulha vigiou o círculo. Na sétima noite ele se partiu. Lobos de presas de aço saltaram sobre as barricadas e uma chuva de flechas goblins apagou as tochas. Dos três portões da vila, só o sul ainda abria. Por ele saíram as famílias, enquanto os guardas seguravam a ponte. Foi a primeira Ruptura.'],
- ['III','O Despertar','Uma aprendiz de ferreiro ficou para trás. Quando o último escudo cedeu, ela ergueu as mãos e a água do rio se fechou sobre os lobos numa muralha de gelo. Naquela mesma noite, um mensageiro ouviu cada flecha antes de ela partir. Chamaram de Despertar o instante em que a energia dos portais respondia a alguém. Ninguém sabia provocá-lo.'],
- ['IV','Do outro lado','Ao amanhecer, os primeiros despertos cruzaram a fenda. Sob as árvores havia uma masmorra e, no fundo dela, um chefe goblin que mandava novas tropas à ponte. A aprendiz congelou as cordas dos arcos. O mensageiro abriu caminho para a guarda. Quando o chefe caiu, a fenda começou a fechar. Os sobreviventes correram de volta ao Vale seguindo o som do sino.'],
- ['V','Rank Zero','Vieram outros portais. Os caçadores aprenderam a medir o perigo de E a S, mas ainda não sabem por que o rio correu para o céu. Anos depois, em uma casa do Vale, Lia abre a porta do quarto. Kael passou cedo. Precisa de ajuda para conseguir um couro de urso. É assim que começa a sua história.']
+  [
+    "I",
+    "O primeiro portal",
+    "Na gravação mais antiga que existe de um portal, um homem atravessa a rua com dois sacos de pão. Ele para no meio da faixa, olha para cima e deixa um deles cair. A câmera leva alguns segundos para acompanhar o olhar dele.",
+    "Entre dois prédios, um círculo de luz recorta o céu da cidade. Do outro lado, uma floresta se estende até onde a vista alcança. E, entre os troncos, alguma coisa enorme se abaixa para olhar de volta.",
+    "Isso foi há décadas. Já vi essa gravação tantas vezes que sei o instante exato em que o homem solta o pão."
+  ],
+  [
+    "II",
+    "O outro lado",
+    "Nas semanas seguintes, surgiram portais no pátio de uma escola, na encosta de uma montanha e no túnel de uma linha de metrô. Uma equipe de resgate atravessou um deles à procura de dois operários. Voltou com os dois e com neve até os joelhos. Era pleno verão.",
+    "Cada passagem dava acesso a uma dimensão diferente. Havia cidades em ruínas sob desertos de pedra, cavernas cheias de cristais e florestas onde os galhos mais baixos ficavam acima dos prédios da capital. Esses territórios ganharam o nome de masmorras.",
+    "Aprendemos a medir a energia de um portal depois que ele se abria. Até hoje, ninguém descobriu como prever onde surgirá o próximo."
+  ],
+  [
+    "III",
+    "A batalha da estação",
+    "A primeira expedição à masmorra da estação encontrou uma tribo de goblins. A patrulha recuou depois de perder contato com a retaguarda. Horas mais tarde, os goblins saíram pelo túnel em ondas. Os arqueiros avançavam pelas passarelas enquanto os guerreiros desciam para as plataformas.",
+    "Os soldados conseguiram manter a saída leste aberta para os civis. Então veio o gigante. As balas arrancavam lascas da couraça, mas ele continuava avançando. Quando derrubou a última coluna, uma mulher de uniforme azul segurou a viga que ia esmagar a escada.",
+    "Ela era a encarregada da limpeza do turno da noite. Ficou ali até que a última criança saísse."
+  ],
+  [
+    "IV",
+    "Os primeiros Caçadores",
+    "Outras histórias começaram a chegar. Um enfermeiro atravessou a plataforma tão depressa que só apareceu em dois quadros da filmagem. Uma estudante lançou fogo das mãos quando os goblins cercaram seu irmão. A mudança recebeu o nome de Despertar.",
+    "Dias depois, alguns desses Despertos voltaram à estação com os sobreviventes da patrulha. Enquanto uma equipe atraía o gigante para longe do túnel, outra cruzou o portal e alcançou o chefe que comandava as ondas. Quando o chefe caiu, a passagem começou a se fechar.",
+    "Foi ali que surgiu a profissão que eu escolheria muito antes de saber se tinha algum talento para ela. Caçador."
+  ],
+  [
+    "V",
+    "Seis letras",
+    "Vieram as associações, as guildas e as equipes de contenção. As cidades ganharam sirenes próprias para os portais. Os Caçadores ganharam uma classificação. A mesma escala que mede o perigo de uma masmorra passou a indicar a capacidade de quem se aventura nela.",
+    "E e D eram as letras mais comuns nas listas de expedição. Os de Rank C já assumiam operações perigosas. Os de B e A eram disputados pelas grandes guildas. E, quando alguém chegava ao Rank S, até no Vale do Eclipse as aulas paravam para assistir à transmissão.",
+    "Na última página do meu caderno, eu treinava uma assinatura para o dia em que os repórteres viessem falar comigo."
+  ],
+  [
+    "VI",
+    "Antes do café",
+    "Eu queria ser forte. Queria entrar numa masmorra que ninguém tivesse conseguido vencer e voltar com uma história que o mundo inteiro repetiria. Queria, sobretudo, ouvir meu nome naquela transmissão.",
+    "Por enquanto, o único lugar em que meu nome aparecia era na lista de presença da arena. Eu corria até as muralhas, treinava até as mãos arderem e, à noite, copiava do bestiário os hábitos dos monstros. Sabia distinguir a pegada de um orc da de um goblin em solo molhado. Ainda não tinha despertado.",
+    "Naquela manhã, acordei fazendo as contas de quantas voltas conseguiria dar antes do café. Minha mãe, Lia, tinha outro plano.",
+    "— Kael passou aqui cedo. Disse que precisava da sua ajuda."
+  ],
+  [
+    "VII",
+    "Um favor para Kael",
+    "Kael precisava de um couro de urso. Eu conhecia a clareira, o alcance das patas e o intervalo entre dois golpes. Descobri depressa que, no desenho do meu caderno, o urso parecia bem menor.",
+    "Voltei com o couro, os braços doloridos e dinheiro para comprar minha primeira arma na loja do Caio. Na arena, Otávio me fez repetir o mesmo exercício até eu parar de olhar para as minhas mãos.",
+    "Foi quando percebi que conseguia acompanhar cada movimento dele. Senti um calor subir pelos braços. A ponta da arma de treino ainda vinha na minha direção e eu já sabia onde ela ia parar.",
+    "Pela primeira vez na vida, consegui aparar o golpe de Otávio."
+  ],
+  [
+    "VIII",
+    "O dia do Despertar",
+    "— De novo — pediu Otávio.",
+    "Dessa vez ele sorriu antes de atacar. Eu conhecia aquele sorriso. Era o mesmo que ele dava quando alguém na arena acabava de despertar.",
+    "Durante anos, imaginei qual seria a minha afinidade. A força e o vigor de um Guerreiro com a espada longa? A precisão de um Predador com as adagas? Talvez a magia canalizada por um Mago através do cajado ou do grimório. Ou a percepção de um Atirador, capaz de encontrar uma abertura entre dois escudos.",
+    "O treino e a arma que eu havia escolhido já davam pistas. Agora eu podia sentir a diferença. Quando me apresentei a Raizen, em Operações, ele registrou meu primeiro rank.",
+    "E.",
+    "Guardei o papel com tanto cuidado que parecia um autógrafo de Rank S."
+  ],
+  [
+    "IX",
+    "A primeira expedição",
+    "Raizen reservou para mim um portal nos Campos do Vale. Entregou-me algumas poções e dinheiro para uma picareta. Eu esperava um discurso sobre coragem. Ele queria um cristal de mana inteiro, sem uma trinca sequer.",
+    "Lá dentro, ouvi passos atrás da pedra que eu estava minerando. Eram vários. Um grupo de monstros avançou pela frente enquanto outro me cortava o caminho de volta. Por um instante, pensei em correr para a saída. Lembrei da patrulha da estação e do que podia acontecer se o chefe continuasse vivo.",
+    "Recuei até uma passagem estreita, onde só cabia um inimigo de cada vez. Foi assim que abri caminho até o chefe. Quando finalmente o derrotei, mal tive tempo de guardar a picareta e atravessar de volta."
+  ],
+  [
+    "X",
+    "Uma jornada além dos limites",
+    "Naquela noite, Raizen me mostrou para onde iam os cristais que recolhíamos. Um a um, os postes do Vale se acenderam. Sob o primeiro deles, minha mãe conversava com Kael.",
+    "Ainda quero chegar ao Rank S. Quero descobrir o que existe nas dimensões que nem os melhores Caçadores conseguiram explorar. E continuo treinando a assinatura, embora agora tenha um pouco de vergonha de admitir.",
+    "Amanhã vou procurar Íris no Bosque da Névoa. Há outros postos de campo, novos portais e muito a aprender antes da próxima promoção.",
+    "Hoje, antes de dormir, voltei à gravação da estação. Pela primeira vez reparei que, depois de soltar a viga, a mulher de uniforme azul se sentou no último degrau. A criança que ela tinha salvado voltou para segurar a mão dela.",
+    "Queria saber o nome daquela mulher."
+  ]
 ]
 export function Story(){
- return <section className="rz-story"><small>ARQUIVO DO VALE &nbsp; / &nbsp; CRÔNICA 01</small><h2>Antes do primeiro caçador</h2>
- {chapters.map(([n,title,text])=><div key={n}><i>{n}</i><div><h3>{title}</h3><p>{text}</p></div></div>)}</section>
+ return <section className="rz-story">
+   <small>RANK ZERO　✦　AWAKENING</small>
+   <h2>Uma jornada além dos limites</h2>
+   {chapters.map(([n,title,...paragraphs])=><div key={n}>
+     <i aria-hidden="true">{n}</i>
+     <div><h3>{title}</h3>{paragraphs.map((p,i)=><p key={i}>{p}</p>)}</div>
+   </div>)}
+   <blockquote>Todo grande caçador começou um dia como alguém que ainda não havia despertado.</blockquote>
+   <a href={root}>← Voltar ao Vale do Eclipse</a>
+ </section>
 }
 export function Crest(){
  return <svg width="44" height="50" viewBox="0 0 44 50" fill="none" aria-hidden="true"><path d="M22 2 42 22 22 48 2 22Z M13 11 4 9 10 22 22 38 34 22 40 9 31 11" stroke="#e3b971" strokeWidth="1.7"/><path d="m22 6 3 13 10 3-10 3-3 14-3-14-10-3 10-3Z" fill="#8bf3dd"/></svg>
@@ -28,12 +108,12 @@ export function Landing({start,disabled,resume}){
  <section className="rz-horizon"><div>
  <small><i/> RPG DE AÇÃO　 /　 BETA</small>
  <h1>Rank Zero</h1><div className="rz-sub">Awakening</div>
- <p>Os portais voltaram a se abrir. Cruze as muralhas do Vale do Eclipse e descubra o que desperta em você.</p>
+ <p>Você sonha em chegar ao Rank S. Por enquanto, ainda espera pelo Despertar. Sua jornada começa no Vale do Eclipse.</p>
  <div className="rz-cta"><button onClick={start} disabled={disabled}><span>▶</span> {resume?'Continuar':'Jogar agora'}</button><a href={root+'/historias'}>Ler a história　→</a></div>
  <div className="rz-platform">No navegador　 ·　 Teclado e mouse</div>
  </div></section>
  <section className="rz-trails">{[
- ['historias','01','O Despertar','O dia em que o rio subiu ao céu.','ren'],
+ ['historias','01','O Despertar','Como surgiram os primeiros Caçadores.','ren'],
  ['bestiario','02','Bestiário','Criaturas dos portais de E a S.','kael'],
  ['apoio','03','Apoiador de Rank Zero','Conheça o adorno e o valor promocional.','lia']
  ].map(([page,n,title,text,pic])=><a key={page} href={root+'/'+page}><img src={'/rank-zero/'+pic+'.webp'} alt=""/><small>✦　{n}</small><h3>{title}</h3><p>{text}</p></a>)}</section>
