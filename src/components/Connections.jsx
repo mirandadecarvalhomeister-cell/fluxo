@@ -766,9 +766,9 @@ function Room({ channel }) {
   );
 }
 
-export default function Connections() {
+export default function Connections({games=false}) {
   const { data, ui, actions } = useApp();
-  const [section, setSection] = useState('ao-vivo');
+  const [section, setSection] = useState(games?'jogos':'ao-vivo');
   const [enigmaProgress, setEnigmaProgress] = useState(() => readEnigmaProgress());
 
   useEffect(() => {
@@ -849,13 +849,13 @@ export default function Connections() {
     <>
       <div className="pagehead">
         <div>
-          <h1>Conexões</h1>
+          <h1>{games?'Jogos':'Conexões'}</h1>
           <p className="muted">
-            Assista ao vivo, converse no chat e participe das enquetes da transmissão.
+            {games?'Escolha um jogo e entre com seu perfil Fluxo.':'Assista ao vivo, converse no chat e participe das enquetes da transmissão.'}
           </p>
         </div>
         <div className="row" style={{ flexWrap: 'wrap' }}>
-          <button className="btn hot" onClick={actions.openLive}>
+          <button className="btn hot" hidden={games} onClick={actions.openLive}>
             <Icon name="radio" /> Iniciar live
           </button>
         </div>
@@ -864,7 +864,7 @@ export default function Connections() {
       <div className="seg" style={{ margin: '0 0 16px' }}>
         <button
           className={section === 'ao-vivo' ? 'on' : ''}
-          onClick={() => setSection('ao-vivo')}
+          onClick={() => games?actions.go('conexoes'):setSection('ao-vivo')}
         >
           Ao vivo
         </button>
@@ -878,6 +878,14 @@ export default function Connections() {
 
       {section === 'jogos' ? (
         <div className="games-entry-grid">
+          <section className="card arena-entry" style={{background:'linear-gradient(90deg,#07191e 10%,#0c2c34c9 65%,#10202333),url(/rank-zero/ren.webp) right 30% / auto 145% no-repeat #174649',color:'#fff2d7',border:'1px solid #967746'}}>
+            <div className="arena-entry-copy">
+              <small style={{color:'#e5c28c'}}>RPG DE AÇÃO · BETA</small>
+              <h3 style={{color:'#fff3d7'}}>Rank Zero — Awakening</h3>
+              <p className="sm">Do Vale do Eclipse aos portais de Rank S.</p>
+            </div>
+            <a className="btn primary" href="#jogos/rank-zero">Conhecer o jogo</a>
+          </section>
           <section className="card arena-entry quiz-entry">
             <div className="arena-entry-copy">
               <span className="pill acc">

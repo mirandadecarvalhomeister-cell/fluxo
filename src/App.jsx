@@ -10,7 +10,11 @@ import Shell from './components/Shell';
 import Toast from './components/Toast';
 import { preloadEmojiAnimations } from './lib/animatedEmoji';
 
+const RankZero=React.lazy(()=>import('./games/rankzero/RankZero'));
 export default function App() {
+  const [hash,setHash]=React.useState(location.hash);
+  React.useEffect(()=>{const sync=()=>setHash(location.hash);window.addEventListener('hashchange',sync);return ()=>window.removeEventListener('hashchange',sync)},[]);
+
   const { data, ready, recovery, guest } = useApp();
 
   React.useEffect(() => { preloadEmojiAnimations(); }, []);
@@ -29,6 +33,8 @@ export default function App() {
         </div>
       ) : recovery ? (
         <ResetPassword />
+      ) : /^#jogos\/rank-zero(?:\/|$)/.test(hash) ? (
+        <React.Suspense fallback={<div role="status">Abrindo o Vale…</div>}><RankZero hash={hash}/></React.Suspense>
       ) : data ? (
         <>
           <Shell />

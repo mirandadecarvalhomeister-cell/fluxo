@@ -1,0 +1,46 @@
+.rz-page,.rz-play{position:fixed;inset:0;overflow:auto;z-index:1000;color:#ede8de;background:radial-gradient(ellipse at 70% 15%,#163c40,transparent 66%),#080f16;font:15px/1.55 system-ui}
+.rz-wrap{width:min(1160px,94%);margin:auto;padding-bottom:32px}
+.rz-page header,.rz-page nav,.rz-line,.rz-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rz-page header,.rz-page nav{border-bottom:1px solid #afcfce33;padding:16px 0;justify-content:space-between}
+.rz-page header span,.rz-page small,.rz-page footer{letter-spacing:.16em;color:#eac88d;font-weight:600;font-size:12px}
+.rz-page nav{justify-content:center;gap:4px 30px;margin-bottom:24px;padding:10px 0}
+.rz-page a,.rz-back{color:#c7dbd8;text-decoration:none;padding:7px 0}
+.rz-page a:hover,.rz-page a[aria-current],.rz-page b,.rz-page [role=alert]{color:#f8d290}
+.rz-page a[aria-current]{box-shadow:0 2px #e6bc70}
+.rz-page button,.rz-play button,.rz-back,.rz-page input{font:inherit;color:#e2eeec;background:#11252d;border:1px solid #415862;padding:7px 14px;border-radius:6px}
+.rz-page button,.rz-play button, .rz-page summary{cursor:pointer}
+.rz-page button:hover,.rz-page [aria-pressed=true]{background:#215052;border-color:#88dfce}
+.rz-page .rz-gold{color:#312111;background:linear-gradient(#fbe4af,#dbad68);font-weight:700;padding:11px 26px;border-color:#ffdd9c}
+.rz-page .rz-gold:hover{background:#ffe7b6}
+.rz-page button:disabled{opacity:.55;cursor:default}
+.rz-page h1,.rz-page h2,.rz-page h3,.rz-page summary{font:600 34px Georgia,serif;margin:10px 0 18px}
+.rz-page h3,.rz-page summary{font-size:23px;margin:10px 0}
+.rz-page p{color:#bdcfce;margin:12px 0 18px}
+.rz-hero,.rz-preview{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 73% 46%,#63ac9f,#18424a 26%,#0a1822 58%,#0b141c);border:1px solid #b69c6944;border-radius:12px}
+.rz-copy{position:relative;padding:6% 5%;max-width:60%}
+.rz-copy p{max-width:430px;font-size:17px;margin:28px 0}
+.rz-copy h1{font-size:clamp(40px,7vw,88px);letter-spacing:-.045em;margin:18px 0 0}
+.rz-copy strong{letter-spacing:.54em;color:#ecc888;font:500 clamp(16px,2vw,27px) Georgia}
+.rz-hero img{position:absolute;height:100%;right:4%;bottom:-3%;object-fit:contain;width:45%;filter:drop-shadow(-10px 14px 16px #040e19aa)}
+.rz-rune{position:absolute;top:48%;left:73%;transform:translate(-50%,-50%);color:#f7deb388;width:40%;aspect-ratio:1;display:grid;place-content:center;font:32vw Georgia;border:4px double;border-radius:50%;outline:1px solid #ffe4aa55;outline-offset:19px}
+.rz-cards,.rz-editor{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px auto}
+.rz-page article,.rz-page details,.rz-editor form{background:#101d25de;border:1px solid #91bbbb33;border-radius:10px;padding:24px}
+.rz-page article img{width:100%;height:225px;object-fit:contain;background:radial-gradient(ellipse,#225354,transparent 70%)}
+.rz-page details div{display:flex;justify-content:space-between;align-items:center}
+.rz-page footer{text-align:center;font-size:10px;color:#8eaeae;margin:32px auto}
+.rz-editor{grid-template-columns:1fr 1.2fr}
+.rz-editor aside{align-self:start;position:sticky;top:15px}
+.rz-editor aside .rz-line{justify-content:center}
+.rz-editor .rz-line{margin:10px 0;font-size:14px}
+.rz-editor fieldset{border:0;padding:0;min-width:0}
+.rz-editor label input{display:block;width:100%}
+.rz-editor button:empty,.rz-editor input[type=color]{height:29px;width:29px;padding:1px;border-radius:50%;cursor:pointer}
+.rz-editor button:empty[aria-pressed=true]{outline:2px solid #ffdc92;outline-offset:2px}
+.rz-preview{height:min(61vh,540px);background:radial-gradient(ellipse,#245455,#0c1a22 70%);display:grid;place-items:center}
+.rz-preview img{position:absolute;width:100%;height:95%;object-fit:contain}
+.rz-preview iframe{position:absolute;opacity:0;pointer-events:none;width:900px;height:550px;left:-2000px}
+.rz-item{width:100%;justify-content:space-between;margin:8px 0}
+.rz-play iframe{position:absolute;width:100%;height:100%;border:none}
+.rz-play button,.rz-back{position:fixed;bottom:12px;left:12px;z-index:1100;font-size:12px}
+.rz-play p{position:absolute;left:35%;top:40%}
+@media(max-width:760px){.rz-page header span{display:none}.rz-page nav{gap:4px 14px;font-size:13px}.rz-cards,.rz-editor{grid-template-columns:1fr}.rz-editor aside{position:static}.rz-preview{height:34vh}.rz-copy{max-width:none;padding-top:61%;background:linear-gradient(transparent 26%,#081620 54%)}.rz-hero img{height:50%;top:1%;width:100%;right:0}.rz-rune{left:50%;top:23%;width:60%}.rz-copy p{margin:14px 0}.rz-page article,.rz-editor form{padding:15px}}

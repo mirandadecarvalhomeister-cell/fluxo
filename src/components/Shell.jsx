@@ -15,6 +15,7 @@ const NAV = [
   ['feed', 'Feed', 'feed'],
   ['perfil', 'Perfil', 'user'],
   ['mensagens', 'Mensagens', 'chat'],
+  ['jogos', 'Jogos', 'game'],
   ['conexoes', 'Conexões', 'orbit'],
 ];
 
@@ -31,6 +32,7 @@ const TITLES = {
   feed: 'Feed',
   perfil: 'Perfil',
   mensagens: 'Mensagens',
+  jogos: 'Jogos',
   conexoes: 'Conexões',
   comunidade: 'Comunidade',
 };
@@ -383,6 +385,7 @@ export default function Shell() {
             {ui.route === 'feed' && <Feed />}
             {ui.route === 'perfil' && <Profile />}
             {ui.route === 'mensagens' && <Messages />}
+            {ui.route === 'jogos' && <Connections key="games" games />}
             {ui.route === 'conexoes' && <Connections />}
             {community ? (
               <CommunitySpace

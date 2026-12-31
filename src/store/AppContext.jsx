@@ -748,7 +748,7 @@ const readHash = () => {
   const raw = path || 'feed';
   const [route, param, extra] = raw.split('/');
   const params = new URLSearchParams(query || '');
-  const valid = ['feed', 'perfil', 'mensagens', 'conexoes', 'comunidade'].includes(route)
+  const valid = ['feed', 'perfil', 'mensagens', 'conexoes', 'comunidade','jogos'].includes(route)
     ? route
     : 'feed';
   let room = null;
