@@ -18,6 +18,10 @@ function bridge(config) {
   });
   Object.defineProperty(window,'localStorage',{value:storage});
   window.fluxoAvatar=config.avatar;
+  if(!config.preview)window.fluxoWardrobe=()=>{
+    window.rzJ?.save();
+    sync();queueMicrotask(()=>send('rz-exited','wardrobe'));
+  };
   window.addEventListener('error',e=>{if(e.message)send('rz-error',e.message)});
   window.addEventListener('load',()=>{
     if(!window.fluxoPreview)return send('rz-error','O jogo não iniciou.');
@@ -61,8 +65,8 @@ export default function GameFrame({id,avatar,preview=false,dir=0,close=false,onE
       }
       if(type==='rz-exited'&&saved&&!leaving){
         leaving=true;
-        if(!session)return onExit?.();
-        session.flush().then(()=>onExit?.()).catch(err=>{leaving=false;fail(err.message)});
+        if(!session)return onExit?.(data);
+        session.flush().then(()=>onExit?.(data)).catch(err=>{leaving=false;fail(err.message)});
       }
     }
     window.addEventListener('message',receive);

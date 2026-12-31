@@ -145,7 +145,7 @@ begin
      reward:=floor(base*factor+.5)::int;
      money:=money+reward;
      xp:=xp+case when kind='rift' then (array[240,2640,6480,10920,15960,21600])[idx]
-       else floor((array[450,4950,12150,20475,29925,40500])[idx]*(1+least(.5::float8,greatest(0::float8,(reward-base)::float8/base)*.5))+.5)::int end;
+       else floor((array[150,1650,4050,6825,9975,13500])[idx]*(1+least(.5::float8,greatest(0::float8,(reward-base)::float8/base)*.5))+.5)::int end;
    when 'spend' then
      cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20}'::jsonb->>tag)::int;
      if cost is null or money<cost then raise exception 'RZ_ECONOMY';end if;

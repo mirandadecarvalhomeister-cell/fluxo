@@ -2,18 +2,15 @@ import React,{useState,useEffect,useRef} from 'react';
 import {useApp} from '../../store/AppContext';
 import Auth from '../../components/Auth';
 import GameFrame from './GameFrame';
+import {Story,Support,Landing,Crest} from './Vale';
+import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
 import {base,cuts,prices,rare,account,local,payGold,gold,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
-const tabs=[['','Visão geral'],['bestiario','Bestiário'],['historias','Histórias'],['dev','Diário dev'],['personagem','Personagem'],['loja','Loja']];
+const tabs=[['','O jogo'],['historias','História'],['bestiario','Bestiário'],['dev','Diário dev'],['apoio','Apoiador']];
 const names=['Força','Agilidade','Resistência','Tática','Magia','Técnica'];
-const stories=[
- ['ren','Ren','A manhã no Vale','Antes de enfrentar um portal, Ren precisou sair da cama. A luz entrou pela janela, Lia trouxe um recado de Kael e um treino antes do café pareceu, de repente, um plano distante.'],
- ['lia','Lia','À espera de um passo','Lia reconhecia os passos de Kael na estrada de pedra. Naquela manhã, ele não ficou para o chá. Queria falar com Ren antes que a patrulha voltasse ao bosque.'],
- ['kael','Kael','A braçadeira rasgada','Uma garra abriu o couro da patrulha. Kael precisa de uma pele de urso e conhece a clareira além do portão esquerdo. A ajuda que ele pede vai levar Ren além dos muros do Vale.']
-];
 function Guide(){
  const [rank,set]=useState('E'),[term,search]=useState('');
  const found=guide.filter(([n,r])=>r===rank&&n.toLowerCase().includes(term.toLowerCase()));
@@ -33,6 +30,7 @@ function Hub({id,page}){
  const [profile,load]=useState(null),[draft,set]=useState(base),[dir,turn]=useState(0),[close,zoom]=useState(false);
  const [state,update]=useState(null),[notice,tell]=useState(''),[busy,lock]=useState(false),[tryOn,inspect]=useState('');
  const [playing,play]=useState(false),[auth,login]=useState(false);
+ const [station,enter]=useState('');
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
@@ -44,16 +42,18 @@ function Hub({id,page}){
      const l=cloud&&p.avatar?await withJourney(id,()=>cloud.download(id)):local(id);
      if(!active)return;
      if(l.warning)tell(l.warning);
-     update(l);load(p);
+     const supporter=supabase?(await supabase.rpc('rank_zero_supporter')).data===true:false;
+     if(!active)return;
+     update(l);load({...p,supporter});
      if(p.avatar)set({...p.avatar,style:p.avatar.style>=5&&p.avatar.style<8&&!l.owned.includes('hair:'+p.avatar.style)?0:p.avatar.style});
    }).catch(e=>active&&tell(e.message));
    return ()=>{active=false};
  },[id]);
- useEffect(()=>{document.querySelector('.rz-page')?.scrollTo(0,0);inspect('');turn(0);zoom(false);play(false);if(profile)tell('')},[page]);
+ useEffect(()=>{document.querySelector('.rz-page')?.scrollTo(0,0);inspect('');turn(0);zoom(false);enter('');play(false);if(profile)tell('')},[page]);
  function sign(tab){actions.setAuthTab(tab);if(guest)actions.exitGuest();login(true)}
  function start(){
    if(!id)return sign('in');
-   if(!profile?.avatar){location.hash=root+'/personagem';return}
+   if(!profile?.avatar){enter('new');return}
    play(true);
  }
  async function submit(fn){
@@ -66,52 +66,48 @@ function Hub({id,page}){
    submit(async()=>{
      const a=clean({...draft,name:draft.name.trim()});
      if(!/^[\p{L}0-9_]{3,16}$/u.test(a.name))throw Error('Use de 3 a 16 letras, números ou sublinhados.');
-     const p=await account(id,'save',a);load(p);set(p.avatar);play(true);
+     const p=await account(id,'save',a);load({...p,supporter:profile.supporter});set(p.avatar);enter("");play(true);
    });
  }
  function buy(){
    const item=tryOn;
    submit(async()=>{
-     if(rare(item))load(await account(id,'buy',{item}));
+     if(rare(item))load({...await account(id,'buy',{item}),supporter:profile.supporter});
      else {await withJourney(id,()=>payGold(id,item));update(local(id))}
-     inspect('');tell('Desbloqueado. Equipe em Personagem.');
+     inspect('');tell('Desbloqueado. Selecione Personalizar para equipar.');
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),crystal:profile.crystal,owned}} onExit={()=>{update(local(id));play(false)}}/>;
- const main=page===''||!tabs.some(([k])=>page===k);
- const view=page==='personagem'||page==='loja';
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ const main=!tabs.some(([k])=>page===k&&k);
+ const view=!!station;
  const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};
  if(tryOn.startsWith('hair:'))preview.style=Number(tryOn.slice(-1));
  if(tryOn==='skin:sombrio')preview.outfit='sombrio';
  const amount=rare(tryOn)?profile?.crystal:gold(state||{});
  const cost=item=>prices[item]+(rare(item)?' Crystal':' ouro');
- return <div className="rz-page"><div className="rz-wrap">
-   <header><a href="#jogos">‹ &nbsp; fluxo &nbsp; / &nbsp; Jogos</a><span>RANK ZERO <b>✦</b> AWAKENING</span>
-   {id?<a href={root+'/personagem'}>{profile?.avatar?.name||'Minha conta'}</a>:<button onClick={()=>sign('in')}>Entrar</button>}</header>
-   <nav>{tabs.map(([k,label])=><a key={k} href={root+(k?'/'+k:'')} aria-current={page===k?'page':undefined}>{label}</a>)}</nav>
+ return <div className="rz-page rz-vale"><div className="rz-wrap">
+   {!view&&<header className="rz-mast"><a aria-label="Jogos do Fluxo" href="#jogos"><Crest/>Fluxo <em>/ Jogos</em></a>
+   <nav>{tabs.map(([k,label])=><a key={k} href={root+(k?'/'+k:'')} aria-current={(main?'':page)===k?'page':undefined}>{label}</a>)}</nav>
+   {id?<button className="rz-account" onClick={start} disabled={!profile}>{profile?.avatar?.name||'Jogar'}　→</button>:<button className="rz-account" onClick={()=>sign('in')}>Entrar</button>}</header>}
+   {view&&<div className="rz-line rz-station"><Crest/><strong>{profile?.avatar?'Loja do Caio':'Primeiro acesso'}</strong>
+     {profile?.avatar&&<button disabled={busy} onClick={()=>{inspect('');enter(station==='caio'?'edit':'caio')}}>{station==='caio'?'Personalizar':'Aparências'}</button>}
+     <button disabled={busy} onClick={()=>{enter('');inspect('');if(profile?.avatar){set(profile.avatar);play(true)}}}>{profile?.avatar?'Voltar ao jogo':'Voltar'}</button></div>}
    {notice&&<p role="alert">{notice}</p>}
-   {main&&<>
-    <section className="rz-hero">
-      <div className="rz-rune" aria-hidden="true">✧</div><img src="/rank-zero/ren.webp" alt="Ren, de cabelos prateados"/>
-      <div className="rz-copy"><small>RPG DE AÇÃO &nbsp; / &nbsp; BETA INDIVIDUAL</small>
-      <h1>RANK ZERO</h1><strong>AWAKENING</strong>
-      <p>Um recado de Kael. Uma caçada além dos muros. O primeiro passo de uma jornada pelos portais do Vale do Eclipse.</p>
-      <div className="rz-line"><button className="rz-gold" onClick={start} disabled={!!id&&!profile}>▶ &nbsp; Iniciar</button>
-      {id?<a href={root+'/personagem'}>Personalizar →</a>:<button onClick={()=>sign('up')}>Criar conta</button>}</div></div>
-    </section>
-    <div className="rz-cards">{[['01','O despertar','Comece sem classe. Suas escolhas de atributos abrem o caminho de Guerreiro, Predador, Mago ou Atirador.'],['02','Os portais','Explore seis ranks, enfrente os chefes e reúna materiais para a forja e a alquimia.'],['03','Como jogar','No computador, mova-se com WASD, ataque com o mouse, interaja com E e abra o mapa com M.']].map(([n,t,d])=><article key={t}><small>✦ &nbsp; {n}</small><h3>{t}</h3><p>{d}</p></article>)}</div>
-   </>}
+   {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar}/>}
+   {!view&&!main&&<main className="rz-inside">
    {page==='bestiario'&&<Guide/>}
-   {page==='historias'&&<><h2>Crônicas do Vale</h2><div className="rz-cards">{stories.map(([pic,n,title,text])=><article key={n}><img src={'/rank-zero/'+pic+'.webp'} alt={n}/><small>{n}</small><h3>{title}</h3><p>{text}</p></article>)}</div></>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>VERSÃO DE TESTE · VALE DO ECLIPSE</small><h3>De volta ao Vale</h3><p>Os lobos agora têm um alfa por bando. Nas masmorras, a resistência aumenta com o rank, principalmente para subchefes e chefes. Dante, Yara, Caio, Raizen e Raul voltaram a pedir ajuda nos estabelecimentos. Um em cada três animais deixa itens, e o que você recolhe aparece acima do personagem. Os bandos distantes resistem mais aos golpes. Mago e Atirador podem andar enquanto disparam. Raizen orienta a primeira expedição com picareta. Procure Íris nos postos do vale depois de fechar o portal. O despertar ganhou cortinas animadas e luz da manhã. Agora, cada promoção também exige uma vitória no rank atual. Revisamos o XP dos portais e a restauração da classe.</p><h3>Seu caçador no Fluxo</h3><p>Crie um personagem por conta. A conta sincroniza sua jornada, ouro e compras entre dispositivos. Na demonstração, os dados ficam neste navegador. A loja de Crystal é exclusiva para aparências. A beta não vende moeda por dinheiro real.</p></article></>}
-
+   {page==='historias'&&<Story/>}
+   {page==='apoio'&&<Support profile={profile}/>}
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Caçadas e portais</h3><p>A vitória nas masmorras rende menos experiência. O ouro e os prêmios das rupturas continuam iguais. Cada bando de lobos tem um alfa e os chefes resistem mais a golpes fortes.</p>
+   <h3>A vida na vila</h3><p>Dante, Yara, Caio, Raizen e Raul voltaram a pedir ajuda. Depois do primeiro portal, procure os postos da Íris. Para experimentar novos visuais, fale com Caio e abra Aparências e personalização na loja.</p></article></>}
+   </main>}
    {view&&(!id?<article><h2>Entre no Fluxo</h2><p>Use a mesma conta do site para criar seu caçador.</p><button className="rz-gold" onClick={()=>sign('up')}>Criar conta</button> <button onClick={()=>sign('in')}>Entrar</button></article>:!profile?<p>{!notice&&'Carregando perfil…'}</p>:
     <div className="rz-editor">
       <aside><GameFrame id={id} avatar={preview} preview dir={dir} close={close}/>
         <div className="rz-line"><button aria-label="Girar para a esquerda" onClick={()=>turn((dir+7)%8)}>↶</button><button onClick={()=>zoom(!close)}>{close?'Corpo inteiro':'Ver rosto'}</button><button aria-label="Girar para a direita" onClick={()=>turn((dir+1)%8)}>↷</button></div>
       </aside>
-      {page==='personagem'?<form onSubmit={save}>
+      {station!=='caio'?<form onSubmit={save}>
         <small>VALE DO ECLIPSE &nbsp; / &nbsp; IDENTIDADE</small>
         <h2>{profile.avatar?'Personalizar':'Criar personagem'}</h2>
         <label>Nome do jogador<input required minLength={3} maxLength={16} autoComplete="off" placeholder="De 3 a 16 caracteres" value={draft.name} onChange={e=>change({name:e.target.value})}/></label>
@@ -123,11 +119,11 @@ function Hub({id,page}){
         {owned.includes('skin:sombrio')&&<button type="button" aria-pressed={draft.outfit==='sombrio'} onClick={()=>change({outfit:draft.outfit==='sombrio'?'none':'sombrio'})}>Caçador das Sombras</button>}
         <p>{cloud?'O progresso e o ouro acompanham sua conta do Fluxo.':'O progresso da demonstração fica neste navegador.'}</p>
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
-      </form>:<article><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Loja</h2>
+      </form>:<article><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Aparências</h2>
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; {profile.crystal} Crystal {mode==='demo'?'· saldo de teste':''}</p>
       {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(-1))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
-      {!profile.avatar?<a href={root+'/personagem'}>Crie seu personagem primeiro →</a>:tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<a href={root+'/personagem'}>Equipar no personagem →</a>}
+      {tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{inspect("");enter("edit")}}>Equipar no personagem →</button>}
       </article>}
     </div>)}
    <footer>RANK ZERO &nbsp; ✦ &nbsp; FLUXO &nbsp; / &nbsp; {mode==='demo'?'Demonstração local · dados e moeda de teste':'Beta individual · progresso na conta do Fluxo'}</footer>

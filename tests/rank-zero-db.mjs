@@ -131,4 +131,27 @@ const bears=(x,y)=>[[++n,'kill','urso',0,x,y],[++n,'kill','urso',0,500,600],[++n
 await assert.rejects(validate(hunter,{...hunter,xp:12,gold:11},bears(500,600)),/RZ_ECONOMY/);n-=3
 await validate(hunter,{...hunter,xp:12,gold:11},bears('-','-'))
 console.log('Saque de um em cada três animais OK')
+await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
+const gateHero={...veteran,rifts:{gates:[{rank:'E',book:{seed:42}}]}}
+const victory=[[++n,'portal','E','42',4,1,10,10,0]]
+const cleared={...gateHero,gold:389,victories:1}
+await assert.rejects(validate(gateHero,{...cleared,xp:675},victory),/RZ_ECONOMY/)
+await validate(gateHero,{...cleared,xp:225},victory)
+console.log('Masmorra E com exploração máxima OK')
+await db.exec('create role service_role')
+const support=readFileSync('supabase/migrate_rank_zero_support.sql','utf8')
+await db.exec(support)
+await db.exec(support)
+const badge=async()=> (await db.query('select public.rank_zero_supporter() as enabled')).rows[0].enabled
+await login(1)
+assert.equal(await badge(),false)
+await assert.rejects(db.query('insert into public.rank_zero_supporters(player_id) values ($1)',[uid(1)]))
+await db.exec('reset role')
+await db.query('insert into public.rank_zero_supporters(player_id) values ($1)',[uid(1)])
+await login(1)
+assert.equal(await badge(),true)
+await login(2)
+assert.equal(await badge(),false)
+await assert.rejects(db.exec('select * from public.rank_zero_supporters'))
+console.log('Apoio isolado por conta OK')
 await db.close()

@@ -46,3 +46,67 @@
 @media(max-width:760px){.rz-page header span{display:none}.rz-page nav{gap:4px 14px;font-size:13px}.rz-cards,.rz-editor{grid-template-columns:1fr}.rz-editor aside{position:static}.rz-preview{height:34vh}.rz-copy{max-width:none;padding-top:61%;background:linear-gradient(transparent 26%,#081620 54%)}.rz-hero img{height:50%;top:1%;width:100%;right:0}.rz-rune{left:50%;top:23%;width:60%}.rz-copy p{margin:14px 0}.rz-page article,.rz-editor form{padding:15px}}
 
 .rz-sync{position:fixed;bottom:15px;left:150px;background:#081722df;padding:4px 10px;color:#abd8cd;max-width:50vw;border-radius:5px}.rz-play [role=status]{background:#071722;padding:10px;max-width:60vw}
+
+.rz-vale{background:#061319;color:#fcf3dc;--gold:#f2cf8e;--aqua:#90e6d5}
+.rz-vale .rz-wrap{width:100%;max-width:none}
+.rz-vale .rz-mast{padding:0 5vw;height:76px;gap:16px;position:relative;background:#071519;border-color:#d0ad6f70}
+.rz-mast>a,.rz-mast nav,.rz-cta,.rz-horizon small,.rz-sub{display:flex;align-items:center}
+.rz-mast>a{gap:9px;font:600 20px Georgia;color:var(--gold)}
+.rz-mast em{color:#c5d4cf;font:14px system-ui}
+.rz-mast nav{height:100%;margin:0;padding:0;border:0;gap:clamp(16px,3vw,50px)}
+.rz-mast nav a{display:grid;align-items:center;height:100%;font-weight:500}
+.rz-vale .rz-account,.rz-support strong{padding:8px 24px;color:var(--gold);background:#b794500a;border:1px solid #bd995d;border-radius:2px}
+.rz-horizon{min-height:clamp(510px,46vw,835px);display:flex;align-items:center;padding:5% 7vw 7%;background:linear-gradient(0deg,#061319,transparent 21%),linear-gradient(90deg,#021117b8,transparent 66%),url(/rank-zero/vale.png) center 40%/cover}
+.rz-horizon>div{width:max-content;max-width:100%}
+.rz-horizon small{color:var(--aqua);font-size:12px;letter-spacing:.24em;gap:12px}
+.rz-horizon i{width:8px;height:8px;transform:rotate(45deg);background:#91f9e4;box-shadow:0 0 14px #84ffe6}
+.rz-vale .rz-horizon h1{font:normal clamp(60px,7.5vw,152px)/1 Georgia;word-spacing:.1em;letter-spacing:-.045em;text-transform:uppercase;margin:22px 0 8px;color:#fff3ce;background:linear-gradient(#fffdf0 25%,#f9e4b7 61%,#ce9850);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 5px 5px #03111b)}
+.rz-sub{font:clamp(17px,1.85vw,36px) Georgia;letter-spacing:.55em;text-transform:uppercase;color:var(--gold);gap:14px;justify-content:space-between}
+.rz-sub:before,.rz-sub:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#e7c586)}
+.rz-sub:after{transform:rotate(180deg)}
+.rz-horizon p{color:#ecf3eb;max-width:min(37vw,460px);font-size:clamp(16px,1.27vw,21px);margin:30px 0;line-height:1.65;text-shadow:0 2px 4px #061218}
+.rz-cta{flex-wrap:wrap;gap:24px}
+.rz-cta button{border-radius:0;border:0;padding:16px 32px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);background:linear-gradient(165deg,#fff0bb,#e5b563);color:#182125;box-shadow:inset 0 0 0 4px #e4b96b,inset 0 0 0 5px #79562480;font-size:17px;font-weight:750}
+.rz-cta button:hover{background:#ffedb7}
+.rz-cta span{font-size:13px;margin-right:10px}
+.rz-cta a{color:#fff0c9;font-weight:600}
+.rz-platform{font-size:13px;margin-top:17px;color:#a7c6c6}
+.rz-trails,.rz-inside,.rz-vale .rz-editor,.rz-station,.rz-controls,.rz-vale [role=alert]{width:min(1160px,88%);margin:0 auto}
+.rz-trails{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;margin-top:-32px}
+.rz-trails a{padding:24px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(108deg,#0d2329 50%,#24504c);border:1px solid #947b504f;border-top:2px solid #c6a56a}
+.rz-trails a:hover{border-color:#dfbd7c}
+.rz-trails img{position:absolute;right:-13%;bottom:-15%;height:120%;width:60%;object-fit:contain;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 54%)}
+.rz-trails h3{font-size:clamp(20px,1.8vw,30px);color:#fff3d5}
+.rz-trails p{margin:0;font-size:14px;width:62%}
+.rz-vale .rz-controls{margin-top:24px;padding:18px 24px;border:0;border-radius:0;background:#0b1d22}
+.rz-controls summary{font-size:18px}
+.rz-inside,.rz-station{padding:44px 0}
+.rz-inside h2{font:normal clamp(34px,4vw,66px) Georgia;color:var(--gold)}
+.rz-story{max-width:820px;margin:auto}
+.rz-story>div{display:grid;grid-template-columns:62px 1fr;border-top:1px solid #956e424f;padding:22px 0}
+.rz-story i{font:italic 30px Georgia;color:var(--gold);padding-top:6px}
+.rz-story p,.rz-support p{font:19px/1.7 Georgia;color:#d0ded8}
+.rz-support{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw}
+.rz-support strong{display:inline-block}
+.rz-support figure{margin:0;background:linear-gradient(#05181f88,#041116ee),url(/rank-zero/vale.png) 74% center/cover;padding:90px 12px;border:1px solid #b49158;text-align:center}
+.rz-support figure span{display:block;width:fit-content;max-width:100%;margin:6px auto 24px;padding:10px 26px;border-block:1px solid #edca84;background:#03151abc;color:#fff0bd;font:600 clamp(16px,2vw,29px) Georgia;box-shadow:0 0 26px #39dac555;text-shadow:0 0 10px #74f5dc;overflow-wrap:anywhere}
+.rz-support figcaption{color:var(--aqua);letter-spacing:.18em;font-size:12px}
+.rz-vale .rz-station strong{margin-right:auto}
+@media(max-width:860px){
+.rz-vale .rz-mast{height:auto;padding:5px 4vw 0;gap:0}
+.rz-mast nav{order:3;width:100%;justify-content:space-between;gap:0;flex-wrap:nowrap;font-size:clamp(11px,3.1vw,14px)}
+.rz-mast nav a{padding:12px 0}
+.rz-mast svg{height:36px;width:32px}
+.rz-trails,.rz-support{grid-template-columns:1fr}
+.rz-trails img{right:0;width:36%}
+.rz-trails{margin-top:0}
+.rz-horizon{align-items:end;padding:250px 6vw 36px;background:linear-gradient(transparent 110px,#06131990 235px,#061319 385px),url(/rank-zero/vale.png) 78% 0/auto 390px no-repeat}
+.rz-vale .rz-horizon h1{font-size:clamp(42px,13vw,74px);margin-top:13px}
+.rz-sub{font-size:15px}
+.rz-horizon p{max-width:470px;margin:19px 0}
+.rz-cta{gap:14px;font-size:14px}
+.rz-cta button{padding:14px 19px;font-size:15px}
+.rz-story>div{grid-template-columns:40px 1fr}
+.rz-story p,.rz-support p{font-size:17px}
+.rz-vale .rz-station{padding:15px 0}
+}
