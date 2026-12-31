@@ -12,8 +12,13 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 
 ## Continuar em outro dispositivo
 
-Use a mesma conta do Fluxo. No primeiro acesso com personagem já criado, se a conta não tiver jornada remota, o navegador envia a cópia daquela conta, incluindo os cortes de ouro. Não há importação automática de saves de visitantes, de outros domínios ou do HTML avulso.
+Use a mesma conta do Fluxo. Uma conta nova começa sem saldo. Dados locais sem histórico verificado ficam arquivados neste dispositivo e não são importados como ganhos oficiais.
 
 O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
 
 As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.
+
+
+## Distribuição
+
+O artefato servido fica em public/rank-zero/game.html. Os adaptadores de corrida e eventos estão em tools/rank-zero. Para atualizar o pacote no projeto do jogo, aplique economy(runBack(html)) após os ajustes de combate. Mantenha as tabelas de preços e recompensas da migração em sincronia com os ganchos. O projeto fluxosocial no Cloudflare Pages usa envio manual. As variáveis locais de ambiente não fazem parte do commit.

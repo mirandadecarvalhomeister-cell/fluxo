@@ -1,0 +1,36 @@
+/** Events are committed with the journey, never with its intermediate backup. */
+export function economy(html) {
+  function patch(from,to){
+    if(html.split(from).length!==2)throw Error('Economia: '+from)
+    html=html.replace(from,()=>to)
+  }
+  patch('<head>',`<head><script>
+  (()=>{
+    const key="rank-zero:events",active=!!window.fluxoAvatar;
+    const log=active?JSON.parse(localStorage.getItem(key)||"[]"):[];
+    let dirty=false;
+    window.rzEvent=(...event)=>{
+      if(!active)return;
+      log.push([(log.at(-1)?.[0]||0)+1,...event]);
+      if(log.length>512)log.shift();
+      dirty=true;
+    };
+    window.rzCommitEvents=()=>{if(dirty){localStorage.setItem(key,JSON.stringify(log));dirty=false}};
+  })()
+  </script>`)
+  patch('storage.setItem(key,raw)','globalThis.rzCommitEvents();storage.setItem(key,raw)')
+  patch('d?.(sA.stats.xp,sA)','globalThis.rzEvent("kill",sA.species,sA.index,sA.x,sA.y),d?.(sA.stats.xp,sA)')
+  patch('gold+=a.gold;items+=a.items','if(a.gold)globalThis.rzEvent("loot",a.x,a.y);gold+=a.gold;items+=a.items')
+  patch('player.gold += 5;', 'globalThis.rzEvent("bat",gates.indexOf(current));player.gold += 5;')
+  patch('player.gold += 6;', 'globalThis.rzEvent("crab");player.gold += 6;')
+  patch('A.completed.add(t.id),A.unspent+=e','globalThis.rzEvent("quest",t.id),A.completed.add(t.id),A.unspent+=e')
+  patch('M+=a.complete(R)','M+=((value)=>{if(value)globalThis.rzEvent("hunt",R);return value})(a.complete(R))')
+  patch('return rzPortalPayout(o,l,D,N)','globalThis.rzEvent("portal",A,String(t.forgeId??t.seed),o.species.length,o.mini.length,l,D,N);return rzPortalPayout(o,l,D,N)')
+  patch('K.done&&(b(X),t(Math.round(Y0[X.rank].gold','K.done&&(globalThis.rzEvent("rift",X.rank,String(X.book?.forgeId??X.book?.seed??(X.x+"_"+X.y+"_"+X.age))),b(X),t(Math.round(Y0[X.rank].gold')
+  for(const [token,item] of [
+    ['A.gold-=e}else if(t!=="lunar")','t'],['A.gold-=Y1','"lunar"'],['A.gold-=e.cost','o'],
+    ['A.gold-=fB','"guild"'],['player.gold -= fee;','"boat"'],['p.gold -= price;','slot'],
+    ['p.gold -= cutPrice;','"cut"'],['p.gold -= dyePrice;','"dye"']
+  ])patch(token,'globalThis.rzEvent("spend",'+item+'),'+token)
+  return html
+}

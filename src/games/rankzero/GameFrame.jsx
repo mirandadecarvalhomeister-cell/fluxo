@@ -6,7 +6,7 @@ function bridge(config) {
   const storage=config.storage;
   const send=(type,data)=>parent.postMessage({type,data},'*');
   function sync(){
-    if(!config.preview)send('rz-save',storage);
+    if(!config.preview&&!sync.pending){sync.pending=true;queueMicrotask(()=>{sync.pending=false;send('rz-save',storage)})}
   }
   Object.defineProperties(storage,{
     getItem:{value:k=>Object.hasOwn(storage,k)&&typeof storage[k]==='string'?storage[k]:null},
@@ -28,7 +28,7 @@ function bridge(config) {
     if(e.source!==parent)return;
     if(e.data?.type==='exit'){
       if(window.rzJ?.ready())window.rzJ.save();
-      sync();send('rz-exited');
+      sync();queueMicrotask(()=>send('rz-exited'));
     }
     if(config.preview&&e.data?.type==='preview'){
       const c=document.createElement('canvas');

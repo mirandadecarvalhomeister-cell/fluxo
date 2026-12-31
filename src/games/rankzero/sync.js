@@ -3,6 +3,7 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
   async function call(id,op,state={},payload={},token=null){
     const {data,error}=await rpc('rank_zero_sync',{account_id:id,op,expected:state.revision??0,token,payload});
     if(error){
+      if(error.message?.includes('RZ_ECONOMY'))throw Object.assign(Error('O servidor recusou uma recompensa. Reabra o jogo para restaurar o último saldo confirmado.'),{conflict:true});
       if(error.message?.includes('RZ_CONFLICT'))throw Object.assign(Error('Outra sessão salvou antes. Reabra o jogo para baixar a partida da conta.'),{conflict:true});
       throw Error('Não foi possível sincronizar com o Fluxo. Verifique a conexão e tente novamente.');
     }
@@ -22,14 +23,18 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
     const cached=local(id);
     let cloud=await call(id,'read');
     const storage=document(cached.storage);
-    if(cached.revision==null&&cloud.revision===0&&(Object.keys(storage).length||cached.owned.length)){
-      cloud=await call(id,'import',cloud,{storage,owned:cached.owned},uuid());
-    }else if(cached.pending&&(cached.revision===cloud.revision||cached.pending===cloud.lastWrite)){
+    if(cached.pending&&(cached.revision===cloud.revision||cached.pending===cloud.lastWrite)){
       if(cached.pending!==cloud.lastWrite||JSON.stringify(storage)!==JSON.stringify(cloud.storage))
-        cloud=await call(id,'save',cloud,{storage},uuid());
+        try{cloud=await call(id,'save',cloud,{storage},uuid())}
+        catch(e){
+          if(!e.conflict)throw e;
+          localStorage.setItem('fluxo.rz.rejected.'+id+'.'+Date.now(),JSON.stringify(cached));
+          cloud=await call(id,'read');
+          cloud.warning='O Fluxo restaurou o último saldo confirmado. A versão divergente foi arquivada neste navegador.';
+        }
     }else if(cached.pending||cached.revision==null&&Object.keys(storage).length){
       localStorage.setItem('fluxo.rz.conflict.'+id+'.'+Date.now(),JSON.stringify(cached));
-      cloud.warning='Há uma versão mais recente na conta. A partida divergente foi preservada neste dispositivo.';
+      cloud.warning='A partida da conta foi carregada. A cópia local anterior foi arquivada neste dispositivo.';
     }
     return store(id,cloud,cached);
   }

@@ -29,7 +29,11 @@ import {progressClient} from '../src/games/rankzero/sync.js'
 const migration=readFileSync('supabase/migrate_rank_zero_progress.sql','utf8')
 await db.exec('reset role');await db.exec(migration);await db.exec(migration);await login(1)
 const key='rank-zero:journey:v1'
-const journey=gold=>({[key]:JSON.stringify({version:1,level:8,completed:['kael'],active:{},attributes:{},position:{x:11,y:42},gold})})
+function journey(gold,n=25){
+  const events=[]
+  for(let k=0;k<n;k++)events.push([2*k+1,'kill','urso',0,k,0],[2*k+2,'loot',k,0])
+  return {[key]:JSON.stringify({version:1,level:5,xp:30*n-700,victories:0,completed:[],active:{},attributes:{},position:{x:11,y:42},gold}),'rank-zero:events':JSON.stringify(events)}
+}
 const balance=s=>JSON.parse(s.storage[key]).gold
 let lose=false
 async function sync(_,a){
@@ -43,12 +47,19 @@ function device(storage={}){
   const cache=new Map()
   return progressClient({rpc:sync,local:id=>cache.get(id)||{storage,owned:[]},commit:(id,v)=>cache.set(id,v)})
 }
-const first=device(journey(750)),second=device(),id=uid(1)
-assert.equal(balance(await first.download(id)),750)
+const first=device(),second=device(),id=uid(1)
+const initial=await first.download(id)
+const save=storage=>sync('',{account_id:id,op:'save',expected:0,token:crypto.randomUUID(),payload:{storage}})
+assert.match((await save(journey(99999))).error.message,/RZ_ECONOMY/)
+assert.match((await save({...journey(275),'rank-zero:events':'[]'})).error.message,/RZ_ECONOMY/)
+const start=first.session(id,initial,()=>{})
+start.write(journey(275))
+await start.flush();await start.dispose()
+assert.equal(balance(await first.download(id)),275)
 const pending=await second.download(id)
-assert.equal(balance(pending),750)
+assert.equal(balance(pending),275)
 const bought=await first.buy(id,'hair:5')
-assert.equal(balance(bought),500)
+assert.equal(balance(bought),25)
 assert.deepEqual(bought.owned,['hair:5'])
 await assert.rejects(first.buy(id,'hair:5'))
 await assert.rejects(first.buy(id,'hair:7'))
@@ -57,14 +68,14 @@ old.write(journey(1200))
 await assert.rejects(old.flush(),/Outra sessão/)
 await old.dispose()
 const live=first.session(id,bought,()=>{})
-live.write(journey(510))
+live.write(journey(36,26))
 lose=true
 await assert.rejects(live.flush())
-live.write(journey(555))
+live.write(journey(47,27))
 await live.flush()
 await live.dispose()
 const third=device()
-assert.equal(balance(await third.download(id)),555)
+assert.equal(balance(await third.download(id)),47)
 assert.deepEqual((await third.download(id)).owned,['hair:5'])
 await login(2)
 await assert.rejects(first.download(id))
