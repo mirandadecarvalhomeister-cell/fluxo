@@ -80,14 +80,14 @@ begin
      if hero#>>'{rzMundo,kit}' is distinct from 'true' or not (hero->'completed' ? 'arma') then raise exception 'RZ_ECONOMY';end if;
      receipt:='gift:pick';money:=money+30;
    when 'quest' then
-     reward:=('{"couro":50,"arena":20,"operacoes":10,"arma":10,"portal1":20,"iris1":30,"iris2":40,"iris3":50,"iris4":60,"jardim":20,"entrega":30,"campos":40,"bosque":50,"pedra":50,"escarpa":60,"raizes":70,"resgate":80,"alianca":100,"entalhe":20,"vigia":30,"penas":40,"antidoto":50,"ecos":40}'::jsonb->>tag)::int;
+     reward:=('{"couro":50,"arena":20,"operacoes":10,"arma":10,"portal1":20,"iris1":30,"iris2":40,"iris3":50,"iris4":60,"jardim":20,"entrega":30,"campos":40,"bosque":50,"pedra":50,"escarpa":60,"raizes":70,"resgate":80,"alianca":100,"entalhe":20,"vigia":30,"penas":40,"antidoto":50,"ecos":40,"cartas":40,"bussola":40,"lanterna":50,"sino":60,"trigo":70,"braseiros":90}'::jsonb->>tag)::int;
      if reward is null or completed ? tag or not (hero->'completed' ? tag) then raise exception 'RZ_ECONOMY';end if;
      mat:='{"couro":"urso","entalhe":"javali","vigia":"lobo","penas":"águia","antidoto":"serpente","ecos":"bat"}'::jsonb->>tag;
      need:=('{"couro":1,"entalhe":2,"vigia":3,"penas":3,"antidoto":4,"ecos":2}'::jsonb->>tag)::int;
      if mat is not null and coalesce((wallet.loot->>mat)::int,0)<need then raise exception 'RZ_ECONOMY';end if;
      completed:=completed||jsonb_build_array(tag);
      receipt:='quest:'||tag;
-     money:=money+coalesce(('{"couro":40,"portal1":80,"iris1":60,"iris2":80,"iris3":110,"iris4":140,"entalhe":34,"vigia":55,"penas":72,"antidoto":96,"ecos":80}'::jsonb->>tag)::int,0);
+     money:=money+coalesce(('{"couro":40,"portal1":80,"iris1":60,"iris2":80,"iris3":110,"iris4":140,"entalhe":34,"vigia":55,"penas":72,"antidoto":96,"ecos":80,"cartas":20,"bussola":30,"lanterna":45,"sino":60,"trigo":70,"braseiros":90}'::jsonb->>tag)::int,0);
      if tag='couro' and lvl=1 and xp<100 then xp:=100;
      elsif tag='arena' and lvl=2 and xp<300 then xp:=300;
      else xp:=xp+reward;end if;
@@ -101,13 +101,14 @@ begin
           select 1 from jsonb_array_elements(prior#>'{rifts,gates}') gate
           where gate->>'rank'=tag and coalesce(gate#>>'{book,forgeId}',gate#>>'{book,seed}')=ev->>3
        ) or prior->>'role' is null then raise exception 'RZ_ECONOMY';end if;
-       if idx>coalesce(array_position(array['E','D','C','B','A','S'],prior->>'portalRank'),1)
-         or not coalesce((ev->>4)::int between 1 and 64 and (ev->>5)::int between 0 and 12
+       -- O jogo avisa e deixa entrar em portal de Rank maior. Cada Rank acima consome mais crédito.
+       i:=greatest(0,idx-coalesce(array_position(array['E','D','C','B','A','S'],prior->>'portalRank'),1));
+       if not coalesce((ev->>4)::int between 1 and 64 and (ev->>5)::int between 0 and 12
            and (ev->>6)::int between 0 and 200 and (ev->>7)::int between 0 and 40 and (ev->>8)::int between 0 and 80,false)
          then raise exception 'RZ_ECONOMY';end if;
        factor:=1+.03::float8*(ev->>4)::int+.16::float8*(ev->>5)::int+.09::float8*(ev->>7)::int+.012::float8*(ev->>8)::int+.025::float8*(ev->>6)::int;
        wins:=wins+1;
-       wallet.credits:=wallet.credits-40;
+       wallet.credits:=wallet.credits-40-6*i;
      else
        if not exists(select 1 from jsonb_array_elements(prior#>'{rifts,gates}') gate where gate->>'rank'=tag) then raise exception 'RZ_ECONOMY';end if;
        factor:=.08;wallet.credits:=wallet.credits-6;
