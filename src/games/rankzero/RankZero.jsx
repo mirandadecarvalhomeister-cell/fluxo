@@ -99,7 +99,9 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support profile={profile}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Caçadas e portais</h3><p>A vitória nas masmorras rende menos experiência. O ouro e os prêmios das rupturas continuam iguais. Cada bando de lobos tem um alfa e os chefes resistem mais a golpes fortes.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
+   <h3>O vale</h3><p>Os rios correm, às vezes chove, e a floresta, a água e as águias têm som próprio. O jogo ganhou música, o mapa mostra cada missão e seis moradores têm pedidos novos.</p>
+   <h3>Caçadas e portais</h3><p>A vitória nas masmorras rende menos experiência. O ouro e os prêmios das fugas continuam iguais. Cada bando de lobos tem um alfa e os chefes resistem mais a golpes fortes.</p>
    <h3>A vida na vila</h3><p>Dante, Yara, Caio, Raizen e Raul voltaram a pedir ajuda. Depois do primeiro portal, procure os postos da Íris. Para experimentar novos visuais, fale com Caio e abra Aparências e personalização na loja.</p></article></>}
    </main>}
    {view&&(!id?<article><h2>Entre no Fluxo</h2><p>Use a mesma conta do site para criar seu caçador.</p><button className="rz-gold" onClick={()=>sign('up')}>Criar conta</button> <button onClick={()=>sign('in')}>Entrar</button></article>:!profile?<p>{!notice&&'Carregando perfil…'}</p>:

@@ -138,6 +138,24 @@ const cleared={...gateHero,gold:389,victories:1}
 await assert.rejects(validate(gateHero,{...cleared,xp:675},victory),/RZ_ECONOMY/)
 await validate(gateHero,{...cleared,xp:225},victory)
 console.log('Masmorra E com exploração máxima OK')
+// Missões novas dos moradores, com a mesma tabela do jogo.
+await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
+const rookie={level:8,xp:0,gold:0,role:'Mago',completed:['couro','portal1'],victories:1}
+let turn=rookie
+for(const [quest,xp,gold] of [['cartas',40,20],['bussola',40,30],['lanterna',50,45],['sino',60,60],['trigo',70,70],['braseiros',90,90]]){
+  const done={...turn,xp:turn.xp+xp,gold:turn.gold+gold,completed:[...turn.completed,quest]}
+  await assert.rejects(validate(turn,{...done,gold:done.gold+1},[[n+1,'quest',quest]]),/RZ_ECONOMY/)
+  await validate(turn,done,[[++n,'quest',quest]])
+  turn=done
+}
+console.log('Missões dos moradores OK')
+// Um caçador Rank E pode vencer um portal Rank D depois do aviso, mas a vitória não pula Rank.
+await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
+const brave={level:10,xp:0,gold:0,role:'Mago',completed:['couro'],victories:0,portalRank:'E',rifts:{gates:[{rank:'D',book:{seed:77}}]}}
+const upset=[[++n,'portal','D','77',4,1,0,0,0]]
+await assert.rejects(validate(brave,{...brave,xp:1882,gold:410,victories:1,portalRank:'D'},upset),/RZ_ECONOMY/)
+await validate(brave,{...brave,xp:1882,gold:410,victories:1},upset)
+console.log('Portal de Rank maior OK')
 await db.exec('create role service_role')
 const support=readFileSync('supabase/migrate_rank_zero_support.sql','utf8')
 await db.exec(support)

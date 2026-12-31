@@ -27,6 +27,14 @@ O artefato servido fica em public/rank-zero/game.html. Os adaptadores de corrida
 
 Um em cada três animais da mesma espécie deixa itens e ouro. O abate sem saque chega em rank-zero:events como ["kill", espécie, bando, "-", "-"]. O validador paga o XP e nunca recebe um loot para esse lugar, por isso as funções atuais do Supabase não mudam. As missões dos estabelecimentos usam os mesmos identificadores e recompensas de antes.
 
+## Fuga do portal e portais de Rank maior
+
+A ruptura agora se chama fuga do portal. Ela só acontece quando alguém entra em um portal e sai sem derrotar o chefe; portal que ninguém abriu fecha sozinho. O evento continua sendo ["rift", rank, semente], uma vez por portal, depois da última onda. O jogo avisa e deixa entrar em portal de Rank maior, então o validador aceita a vitória e cobra 6 créditos a mais por Rank acima.
+
+As missões cartas, bussola, lanterna, sino, trigo e braseiros são dos moradores Celina, Olavo, Rui, Maíra, Gael e Elian.
+
+Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql no banco já configurado. Sem ela, o validador recusa essas missões e as vitórias em Rank maior. A versão anterior do jogo continua funcionando com o validador novo.
+
 ## Progressão inicial
 
 Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro nível. O último exercício da arena completa o nível 3 para quem está no segundo. Falar com Otávio mantém a recompensa própria da missão. Os custos dos níveis 3 a 8 são 1.000, 2.000, 3.500, 5.500, 8.000 e 11.000 XP. Depois, o incremento começa em 3.000 e cresce 100 por nível. Em bancos já configurados, migrate_rank_zero_levels.sql atualiza apenas o validador. Em instalações novas, o mesmo código está em migrate_rank_zero_progress.sql.
