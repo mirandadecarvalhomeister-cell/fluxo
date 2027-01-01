@@ -3,21 +3,29 @@ import {supabase} from '../../lib/supabase';
 
 // A conta guarda a posição do corte. Corte novo entra no fim, sem mudar os antigos.
 export const cuts = {
-  m:['Mechas','Lateral','Cortina','Penteado','Repartido','Selvagem','Trançado','Dreads','Leão','Aurora','Corte baixo','Raspado','Moicano'],
-  f:['Longo','Franja','Ondulado','Chanel','Rabo de cavalo','Luna','Ametista','Solar','Jade','Cometa']
+  m:['Mechas','Lateral','Cortina','Penteado','Repartido','Selvagem','Trançado','Dreads','Leão','Aurora','Corte baixo','Raspado','Moicano','Careca'],
+  f:['Longo','Franja','Ondulado','Chanel','Rabo de cavalo','Luna','Ametista','Solar','Jade','Cometa','Careca']
 };
 export const prices={'hair:5':250,'hair:6':500,'hair:7':900,'hair:8':80,'hair:9':120,'skin:sombrio':200};
-// Cortes livres na ordem em que a criação mostra. Cortina, Penteado e Repartido
+// Óculos de lente transparente, livres para todos. A conta guarda a posição.
+export const glasses=['Sem óculos','Redondo grande','Redondo pequeno','Quadrado'];
+// Cortes livres na ordem em que a criação mostra, seis em cada corpo. Cortina, Penteado e Repartido
 // saíram da lista e continuam só para quem já usa.
-const free={m:[0,10,11,12,1],f:[0,1,2,3,4]};
+const free={m:[0,10,11,12,1,13],f:[0,1,2,3,4,10]};
 export const wearable=(style,owned)=>!prices['hair:'+style]||owned.includes('hair:'+style);
 export function choices(body,owned,saved){
   const list=[...free[body],...cuts[body].keys()].filter((i,n,all)=>all.indexOf(i)===n&&(free[body].includes(i)||owned.includes('hair:'+i)));
   if(saved?.body===body&&cuts[body][saved.style]&&wearable(saved.style,owned)&&!list.includes(saved.style))list.push(saved.style);
   return list;
 }
+// Ao trocar de corpo, o corte de mesmo nome acompanha. Os da loja valem nos dois
+// corpos com a mesma posição. Os outros voltam para o primeiro da lista.
+export function swap(style,from,to,offered){
+  const same=cuts[to].indexOf(cuts[from][style]),next=same<0&&style<10?style:same;
+  return offered.includes(next)?next:0;
+}
 export const rare=id=>['hair:8','hair:9','skin:sombrio'].includes(id);
-export const base={name:'',body:'m',skin:'#ffccaa',hair:'#b3a1cd',eyes:'#8553b5',style:0,outfit:'none'};
+export const base={name:'',body:'m',skin:'#ffccaa',hair:'#b3a1cd',eyes:'#8553b5',style:0,outfit:'none',glasses:0};
 export const journey='rank-zero:journey:v1';
 const key=id=>'fluxo.rz.v1.'+id;
 export function local(id){

@@ -12,12 +12,15 @@ const a={name:'Kira',body:'f',skin:'#ffccaa',hair:'#ededed',eyes:'#8553b5',style
 await login(1)
 assert.equal((await rpc('save',a)).crystal,0)
 await assert.rejects(rpc('save',{...a,style:8}))
-// Os cortes livres novos (10 a 12) só existem no corpo masculino.
-for(const style of [10,11,12]){
-  assert.equal((await rpc('save',{...a,body:'m',style})).avatar.style,style)
-  await assert.rejects(rpc('save',{...a,style}))
+// Cortes livres novos: 10 a 13 no corpo masculino e 10 no feminino.
+for(const [body,last] of [['m',13],['f',10]]){
+  for(let style=10;style<=last;style++)assert.equal((await rpc('save',{...a,body,style})).avatar.style,style)
+  for(const style of [last+1,99,-1])await assert.rejects(rpc('save',{...a,body,style}))
 }
-for(const style of [13,99,-1])await assert.rejects(rpc('save',{...a,body:'m',style}))
+// Óculos são livres. Perfil salvo sem o campo fica sem óculos.
+assert.equal((await rpc('save',a)).avatar.glasses,0)
+for(const glasses of [1,2,3,0])assert.equal((await rpc('save',{...a,glasses})).avatar.glasses,glasses)
+for(const glasses of [4,-1,'1.5','grande'])await assert.rejects(rpc('save',{...a,glasses}))
 await assert.rejects(rpc('save',{...a,body:'m',style:9}))
 await assert.rejects(rpc('buy',{item:'hair:10'}))
 await rpc('save',a)

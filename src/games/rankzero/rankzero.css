@@ -188,7 +188,9 @@
 .rz-page.rz-atelier .rz-gems button[aria-pressed=true]{outline:0;box-shadow:0 0 0 3px #0a1c21,0 0 0 5px #ffdb93,0 0 16px 5px #6ff0da70}
 .rz-page.rz-atelier .rz-gems button[aria-pressed=true]:focus-visible{outline:2px solid #8df2de}
 .rz-bodies{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.rz-cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.rz-cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+.rz-cuts.rz-specs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:520px){.rz-cuts.rz-specs{grid-template-columns:1fr 1fr}}
 .rz-page.rz-atelier .rz-portrait{display:grid;justify-items:center;align-content:start;text-align:center;line-height:1.25;gap:4px;padding:8px 4px;font-size:13px;color:#dfe9e2;background:linear-gradient(#173237,#0b1e23);border:1px solid #6f5b43;border-radius:3px}
 .rz-portrait span{display:block;width:66px;height:66px}
 .rz-portrait img{display:block;width:100%;height:100%;object-fit:contain}

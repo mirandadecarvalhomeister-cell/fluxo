@@ -29,7 +29,8 @@ begin
       payload->>'skin' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'hair' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'eyes' ~ '^#[a-fA-F0-9]{6}$' and
-      payload->>'style' ~ case payload->>'body' when 'm' then '^([0-9]|1[0-2])$' else '^[0-9]$' end and
+      payload->>'style' ~ case payload->>'body' when 'm' then '^([0-9]|1[0-3])$' else '^([0-9]|10)$' end and
+      coalesce(payload->>'glasses','0') ~ '^[0-3]$' and
       payload->>'outfit' in ('none','sombrio'),false)
       then raise exception 'Perfil inválido'; end if;
     if (payload->>'style')::int in (8,9) and not ('hair:'||(payload->>'style'))=any(coalesce(p.owned,'{}'))
@@ -37,7 +38,8 @@ begin
       then raise exception 'Cosmético bloqueado'; end if;
     avatar_data:=jsonb_build_object('name',payload->>'name','body',payload->>'body',
       'skin',payload->>'skin','eyes',payload->>'eyes','hair',payload->>'hair',
-      'style',(payload->>'style')::int,'outfit',payload->>'outfit');
+      'style',(payload->>'style')::int,'outfit',payload->>'outfit',
+      'glasses',coalesce(payload->>'glasses','0')::int);
     insert into public.rank_zero_players(player_id,avatar) values(uid,avatar_data)
       on conflict(player_id) do update set avatar=excluded.avatar,updated_at=now() returning * into p;
   elsif op='buy' then
