@@ -2,7 +2,7 @@ import {PGlite} from '@electric-sql/pglite'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const db=new PGlite()
-await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid')::uuid $$;`)
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid')::uuid $$;`)
 const sql=readFileSync('supabase/migrate_rank_zero.sql','utf8')
 await db.exec(sql);await db.exec(sql)
 const uid=n=>'00000000-0000-0000-0000-00000000000'+n
@@ -25,8 +25,20 @@ await assert.rejects(rpc('save',{...a,style:8}))
 // Cortes livres novos: 10 a 13 no corpo masculino e 10 no feminino.
 for(const [body,last] of [['m',13],['f',10]]){
   for(let style=10;style<=last;style++)assert.equal((await rpc('save',{...a,body,style})).avatar.style,style)
-  for(const style of [last+1,99,-1])await assert.rejects(rpc('save',{...a,body,style}))
+  for(const style of [last+4,99,-1])await assert.rejects(rpc('save',{...a,body,style}))
 }
+// Cortes de apoiador: exigem a titularidade e o nível, sem afetar quem não tem.
+await db.exec('reset role');await db.exec(readFileSync('supabase/migrate_rank_zero_support.sql','utf8'));await db.exec(readFileSync('supabase/migrate_rank_zero_medals.sql','utf8'));await login(1)
+for(const tier of [0,1,2,3]){
+  if(tier)await db.exec(`reset role;insert into public.rank_zero_supporters(player_id,tier) values('${uid(1)}',${tier}) on conflict(player_id) do update set tier=${tier};set role authenticated;`)
+  for(const [body,first] of [['m',14],['f',11]])for(let i=0;i<3;i++){
+    const save=rpc('save',{...a,body,style:first+i})
+    if(i<tier)assert.equal((await save).avatar.style,first+i)
+    else await assert.rejects(save,/Cosmético bloqueado/)
+  }
+}
+await db.exec('reset role;delete from public.rank_zero_supporters;set role authenticated;')
+await assert.rejects(rpc('save',{...a,style:11}),/Cosmético bloqueado/)
 // Óculos são livres. Perfil salvo sem o campo fica sem óculos.
 assert.equal((await rpc('save',a)).avatar.glasses,0)
 for(const glasses of [1,2,3,0])assert.equal((await rpc('save',{...a,glasses})).avatar.glasses,glasses)
@@ -203,7 +215,7 @@ const upset=[[++n,'portal','D','77',4,1,0,0,0]]
 await assert.rejects(validate(brave,{...brave,xp:1882,gold:410,victories:1,portalRank:'D'},upset),/RZ_ECONOMY/)
 await validate(brave,{...brave,xp:1882,gold:410,victories:1},upset)
 console.log('Portal de Rank maior OK')
-await db.exec('create role service_role')
+
 const support=readFileSync('supabase/migrate_rank_zero_support.sql','utf8')
 await db.exec(support)
 await db.exec(support)

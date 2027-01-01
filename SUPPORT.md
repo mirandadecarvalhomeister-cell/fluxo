@@ -1,15 +1,27 @@
 # Apoiador de Rank Zero
 
-Os planos mensais Brasa (R$ 19,90), Maré (R$ 29,90) e Eclipse (R$ 49,90) dão uma medalha permanente e moldura de nome. O maior nível pago fica registrado na conta e reserva um traje de verão e respectivamente um, dois ou três cortes quando a coleção for lançada. A assinatura pode ser cancelada a qualquer momento.
+Os planos mensais Bronze (R$ 19,90), Prata (R$ 29,90) e Ouro (R$ 49,90) dão uma medalha permanente, moldura de nome e cortes exclusivos nos dois corpos. O maior nível pago fica registrado na conta e reserva também um traje de verão quando a coleção for lançada. A assinatura pode ser cancelada a qualquer momento.
 
 Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas em breve" e não cobra ninguém.
+
+## Cortes exclusivos
+
+| Plano | Masculino | Feminino |
+| --- | --- | --- |
+| Bronze | 14 Mecha colorida | 11 Rubi e cristal |
+| Prata | + 15 Rabo de samurai | + 12 Coque vinho |
+| Ouro | + 16 Juba | + 13 Felina |
+
+Os cortes somam e continuam na conta depois do cancelamento. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
+
+Os planos se chamavam Brasa, Maré e Eclipse. As chaves de consulta do Stripe mantêm os nomes antigos para não afetar preços nem assinaturas.
 
 ## Como funciona
 
 - `supabase/functions/rank-zero-apoio` abre o pagamento e o gerenciamento no Stripe para a conta conectada.
 - `supabase/functions/rank-zero-stripe` recebe os avisos do Stripe e chama `rank_zero_support_sync`, que registra a assinatura e libera a moldura. Só o servidor executa essa função.
 - `supabase/functions/_shared/apoio.js` guarda as regras, testadas em `tests/rank-zero-apoio.test.js`.
-- Para ativar os três planos, aplique também migrate_rank_zero_medals.sql. Publique as duas funções, configure no Stripe preços mensais em BRL com chaves rank-zero-apoio (1990 centavos), rank-zero-apoio-mare (2990) e rank-zero-apoio-eclipse (4990). Ative RANK_ZERO_APOIO_TIERS=true nas funções após validar em teste. Sem essa chave, somente Brasa pode abrir o checkout.
+- Para ativar os três planos, aplique também migrate_rank_zero_medals.sql. Publique as duas funções, configure no Stripe preços mensais em BRL com chaves rank-zero-apoio (1990 centavos), rank-zero-apoio-mare (2990) e rank-zero-apoio-eclipse (4990). Ative RANK_ZERO_APOIO_TIERS=true nas funções após validar em teste. Sem essa chave, somente Bronze pode abrir o checkout.
 - Se a conta for excluída no Fluxo, a assinatura é encerrada no próximo aviso do Stripe, antes da renovação por causa de `invoice.upcoming`.
 
 ## Configurar o modo de teste
