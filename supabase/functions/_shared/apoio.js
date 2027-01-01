@@ -63,7 +63,11 @@ export async function prepare({ stripe, db, cfg, hook }) {
   return { ready: true, made };
 }
 
-export async function support({ stripe, db, cfg, user, action }) {
+// Volta para o mesmo endereço, com ou sem www: a sessão do navegador não passa de um para o outro.
+const home = (site, origin) =>
+  [site, site.replace('://', '://www.')].includes(origin) ? origin : site;
+
+export async function support({ stripe, db, cfg, user, action, origin }) {
   const row = cfg.ready && user
     ? await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live })
     : {};
@@ -77,7 +81,7 @@ export async function support({ stripe, db, cfg, user, action }) {
   }
   if (!open || !user) throw Error('Assinaturas indisponíveis no momento.');
 
-  const page = `${cfg.site}/`, hash = '#jogos/rank-zero/apoio';
+  const page = `${home(cfg.site, origin)}/`, hash = '#jogos/rank-zero/apoio';
   const portal = async customer => {
     const configuration = (await menu(stripe))?.id;
     const made = await stripe.billingPortal.sessions.create({

@@ -102,7 +102,7 @@ async function ask(action){
  if(!error)return data
  throw Error((await error.context?.json?.().catch(()=>null))?.error||'Não foi possível falar com o servidor. Tente de novo.')
 }
-function useSupport(onActive){
+function useSupport(onActive,signed){
  const [plan,set]=useState(null),[busy,lock]=useState(false),[notice,tell]=useState('')
  useEffect(()=>{
   if(!supabase)return
@@ -115,6 +115,7 @@ function useSupport(onActive){
    if(next)set(next)
    if(next?.supporter)onActive()
    if(!paid)return
+   if(!signed){tell('Entre na sua conta para ver a assinatura.');return}
    if(next?.status==='active'&&next.supporter){tell('Assinatura confirmada. Obrigado por apoiar o jogo!');history.replaceState(null,'',location.pathname+location.hash)}
    else if(left){tell('Confirmando o pagamento…');timer=setTimeout(read,2500,left-1)}
    else tell('O pagamento ainda está em processamento. A moldura aparece aqui assim que ele for confirmado.')
@@ -129,7 +130,7 @@ function useSupport(onActive){
  return {plan,busy,notice,go}
 }
 export function Support({profile,signed,onSign,onActive}){
- const {plan,busy,notice,go}=useSupport(onActive)
+ const {plan,busy,notice,go}=useSupport(onActive,signed)
  const amount=plan?.amount??1990,promo=amount<4990
  const current=['active','past_due','unpaid','trialing','paused'].includes(plan?.status)
  return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>

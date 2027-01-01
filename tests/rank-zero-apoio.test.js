@@ -66,6 +66,14 @@ test('checkout liga a assinatura à conta e encerra a página de pagamento anter
   const [, args] = w.named('checkout')[0];
   assert.equal(args.mode, 'subscription');
   assert.equal(args.line_items[0].price, 'price_1');
+  for (const [origin, back] of [
+    ['https://www.vibefluxo.com', 'https://www.vibefluxo.com/'], ['https://vibefluxo.com', 'https://vibefluxo.com/'],
+    ['https://outro.example', 'https://vibefluxo.com/'], [null, 'https://vibefluxo.com/'],
+  ]) {
+    const v = world();
+    await support({ ...v, cfg: setup(), user, action: 'checkout', origin });
+    assert.equal(v.named('checkout')[0][1].success_url, `${back}?apoio=ok#jogos/rank-zero/apoio`);
+  }
   assert.equal(args.subscription_data.metadata.player_id, user.id);
   assert.deepEqual(w.named('expire').map(c => c[1]), ['cs_velha']);
 });
