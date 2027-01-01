@@ -31314,7 +31314,15 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   const clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x))
   const lerp=(a,b,t)=>a+(b-a)*t
   const smooth=t=>{t=clamp(t);return t*t*(3-2*t)}
-  const hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)}
+  // Pontos vizinhos pedem o mesmo sorteio: guardar os últimos poupa o seno.
+  const ha=new Float64Array(8192).fill(NaN),hb=new Float64Array(8192),hv=new Float64Array(8192)
+  const hash=(a,b=0)=>{
+    const i=(a*37+b*101|0)&8191
+    if(ha[i]===a&&hb[i]===b)return hv[i]
+    const s=Math.sin(a*127.1+b*311.7)*43758.5453
+    ha[i]=a;hb[i]=b
+    return hv[i]=s-Math.floor(s)
+  }
   const table=(rows,x)=>{
     let i=1
     while(i<rows.length-1&&rows[i][0]<x)i++
@@ -31363,12 +31371,12 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   function skull(female){
     if(meshes[female])return meshes[female]
     const m=builder(),rows=92,cols=97
-    const wide=[[-119,0],[-112,27],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,62],[50,53],[66,female?40:42],[80,25],[90,female?12:13],[97,0]]
-    const front=[[-119,0],[-110,30],[-92,54],[-66,70],[-35,77],[-8,79],[4,80],[16,74],[30,75],[46,76],[56,77],[70,74],[84,76],[92,72],[97,62]]
-    const back=[[-119,0],[-110,-34],[-90,-58],[-60,-76],[-22,-82],[15,-77],[34,-62],[46,-38],[58,-8],[70,21],[82,45],[97,60.5]]
-    const mid=[[-119,0],[40,0],[58,14],[72,34],[84,50],[97,61.5]]
-    const nose=[[10,0],[18,1.6],[30,8],[41,female?14:16],[46,female?14:15.5],[51,5],[56,0]]
-    const lips=[[56,0],[61,3.2],[64,1.2],[67,3],[73,0]]
+    const wide=[[-119,0],[-112,27],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,62],[50,53],[66,female?40:42],[79,26.5],[88,female?16:17],[94,8.6],[97,0]]
+    const front=[[-119,0],[-110,30],[-92,54],[-66,70],[-35,77],[-8,79],[4,80],[16,74],[30,75],[46,73],[56,72],[63,70.5],[71,66.5],[79,66],[86,66.6],[92,65.4],[97,57]]
+    const back=[[-119,0],[-110,-34],[-90,-58],[-60,-76],[-22,-82],[15,-77],[33,-60],[40,-43],[46,-28],[56,-25],[67,-23],[75,-18],[80.5,-4],[84.5,15],[88.5,32],[92.5,44],[97,52]]
+    const mid=[[-119,0],[40,0],[54,6],[64,22],[72,32],[80,42],[88,50],[97,53]]
+    const nose=[[10,0],[18,1.6],[30,7.5],[40,female?9:12],[45,female?10.4:13.8],[50,7],[55,0]]
+    const lips=[[55,0],[60.5,1.1],[64,.4],[67.5,1],[74,-.3]]
     const at=(y,a,soft=1)=>{
       const c=Math.cos(a),s=Math.sin(a),zc=table(mid,y)
       const x=table(wide,y)*Math.sign(s)*Math.abs(s)**.94
@@ -31390,14 +31398,15 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       m.point(p,n,...p)
     }
     m.grid(0,rows,cols,1)
+    m.ear=rows*cols
     for(const side of [-1,1]){
       const start=m.v.length/9,n1=13,n2=17
       for(let i=0;i<n1;i++)for(let j=0;j<n2;j++){
         const a=Math.PI*i/(n1-1),b=2*Math.PI*j/(n2-1)
         const n=[Math.sin(a)*Math.cos(b),-Math.cos(a),Math.sin(a)*Math.sin(b)]
-        const y=n[1]*18,z=n[2]*(10-3*n[1])
+        const y=n[1]*17.6,z=n[2]*(11-3.9*n[1])
         // A orelha abre para trás e acompanha o lado da cabeça.
-        m.point([side*(67+n[0]*5-z*.34),24+y,-9+z-y*.16],unit([side*(.75+n[0]*.5),n[1]*.5,n[2]*.7]),n[2],n[1],side)
+        m.point([side*(67+n[0]*5-z*.34),24+y,-17+z-y*.16],unit([side*(.75+n[0]*.5),n[1]*.5,n[2]*.7]),n[2],n[1],side)
       }
       m.grid(start,n1,n2,2)
     }
@@ -31412,92 +31421,105 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   }
   neck.grid(0,12,25,3)
 
+  // Com corpo, o pescoço cobre o do manequim até a gola, com a cunha de luz dura.
+  const stubs=[0,1].map(female=>{
+    const stub=builder()
+  for(let i=0;i<6;i++)for(let j=0;j<33;j++){
+    const a=2*Math.PI*j/32,w=(i?46.6:40)*(female?.9:1)
+    stub.point([w*Math.sin(a),38+16.4*i,-9+w*Math.cos(a)],[Math.sin(a),0,Math.cos(a)])
+  }
+    stub.grid(0,6,33,4)
+    return stub
+  })
+
   // Pintura frontal do rosto: quatro pontos por unidade, com o nariz em x zero.
-  const faces=new Map(),FW=640,FH=480,FS=4
+  const faces=new Map(),FW=640,FH=480,FS=4,SH=200
   function face(look,female,glow){
     const key=[look.skin,look.eyes,look.brow,female,glow].join()
     if(faces.has(key))return faces.get(key)
-    const c=document.createElement('canvas');c.width=FW;c.height=FH
+    const c=document.createElement('canvas');c.width=FW;c.height=FH+SH
     const g=c.getContext('2d',{willReadFrequently:true})
     const skin=rgb(look.skin),css=a=>'rgb('+a.map(v=>Math.round(clamp(v,0,255)))+')'
-    const pink=times(skin,[.86,.735,.715]),deep=times(skin,[.68,.47,.48]),ink='#1d141c'
-    const shape=d=>new Path2D(d)
+    const shape=d=>new Path2D(d),eye=rgb(look.eyes),brow=css(mix(rgb(look.brow).map(v=>v*.8),[48,31,28],.6))
+    const lash=css(mix(eye,[34,22,26],.86)),mauve=times(skin,[.72,.59,.68])
     g.setTransform(FS,0,0,FS,FW/2,FS*20)
     g.lineCap=g.lineJoin='round'
-    // Nariz: um plano de sombra à direita, a base e a narina.
-    g.fillStyle=css(pink)
-    g.fill(shape(female?'M3 10Q5 29 9 43Q9 49 2 51L-4 50Q3 47 3 42Q1 27 3 10Z':'M1.6 26Q3 38 7.5 46Q5 50 0 50.6Q3.4 46 2.4 41Q1 34 1.6 26Z'))
-    g.fillStyle=css(deep)
-    g.fill(shape('M-6 49Q-1 52.5 7 48.5Q3 54 -2 52.5Q-5 52 -6 49Z'))
-    // Boca séria, reta, com o lábio de baixo em sombra.
-    const lip=female?times(skin,[.84,.52,.52]):times(skin,[.84,.62,.58])
-    g.fillStyle=css(lip)
-    if(female)g.fill(shape('M-12 63.5Q-5 60 0 61.4Q5 60 12 63.5Q6 69.5 0 69.5Q-6 69.5 -12 63.5Z'))
-    g.strokeStyle=css(times(skin,[.42,.25,.27]))
+    // Narinas: só um toque de cada lado. O plano de sombra do nariz vem da luz.
+    g.fillStyle=css(mauve)
+    g.fill(shape('M-6.4 49Q-3 52.6 0 52.2Q4 52.4 7 48.6Q4.5 54.4 0 54Q-5 54 -6.4 49Z'))
+    // Boca curta e reta: uma faixa fosca com a linha de cima mais escura.
+    g.fillStyle=css(times(skin,female?[.76,.58,.58]:[.76,.6,.6]))
+    g.fill(shape(female?'M-15 64.4Q-5 62.6 0 63.4Q5 62.6 15 64.4Q7 70.4 0 70Q-7 70.4 -15 64.4Z':'M-15 64.4Q0 63 15 64.4L12 68.6Q0 70 -12 68.6Z'))
+    g.strokeStyle=css(times(skin,[.43,.27,.3]))
     g.lineWidth=1.5
-    g.stroke(shape(female?'M-12 64Q-5 63.4 0 64.4Q5 63.4 12 64':'M-16 65.6Q-8 63.8 0 64.4Q8 63.8 16 65.6'))
-    g.fillStyle=css(pink)
-    g.fill(shape('M-7 73Q0 75.5 7 73Q3 77 -7 73Z'))
+    g.stroke(shape(female?'M-15 64.8Q-5 64.2 0 65Q5 64.2 15 64.8':'M-15 64.9Q0 63.9 15 64.9'))
+    // Sombra curta sob o lábio de baixo.
+    g.fillStyle=css(times(skin,[.84,.74,.77]))
+    g.fill(shape('M-7 73Q0 71.8 7 73Q0 75.6 -7 73Z'))
     for(const side of [-1,1]){
       g.save()
-      g.translate(side*(female?27:29),8)
-      g.scale(side,female?1:.92)
-      if(!female){
-        // Olho largo e estreito, pálpebra pesada e sobrancelha grossa caindo para o nariz.
-        const white=shape('M-16.5 5.4Q-8 -5 4 -6.6Q14 -7 18.5 -3.4Q14 6.6 3 7.6Q-8 8 -16.5 5.4Z'),eye=rgb(look.eyes)
-        g.save()
-        g.clip(white)
-        g.fillStyle=glow?'#f1e5ff':'#f6f2f4';g.fillRect(-24,-15,48,30)
-        g.fillStyle=css(mix(eye,[16,10,24],.62));g.beginPath();g.ellipse(.6,-.4,7.6,8.4,0,0,7);g.fill()
-        g.fillStyle=css(eye);g.beginPath();g.ellipse(.6,.8,6.3,7,0,0,7);g.fill()
-        g.fillStyle=css(mix(eye,[255,255,255],.34));g.beginPath();g.ellipse(.6,4.4,4.6,2.8,0,0,7);g.fill()
-        g.fillStyle=css(mix(eye,[16,10,24],.78));g.beginPath();g.ellipse(.6,-.2,2.7,3.3,0,0,7);g.fill()
-        g.fillStyle='rgba(40,24,44,.36)';g.fill(shape('M-24 -12H24V-2Q10 -5.4 -2 -3.6Q-11 -.6 -17 7Z'))
-        g.fillStyle='#fff';g.beginPath();g.ellipse(.6-side*2.4,-2,1.4,1.5,0,0,7);g.fill()
-        g.restore()
-        g.fillStyle=ink
-        g.fill(shape('M-18.5 7Q-9 -7.2 4 -9Q15 -9.8 23 -7.4L18.4 -2.6Q13 -6 4 -5.6Q-7 -4 -18.5 7Z'))
-        g.strokeStyle=css(deep);g.lineWidth=1.2;g.stroke(shape('M-11 8.6Q3 9.6 13 4.4'))
-        g.fillStyle=css(rgb(look.brow).map(v=>v*.8))
-        g.fill(shape('M-23 .2L-21.5 -6.6Q-2 -14.6 23 -19.6Q6 -8.4 -23 .2Z'))
-        g.restore()
-        continue
-      }
-      // Órbita em sombra entre a sobrancelha e o olho.
-      g.fillStyle=css(pink)
-      g.fill(shape('M-18 -5Q-2 -12 17 -8L16 -3Q0 -9 -15 3Z'))
-      const white=shape(female?'M-12.5 3.6Q-6 -6.2 4 -6.2Q11 -5.4 13.5 -1.4Q9 5.6 0 6Q-8 6 -12.5 3.6Z':'M-12.5 3.6Q-6 -4.6 4 -4.8Q10.5 -4.4 13 -1.2Q8 4.8 0 5.2Q-8 5.4 -12.5 3.6Z')
+      g.translate(side*(female?29:30),8)
+      g.scale(side*(female?.9:1),female?.9:1)
+      // Olho rasgado: canto de fora alto, íris grande e fosca encostada na pálpebra.
+      const white=shape(female?'M-17 7Q-9 -2.6 3 -5Q13 -5.8 18.4 -3.4Q14 7.4 3 9Q-8 10 -17 7Z':'M-17 6Q-9 -1.6 3 -3.9Q13 -5 18.4 -3Q14 5.9 3 7.4Q-8 8.2 -17 6Z')
       g.save()
       g.clip(white)
-      g.fillStyle=glow?'#f1e5ff':'#f3eeee'
-      g.fillRect(-20,-15,40,30)
-      const eye=rgb(look.eyes)
-      g.fillStyle=css(mix(eye,[16,10,24],.55))
-      g.beginPath();g.ellipse(.4,-.4,6.2,7,0,0,7);g.fill()
-      g.fillStyle=css(eye)
-      g.beginPath();g.ellipse(.4,.6,5,5.8,0,0,7);g.fill()
-      g.fillStyle=css(mix(eye,[255,255,255],.38))
-      g.beginPath();g.ellipse(.4,3.4,3.6,2.5,0,0,7);g.fill()
-      g.fillStyle=ink
-      g.beginPath();g.ellipse(.4,-.4,2.5,3,0,0,7);g.fill()
-      // A pálpebra projeta sombra no alto do olho.
-      g.fillStyle='rgba(40,24,44,.38)'
-      g.fill(shape('M-20 -12H20V-2Q6 -5 -4 -3.4Q-10 -1 -14 5Z'))
-      g.fillStyle='#fff'
-      g.beginPath();g.ellipse(-side*2.2+.4,-2.2,1.5,1.5,0,0,7);g.fill()
+      g.fillStyle=glow?'#f1e5ff':'#f3ece8'
+      g.fillRect(-24,-15,48,30)
+      const rx=female?9.2:8.4,ry=female?9.6:8.6
+      g.fillStyle=css(mix(eye,[30,26,40],.5))
+      g.beginPath();g.ellipse(-.6,0,rx,ry,0,0,7);g.fill()
+      // Íris fosca: perde saturação e brilho, mas continua na cor escolhida.
+      const lum=eye[0]*.3+eye[1]*.59+eye[2]*.11
+      g.fillStyle=css(glow?eye:mix(eye,[lum*.94,lum,lum*1.1],.45).map(v=>v*.88))
+      g.beginPath();g.ellipse(-.6,1,rx-1.5,ry-1.6,0,0,7);g.fill()
+      g.fillStyle=css(mix(eye,[196,208,220],.24))
+      g.beginPath();g.ellipse(-.6-side*3.2,3.4,2.3,3,0,0,7);g.fill()
+      g.beginPath();g.ellipse(-.6+side*3.6,3.8,1.7,2.4,0,0,7);g.fill()
+      g.fillStyle=css(mix(eye,[24,18,30],.74))
+      g.beginPath();g.ellipse(-.6,-.4,3,4,0,0,7);g.fill()
+      g.fillStyle='rgba(38,26,42,.52)'
+      g.fill(shape('M-24 -14H24V.8Q10 -1.2 -2 1Q-11 4 -18 10Z'))
+      g.fillStyle='#e6eef4'
+      g.beginPath();g.ellipse(-.6-side*3.6,1.4,1.5,1.3,0,0,7);g.fill()
       g.restore()
-      g.fillStyle=ink
-      g.fill(shape(female?'M-14 4.6Q-7 -8.6 4 -8.8Q12 -8.4 18.5 -5.4L15 -2.8L16 -.2Q10 -5.8 3 -5.6Q-6 -5.2 -14 4.6Z':'M-14 4.4Q-7 -6.8 4 -7.2Q11 -7 15.5 -1.4Q9 -4.8 3 -4.4Q-6 -4 -14 4.4Z'))
-      g.strokeStyle=css(deep)
-      g.lineWidth=1.1
-      g.stroke(shape(female?'M-6 7Q3 7.6 11 2.6':'M-7 6.4Q2 6.8 10 2.6'))
-      g.lineWidth=.9
-      g.stroke(shape(female?'M-8 -7.6Q2 -12.4 13 -10':'M-9 -5.4Q1 -10.4 13 -7.6'))
-      g.fillStyle=css(rgb(look.brow))
-      g.fill(shape(female?'M-16 -8.4Q-2 -16.6 18 -15.4Q0 -13.4 -15 -5.6Z':'M-18 -7Q-3 -15.6 18 -14.4L19 -12.4Q-1 -12 -16.5 -2.8Z'))
+      g.fillStyle=lash
+      g.fill(shape(female?'M-18.6 8Q-10 -5.8 3 -9.2Q14 -10.8 23.4 -8.8L19 -1.4Q12 -4.6 3 -4.2Q-8 -2 -18.6 8Z':'M-18.4 7Q-10 -4 3 -7.3Q13 -8.6 23.2 -7.2L18.8 -1.2Q11 -3.8 3 -3Q-8 -.8 -18.4 7Z'))
+      g.strokeStyle=css(times(skin,[.6,.44,.5]))
+      g.lineWidth=1
+      g.stroke(shape(female?'M-7 9.8Q4 10.6 13.6 4.4':'M-9 8.2Q4 9 14 3.6'))
+      g.fillStyle=brow
+      g.fill(shape(female?'M-19.4 -4L-18.4 -9.2Q-4 -16.4 21 -18Q2 -11.8 -19.4 -4Z':'M-19.5 -2.4L-18.8 -9Q-5 -16.4 7 -18.2L22.6 -18.8Q9 -12.4 -2 -8.4Q-10 -5.8 -19.5 -1.8Z'))
       g.restore()
     }
-    const out=g.getImageData(0,0,FW,FH).data
+    // Olho de perfil: cunha aberta para a frente, com a íris encostada na borda.
+    g.setTransform(FS,0,0,FS,0,FH+FS*20)
+    {const z=female?1.14:1.2;g.translate(60,7);g.scale(z,z);g.translate(-60,-7)}
+    const wedge=shape(female?'M58 2.4Q61.6 8.4 57.8 15Q47 13.6 38.6 5.4Q49 1.4 58 2.4Z':'M58 3.2Q61.2 8.4 57.8 13.8Q47 12.8 38.6 5.8Q49 2.6 58 3.2Z')
+    g.save()
+    g.clip(wedge)
+    g.fillStyle=glow?'#f1e5ff':'#f3ece8'
+    g.fillRect(36,-6,30,30)
+    g.fillStyle=css(mix(eye,[30,26,40],.5))
+    g.beginPath();g.ellipse(57.2,8.8,5.6,7.4,0,0,7);g.fill()
+    const flat=eye[0]*.3+eye[1]*.59+eye[2]*.11
+    g.fillStyle=css(glow?eye:mix(eye,[flat*.94,flat,flat*1.1],.45).map(v=>v*.88))
+    g.beginPath();g.ellipse(57.6,9.4,4.3,5.9,0,0,7);g.fill()
+    g.fillStyle=css(mix(eye,[24,18,30],.74))
+    g.beginPath();g.ellipse(58.8,8.6,2,3.4,0,0,7);g.fill()
+    g.fillStyle='rgba(38,26,42,.5)'
+    g.fill(shape('M36 -4H64V6.6Q54 5 46 7.4L36 10Z'))
+    g.fillStyle='#e6eef4'
+    g.beginPath();g.ellipse(55.6,8.6,1.2,1.5,0,0,7);g.fill()
+    g.restore()
+    g.fillStyle=lash
+    g.fill(shape(female?'M61.6 5.4Q60.4 -2.4 54 -2.8Q44 -2.6 35 -.6L40.4 7Q48 3.2 55.6 3.2Q59.6 3.4 61.6 5.4Z':'M61.4 5.6Q60 -.8 54 -1.2Q46 -1 38 1.2L40.6 7Q48 3.8 55.6 3.8Q59.4 4 61.4 5.6Z'))
+    g.strokeStyle=css(times(skin,[.6,.44,.5]))
+    g.lineWidth=1.1
+    g.stroke(shape('M57.4 14.8Q50 14.2 45 10.6'))
+    g.fillStyle=brow
+    g.fill(shape(female?'M64.5 -2L63.4 -6.8Q54 -12.2 35 -15Q50 -7.2 64.5 -2Z':'M65 1.2L63.6 -6.6Q54 -12.6 43 -13.6L33 -12.4Q46 -6.8 54 -3.2Q60 -.6 65 1.2Z'))
+    const out=g.getImageData(0,0,FW,FH+SH).data
     if(faces.size>40)faces.clear()
     faces.set(key,out)
     return out
@@ -31506,17 +31528,21 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   // O corte Mechas era um desenho plano. Aqui ele ganha volume: risca no meio,
   // ondas largas para trás com a ponta virada, franja central e nuca em camadas.
   // Cada ponto é [ângulo a partir da testa, altura] sobre a casca da cabeça.
-  function waves(){
+  // As mechas longas têm duas poses: de frente e de costas a ponta abre para o
+  // lado; de perfil e de três quartos ela corre até a nuca. pose mistura as duas.
+  function waves(pose,turning){
     const out=[]
     const dir=([az,y])=>{
       const a=az*Math.PI/180,d=clamp((y+28)/95,-.995,.97),h=Math.sqrt(1-d*d)
       return [Math.sin(a)*h,d,Math.cos(a)*h]
     }
-    const shell=(v,r)=>{
-      const [x,d,z]=unit(v),q=Math.hypot(x,z)||1,h=d<0?q:1-(.12+.42*clamp(-z/q))*d*d
-      return [x/q*h*83*r,-28+d*(d<0?93*r:95),-3+z/q*h*(z<0?89:80)*r]
+    const shell=(v,r,up=r,full=.42)=>{
+      const [x,d,z]=unit(v),q=Math.hypot(x,z)||1,h=d<0?q:1-(.12+full*clamp(-z/q))*d*d
+      // Dois lóbulos baixos, com a risca no vale entre eles.
+      const lobe=d<-.5?6*smooth((-.5-d)/.3)*Math.exp(-(((Math.abs(x)*83-25)/17)**2)):0
+      return [x/q*h*83*r,-28-lobe+d*(d<0?93*up:95),-3+z/q*h*(z<0?89+9*Math.exp(-(((d-.14)/.52)**2)):80)*r]
     }
-    const lock=(pts,hw,layer,r0,r1,thick,drop=0)=>{
+    const lock=(pts,hw,layer,r0,r1,thick,drop=0,prof='wave',sink=.05)=>{
       const v=pts.map(dir),n=v.length-1,seed=out.length,twist=(hash(seed,3)-.5)*.05
       const path=Array.from({length:23},(_,k)=>{
         const t=k/22,f=Math.min(n-1e-6,t*n),i=Math.floor(f),u=f-i
@@ -31524,44 +31550,99 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         const q=b.map((m,j)=>.5*(2*m+(c[j]-a[j])*u+(2*a[j]-5*m+4*c[j]-d[j])*u*u+(3*m-a[j]-3*c[j]+d[j])*u**3))
         q[1]+=twist*Math.sin(Math.PI*t)
         // A mecha sobe na raiz, assenta no meio e solta a ponta.
-        const p=shell(q,r0+.05*Math.sin(Math.PI*Math.min(1,t*1.3))+(r1-r0)*t**3)
+        // A ponta sai para o lado, sem virar chifre.
+        const puff=r0+.05*Math.sin(Math.PI*Math.min(1,t*1.3))-sink*(1-smooth(t/(sink>.1?.36:.16))),p=shell(q,puff+(r1-r0)*t**3,puff+(r1-r0)*.2*t**3,drop||prof==='coat'?.42:.14)
         // A nuca desce além da casca e acompanha o pescoço.
-        return [p[0],p[1]+drop*t*t,p[2]-drop*.16*t*t]
+        return [p[0],p[1]+drop*t*t,p[2]+drop*.3*t*t]
       })
-      out.push({path,hw,prof:'wave',layer,raw:true,thick})
+      out.push({path,hw,prof,layer,raw:true,thick})
     }
     for(const s of [-1,1]){
+      const k=pose[s<0?0:1],swap=turning[s<0?0:1]?smooth(4*k*(1-k)):0
       const side=(pts,...rest)=>lock(pts.map(([a,y])=>[a*s,y]),...rest)
-      for(let i=0;i<8;i++){
-        const a=98+i*11.5,low=smooth((i-.5)/5)
-        side([[a,-22],[a+1,14],[a+2,42],[a+3,58]],10.5,i%2*.3,1.1,1.1,undefined,5+42*low+8*(i%2))
+      const under=[[176,-100],[172,-70],[166,-40],[161,-16],[158,2]]
+      const turn=(a,b,hw,layer,r0,r1)=>{
+        // As fileiras de trás saem de cena antes, para não cruzar com as do lado.
+        const to=b===under?(p,q)=>lerp(p,q,smooth(k*1.7)):a===under?(p,q)=>lerp(p,q,smooth(k*2.2-1.1)):(p,q)=>lerp(p,q,k)
+        // No meio da troca as camadas da nuca e as do topo recuam para baixo das mechas largas.
+        const dip=a[0][1]<-117&&a[0][0]<20||a[0][1]>-95&&a[0][0]>130&&b!==under&&a!==under?.2*swap:0
+        side(a.map((p,i)=>p.map((v,j)=>to(v,b[i][j]))),hw*(1-dip),to(...layer)*(1-4*dip),(b===under?to(r0,.84):a===under?to(.84,r0):r0)-dip,to(...r1)-dip*2,undefined,0,'wave',a[0][1]>-62?.24:.05)
       }
-      side([[84,-34],[80,2],[78,24],[75,45]],8,0,1.05,1.03)
-      side([[70,-50],[86,-6],[98,24],[108,36],[116,28]],13,.5,1.04,1.36)
-      side([[100,-64],[120,-14],[136,20],[148,30],[157,22]],15,.6,1.04,1.34)
-      side([[178,-70],[174,-24],[171,14],[172,40]],16,.5,1.05,1.1)
-      side([[2,-104],[56,-90],[80,-38],[94,8],[104,22],[112,12]],17,1,1.03,1.42)
-      side([[2,-112],[84,-96],[110,-50],[124,-16],[136,-6],[146,-17]],19,1.1,1.03,1.42)
-      side([[180,-78],[168,-36],[158,2],[148,22],[138,16]],17,1.1,1.04,1.34)
-      side([[180,-100],[164,-66],[152,-22],[140,-2],[128,-9]],18,1.4,.98,1.38)
-      side([[10,-120],[150,-119],[168,-104],[172,-76],[174,-40]],24,.9,.88,1.06,.2)
-      side([[176,-112],[160,-82],[156,-44],[158,-6],[161,24]],24,.7,.95,1.07,.2)
-      side([[120,-119],[104,-98],[104,-62],[112,-24],[120,0]],23,.9,.95,1.1)
-      side([[176,-119],[134,-104],[130,-66],[134,-28],[138,0]],23,.9,.95,1.1)
-      side([[2,-92],[36,-94],[64,-52],[84,-12],[98,5],[109,-3]],19,1.8,1.03,1.42)
-      side([[180,-112],[154,-90],[140,-52],[130,-28],[120,-30]],18,1.5,.98,1.3)
-      side([[2,-106],[56,-102],[80,-68],[98,-38],[112,-26],[124,-34]],20,2,1.04,1.42)
-      side([[30,-118],[66,-100],[84,-76],[98,-62],[113,-62]],15,1.5,.94,1.44,.85)
-      side([[40,-108],[72,-76],[86,-46],[97,-22],[106,-25]],17,1.5,.94,1.55,.85)
-      side([[50,-90],[76,-46],[87,-12],[98,12],[106,8]],16,1.5,.94,1.56,.85)
-      side([[2,-118],[72,-109],[96,-82],[114,-62],[128,-54],[140,-61]],19,2.2,1.04,1.42)
+      // Nuca em V: poucas mechas largas, as do centro mais longas, fechando para dentro.
+      for(let i=0;i<5;i++){
+        const a=[115,129,144,160,176][i],low=smooth((i+.7)/4.4),z=a+(180-a)*.2
+        side([[a,lerp(-52,-78,swap)],[a+4,-6],[lerp(a,z,.7),30],[z+5,54]],[10,14,15,15,11][i],[.2,.7,.3,.8,.5][i],lerp(1.1,.97,swap),1.08,undefined,8+48*low,'wave',.2)
+      }
+      side([[168,-52],[168,0],[169,38],[172,56]],9,0,1.09,1.08,undefined,40,'wave',.2)
+      // Forro liso: cobre o couro cabeludo e dá a direção dos fios.
+      for(const a of [52,78,104,130,156,178])side([[a*.35,-120],[a*.9,-104],[a,-60],[a,a===104?-32:a===52?lerp(-14,-40,k):-14],[a+2,a===104?-12:a===52?lerp(20,-26,k):20]],27,0,.97,1.07,.16,0,a>110?'coat':'wave')
+      // Costeletas em ponta na frente da orelha.
+      side([[68,-40],[73,-6],[73,16],[71,34]],11,.4,1.05,1.03)
+      // Atrás da orelha, duas pontas cobrem o couro cabeludo.
+      side([[106,-44],[112,-12],[117,16],[127,36]],12,.7,1.05,1.14)
+      side([[114,-30],[119,4],[125,30],[136,48]],12,.5,1.06,1.14)
+      // De lado, uma ponta mais baixa sai de baixo da aba, logo acima da orelha.
+      const near=smooth((k-.35)/.35),sit=lerp(.84,1.06,near)
+      side([[56,-74],[76,-50],[92,-24],[105,-3],[116,-2]],15,1.3,sit,lerp(.84,1.2,near))
+      // De três quartos por trás, uma mecha passa da risca e fecha o redemoinho.
+      const seal=turning[s<0?0:1]?smooth((k-.5)/.25):smooth((k-.93)/.05)
+      side([[170,-121],[180,-106],[190,-80],[203,-48],[217,-46]],26,5.4*seal,lerp(.84,1.04,seal),lerp(.84,1.56,seal))
+      // Camadas de baixo para cima. Toda ponta abre para fora e para trás.
+      side([[126,-92],[131,-48],[135,-8],[137,22]],21,.5,1.03,.99)
+      // Nuca em degraus: três barras, cada uma com a ponta virada para fora.
+      turn([[178,-92],[176,-46],[171,2],[162,30],[150,25]],[[142,-44],[151,-10],[163,18],[177,37],[191,31]],20,[1,.9],1.02,[1.4,1.36])
+      turn([[160,-50],[154,-10],[147,20],[138,38],[127,34]],[[126,-50],[133,-18],[143,10],[157,27],[172,20]],19,[1.3,1.3],1.05,[1.44,1.46])
+      turn([[138,-46],[132,-8],[126,18],[117,31],[106,25]],[[118,-36],[123,-4],[133,22],[148,39],[163,32]],18,[1,1.1],1.06,[1.4,1.46])
+      turn([[178,-74],[177,-16],[173,34],[165,55],[154,50]],[[119,-6],[125,22],[137,45],[152,57],[167,50]],18,[.8,.9],1.05,[1.32,1.4])
+      // Miolo das costas: aparece no meio do giro, quando as fileiras trocam de pose.
+      side([[178,-118],[172,-92],[166,-56],[160,-18],[152,12],[144,20]],20,.3,lerp(.88,.99,swap),lerp(.88,1.12,swap))
+      side([[176,-119],[160,-106],[146,-76],[136,-40],[126,-8],[118,0]],20,.5,lerp(.88,.99,swap),lerp(.88,1.14,swap))
+      side([[172,-120],[150,-112],[130,-92],[116,-62],[106,-34],[99,-28]],20,.7,lerp(.88,.99,swap),lerp(.88,1.16,swap))
+      // Só no meio da troca: duas mechas largas cobrem as raízes da nuca.
+      if(swap>.1){
+        side([[176,-114],[170,-84],[160,-44],[150,-6],[138,8]],18,2.2*swap,lerp(.86,1.03,swap),lerp(.86,1.42,swap))
+        side([[170,-112],[148,-90],[132,-54],[121,-18],[109,-8]],18,2.5*swap,lerp(.86,1.03,swap),lerp(.86,1.46,swap))
+        side([[178,-70],[176,-36],[171,-2],[162,24],[151,30]],17,1.9*swap,lerp(.86,1.04,swap),lerp(.86,1.36,swap))
+      }
+      // Costas: mechas que saem da risca e vão até o contorno, em fileiras desencontradas.
+      turn([[177,-88],[172,-50],[164,-10],[154,18],[143,12]],under,18,[1.1,.4],1,[1.4,.86])
+      turn([[174,-98],[164,-62],[149,-24],[132,8],[117,3]],under,24,[1.3,.4],1,[1.54,.86])
+      turn([[174,-111],[163,-87],[147,-55],[130,-25],[115,-30]],under,26,[1.8,.5],1,[1.6,.86])
+      turn([[173,-117],[160,-105],[144,-83],[128,-58],[114,-62]],under,25,[2.3,.5],1,[1.62,.86])
+      turn([[175,-120],[163,-114],[146,-102],[130,-86],[117,-89]],under,18,[2.6,.5],1,[1.5,.86])
+      turn([[176,-121],[160,-117],[142,-110],[127,-101],[115,-106]],under,16,[2.9,.5],1,[1.74,.86])
+      turn([[152,-113],[134,-91],[120,-63],[109,-38],[100,-46]],under,21,[1.4,.5],1.02,[1.62,.86])
+      turn([[150,-104],[130,-70],[116,-34],[105,-8],[96,-15]],under,21,[1.2,.5],1.02,[1.6,.86])
+      // Atrás, de três quartos, as mechas seguem o caimento do lado e cobrem a emenda.
+      turn(under,[[108,-112],[136,-92],[160,-56],[184,-24],[207,-31]],22,[.5,2.2],1,[.86,1.42])
+      turn(under,[[104,-86],[130,-54],[157,-14],[182,10],[205,3]],22,[.5,1.6],1.02,[.86,1.42])
+      // Lado: da risca até a ponta numa peça só. De perfil as mechas abrem em leque
+      // a partir do alto, caem para trás e viram a ponta.
+      turn([[2,-96],[38,-93],[62,-54],[77,-16],[88,-1],[99,-13]],[[2,-96],[32,-95],[56,-77],[84,-41],[112,-14],[138,-24]],21,[1.5,1.5],1.03,[1.5,1.44])
+      turn([[2,-102],[48,-97],[71,-64],[87,-31],[98,-17],[108,-31]],[[2,-102],[40,-101],[70,-81],[97,-38],[125,-5],[152,-17]],23,[1.9,1.9],1.03,[1.84,1.46])
+      turn([[3,-108],[56,-102],[79,-79],[93,-53],[103,-41],[112,-55]],[[3,-110],[56,-109],[90,-91],[117,-48],[143,-13],[169,-26]],23,[2.3,2.3],1.03,[1.82,1.46])
+      turn([[5,-114],[64,-109],[86,-95],[98,-77],[106,-67],[114,-79]],[[20,-119],[84,-116],[112,-99],[136,-61],[158,-29],[183,-43]],23,[2.7,2.7],1.02,[1.94,1.44])
+      turn([[6,-118],[50,-116],[78,-107],[93,-95],[102,-88],[109,-97]],[[160,-121],[124,-117],[136,-103],[152,-75],[171,-50],[194,-65]],24,[3,3],1.01,[1.86,1.4])
+      turn([[8,-121],[38,-120],[66,-115],[82,-108],[93,-114]],[[168,-122],[152,-119],[165,-107],[184,-89],[201,-98]],20,[3.2,3.2],1,[1.72,1.56])
+      // Mechas mais curtas por cima, com a ponta no meio do caminho.
+      turn([[2,-95],[24,-90],[41,-58],[52,-30],[59,-18],[67,-27]],[[2,-96],[26,-94],[44,-67],[63,-35],[80,-16],[96,-26]],18,[2.8,2.8],1.05,[1.5,1.4])
+      turn([[2,-101],[24,-97],[42,-76],[55,-53],[63,-42],[71,-49]],[[2,-103],[32,-104],[56,-92],[78,-67],[94,-47],[108,-56]],19,[3,4.2],1.04,[1.66,1.44])
+      turn([[3,-108],[34,-105],[56,-91],[70,-75],[78,-67],[86,-75]],[[4,-114],[56,-114],[90,-104],[116,-80],[133,-61],[148,-70]],19,[3.2,4.4],1.03,[1.66,1.42])
+      // Têmpora: desce para trás e deixa a sobrancelha à vista.
+      side([[3,-92],[32,-87],[56,-50],[lerp(73,79,k),lerp(-14,-20,k)],[lerp(85,97,k),lerp(7,-5,k)]],14,2,1.06,1.14)
+      side([[3,-91],[24,-81],[44,-50],[lerp(59,65,k),lerp(-20,-28,k)],[lerp(71,83,k),lerp(1,-13,k)]],15,2.3,1.07,1.14)
     }
-    lock([[-3,-92],[-34,-86],[-58,-42],[-70,2],[-80,22],[-90,26]],17,1.3,1.06,1.22)
-    lock([[3,-92],[36,-88],[60,-44],[72,2],[82,22],[92,26]],17,1.3,1.06,1.22)
-    lock([[-3,-91],[-24,-78],[-46,-44],[-60,-14],[-71,7]],17,2,1.07,1.14)
-    lock([[3,-91],[28,-82],[49,-46],[63,-14],[75,7]],18,2,1.07,1.16)
-    lock([[2,-88],[5,-58],[7,-22],[3,12]],10,1,1.02,1.02)
-    lock([[2,-90],[-3,-66],[-8,-28],[-7,6],[-14,29]],16,1.6,1.03,1.05)
+    // Topete baixo sobre a risca, para o alto não abrir em dois.
+    lock([[180,-114],[180,-121],[0,-121],[0,-102]],11,1,.99,1)
+    // Franja: uma mecha central forte entre os olhos e duas largas para os lados.
+    const fringe=out.length
+    // De perfil as pontas da franja sobem até a sobrancelha e deixam o olho livre.
+    lock([[-2,-91],[-13,-77],[-25,-46],[lerp(-33,-39,pose[0]),lerp(-20,-31,pose[0])],[lerp(-39,-47,pose[0]),lerp(-5,-9,pose[0])]],16,1.5,1.05,1.08)
+    lock([[3,-90],[15,-77],[28,-47],[lerp(38,42,pose[1]),lerp(-21,-30,pose[1])],[lerp(46,50,pose[1]),lerp(-4,-8,pose[1])]],16,1.5,1.05,1.08)
+    lock([[5,-92],[11,-74],[16,-52],[18,-36],[17,-26]],10,1.2,1.04,1.06)
+    const flank=smooth((Math.max(...pose)-.5)/.3)
+    lock([[2,-91],[0,-68],[lerp(-4,-10,flank),lerp(-30,-48,flank)],[lerp(-5,-20,flank),lerp(4,-28,flank)],[lerp(-13,-32,flank),lerp(30,-14,flank)]],18,1.8,1.03,lerp(1.06,1.03,flank))
+    for(let i=fringe;i<out.length;i++)out[i].soft=true
     return out
   }
 
@@ -31571,68 +31652,216 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       case 'lock':return t<.3?.5+.5*Math.sin(t/.3*Math.PI/2):Math.max(0,Math.cos((t-.3)/.7*Math.PI/2))**.9
       case 'wrap':return Math.max(0,Math.sin(Math.PI*t))**.5
       case 'spike':return t<.35?.3+.7*Math.sin(t/.35*Math.PI/2):Math.max(0,Math.cos((t-.35)/.65*Math.PI/2))**.85
-      case 'wave':return t<.42?.2+.8*Math.sin(t/.42*Math.PI/2):Math.max(0,Math.cos((t-.42)/.58*Math.PI/2))**.8
+      case 'wave':return t<.42?.2+.8*Math.sin(t/.42*Math.PI/2):Math.max(0,Math.cos((t-.42)/.58*Math.PI/2))**.76
+      case 'tied':return Math.min(1,.7+t*3)
+      case 'broad':return t<.3?.3+.7*Math.sin(t/.3*Math.PI/2):t<.62?1:Math.max(0,Math.cos((t-.62)/.38*Math.PI/2))**.85
+      case 'lead':return t<.2?.4+3*t:t<.5?1:Math.max(0,Math.cos((t-.5)/.5*Math.PI/2))**1.1
+      case 'coat':return t<.42?.2+.8*Math.sin(t/.42*Math.PI/2):1
       case 'band':return Math.max(.35,Math.min(1,t/.06,(1-t)/.06))
       default:return t<.35?.25+.75*Math.sin(t/.35*Math.PI/2):Math.max(0,Math.cos((t-.35)/.65*Math.PI/2))**1.15
     }
   }
   const hairs=new Map()
-  function hair(key){
-    if(hairs.has(key))return hairs.get(key)
-    const def=l1(key),m=builder(),parts=[]
-    const tint=def?.pal
-    const list=def?.locks?.length?[...def.locks]:waves()
+  function hair(key,yaw){
+    // Giro visto por trás, em graus: 0 de costas, 90 de perfil, 180 de frente.
+    const view=[-yaw,yaw].map(v=>{
+      const d=v*180/Math.PI
+      return Math.round(6*(d<=0?0:d<45?smooth(d/45):d<90?lerp(1,.84,(d-45)/45):lerp(.84,0,(d-90)/90)))/6
+    }),turning=[-yaw,yaw].map(v=>v>0&&v<Math.PI/4),slot=key.startsWith('mechas')?key+view+turning:key
+    if(hairs.has(slot))return hairs.get(slot)
+    const def=l1(key),m=builder(),parts=[],parted=/^(mechas|longo|ondulado)/.test(key)
+    m.half=[];m.trim=[];m.sway=/^(longo|ondulado)/.test(key)
+    // O catálogo clareia ou escurece a tintura em cada corte. Aqui as mechas
+    // tingidas usam a cor escolhida: só fica o que não muda com a tintura.
+    const [plain,dyed]=key.split('~'),fixed=new Set()
+    if(dyed){
+      const raw=l1(plain)
+      for(const part of [...raw?.locks??[],...raw?.tails??[]])if(part.pal)fixed.add(part.pal.stops.join())
+    }
+    const leather={stops:['#a8745a','#7d4c3a','#573229','#2e1a1a']}
+    const keep=pal=>!dyed||pal&&fixed.has(pal.stops.join())?pal:undefined
+    const tint=keep(def?.pal)
+    const list=def?.locks?.length?[...def.locks]:waves(view,turning)
     for(const tail of def?.tails??[])for(const lock of tail.locks(0,0))list.push({...lock,pal:lock.pal??tail.pal})
+    // Todo rabo leva uma amarra de couro onde os fios se juntam.
+    if(/^(rabo|ametista)/.test(key))list.push(/^rabo/.test(key)?{ball:14,root:[0,-52,-106],pal:leather}:{ball:15,root:[0,-46,-84]})
+    // Lateral raspada: nenhuma mecha desce até a altura da orelha.
+    const shaved=!list.some(l=>l.path&&l.prof!=='wrap'&&l.prof!=='band'&&l.path.some(p=>(l.raw?p:fit(p))[1]>-20))
+    // Atrás e dos lados, mechas largas em S correm por cima dos fios finos.
+    // Cada uma segue a média dos fios daquela direção, sem a quebra da nuca.
+    if(!/^(repartido|mechas)/.test(key)&&!shaved){
+      const falls=list.filter(l=>l.path&&!l.raw&&(l.prof==='strand'||/^leao/.test(key)&&l.layer===0)&&(l.layer??0)>=0&&l.path[l.path.length-1][1]-l.path[0][1]>60).map(l=>{
+        const p=l.path.map(fit),n=p.length-1,e=p[n]
+        return {az:(Math.atan2(e[0],e[2]+6)*180/Math.PI+360)%360,p:Array.from({length:25},(_,i)=>{const t=i/24*n,j=Math.min(n-1,Math.floor(t)),u=t-j;return p[j].map((v,q)=>lerp(v,p[j+1][q],u))})}
+      })
+      if(falls.length>14)for(const [i,az] of [84,108,134,160,186,212,238,262,281].entries()){
+        const near=falls.map(f=>[f,Math.exp(-(((f.az-az)/9)**2))]).filter(f=>f[1]>.05),sum=near.reduce((n,f)=>n+f[1],0)
+        if(sum<.4)continue
+        let path=Array.from({length:25},(_,i)=>[0,1,2].map(q=>near.reduce((n,f)=>n+f[0].p[i][q]*f[1],0)/sum))
+        for(let n=0;n<5;n++)path=path.map((p,i)=>i&&i<24?p.map((v,q)=>v*.5+(path[i-1][q]+path[i+1][q])*.25):p)
+        const long=path[24][1]-path[0][1]>150,way=i%2?1:-1,more=(long?26:7)*(hash(i,41)-.35)
+        path=path.map(([x,y,z],j)=>{
+          const t=j/24,a=(long?.085*Math.sin(t*5.2+i*1.7)*smooth(t*2.2):.16*way*t**3),c=Math.cos(a),s=Math.sin(a),out=1+.025*smooth(t*3)
+          return [(x*c+(z+6)*s)*out,y+more*t*t,(-x*s+(z+6)*c)*out-6]
+        })
+        list.push({path,hw:long?22+5*hash(i,42):19+5*hash(i,42),prof:'broad',pre:true,layer:i%2?1.6:.6,flick:long?5:13})
+      }
+    }
+    // Fios vizinhos fecham juntos numa ponta: a barra vira mechas, não cortina.
+    const teams=new Map()
+    for(let i=/^repartido/.test(key)?list.length:0,g=0;i<list.length;){
+      const falls=l=>l?.path&&!l.raw&&l.prof==='strand'&&l.path[l.path.length-1][1]-l.path[0][1]>30
+      if(!falls(list[i])){i++;continue}
+      const ends=[],size=3+Math.floor(hash(g,31)*2.6)
+      let j=i
+      while(j<list.length&&j-i<size&&falls(list[j])){
+        const e=fit(list[j].path[list[j].path.length-1])
+        if(ends.length&&Math.hypot(...e.map((v,q)=>v-ends[ends.length-1][q]))>46)break
+        ends.push(e);j++
+      }
+      const mid=[0,1,2].map(q=>ends.reduce((n,e)=>n+e[q],0)/ends.length)
+      for(let n=i;n<j;n++)teams.set(n,{g,mid,at:ends.length>1?(n-i)/(j-i-1)*2-1:0,core:n===i+(j-i>>1)})
+      i=j;g++
+    }
+    let bands=0
+    const ribbons=new Set()
     list.forEach((lock,index)=>{
-      const id=index+10,pal=lock.pal??tint
+      const id=index+10,pal=lock.prof==='wrap'&&lock.pal?leather:keep(lock.pal)??tint
       if(lock.ball){
-        const c=fit(lock.root),r=lock.ball*.92,start=m.v.length/9
+        const c=fit(lock.root),r=lock.ball*(lock.ball>4.5?1.2:.92),start=m.v.length/9
         for(let i=0;i<9;i++)for(let j=0;j<13;j++){
           const a=Math.PI*i/8,b=2*Math.PI*j/12,n=[Math.sin(a)*Math.cos(b),-Math.cos(a),Math.sin(a)*Math.sin(b)]
           m.point(c.map((v,k)=>v+n[k]*r),n,0,0,c[1])
         }
         m.grid(start,9,13,id)
-        parts[id]={pal,ball:true}
+        parts[id]={pal:lock.ball>4.5&&lock.pal?leather:pal,ball:true}
         return
       }
       if(!lock.path)return
-      const path=lock.raw?lock.path:lock.path.map(fit),last=path.length-1
-      const hw=(lock.hw??lock.len*.26*lock.width)*(lock.raw?1:.92),flat=lock.prof==='strand'||lock.prof==='band'||lock.prof==='wrap'||lock.raw
+      const team=teams.get(index)
+      const tied=!lock.raw&&lock.prof==='strand'&&lock.path[lock.path.length-1][1]-lock.path[0][1]<30
+      // Uma em cada quatro vira mecha larga e pontuda por cima das vizinhas.
+      const lead=!lock.raw&&!/^ametista/.test(key)&&lock.prof==='strand'&&team?.core&&lock.path[lock.path.length-1][1]-lock.path[0][1]>30
+      let path=lock.raw||lock.pre?lock.path:lock.path.map(fit)
+      const broad=!!lock.pre
+      let last=path.length-1,wider=1
+      if(!lock.raw&&!broad){
+        path=path.map(([x,y,z])=>[x,y,z>80?80+(z-80)*.4:z])
+        // Nenhuma mecha curta atravessa o rosto: a ponta para na altura dos olhos.
+        const tip=path[last]
+        if(!/^repartido/.test(key)&&tip[1]>9&&tip[1]<58&&tip[2]>30&&Math.abs(tip[0])<64){
+          let n=last
+          while(n>2&&path[n][1]>9)n--
+          const old=path
+          path=old.map((_,i)=>{const t=i/last*n,j=Math.min(n-1,Math.floor(t)),u=t-j;return old[j].map((v,q)=>lerp(v,old[j+1][q],u))})
+        }
+        // Dentes de franja com larguras e alturas diferentes.
+        if(path[last][2]>40&&path[last][1]>-44&&path[last][1]<14&&path[last][1]>path[0][1]+24){
+          wider=.75+.85*hash(index,21)
+          const cut=lock.prof==='spike'?(index%3===1?-.05:.06+.22*hash(index,22)):team?.3*Math.abs(team.at)+.08*hash(index,22):.12*hash(index,22),old=path
+          path=old.map((_,i)=>{const t=i*(1-cut),j=Math.min(last-1,Math.floor(t)),u=t-j;return old[j].map((v,q)=>lerp(v,old[j+1][q],u))})
+        }
+        if(team){
+          const end=path[last],far=Math.hypot(end[0],end[2])||1,long=end[1]-path[0][1]>150,rear=long?1-smooth((-end[2]/far-.2)/.45):1,sway=long?5*rear:1.5
+          path=path.map((p,i)=>{
+            const t=i/last,w=(long?.34*rear:.72)*smooth((t-.3)/.7),q=sway*t*Math.sin(t*6.3+team.g*2.1)
+            return [p[0]+(team.mid[0]-end[0])*w-end[2]/far*q,p[1]+(long?16*rear:9)*(.5-Math.abs(team.at))*t**3,p[2]+(team.mid[2]-end[2])*w+end[0]/far*q]
+          })
+        }
+        // As fitas do repartido descem por fora dos olhos.
+        if(/^repartido/.test(key)&&(lock.prof==='lock'||lock.prof==='spike')){
+          const way=Math.sign(path[last][0]||1),back=(index%4)*5
+          // Duas fitas no mesmo lugar brigariam pelo mesmo ponto: fica uma de cada lado.
+          if(lock.prof==='lock'){if(ribbons.has(way))return;ribbons.add(way)}
+          const to=lock.prof==='lock'?[[5,-97,62],[30,-80,66],[51,-46,61],[65,-8,46],[70,32,34],[67,68,31],[60,98,36],[62,114,38]]:[[4,-101,60],[30,-103,56-back],[56,-86,46-back*1.5],[74,-56,32-back*2],[83,-26,16-back*2],[92,-12,2-back*2],[101,-16,-12-back*2]]
+          path=path.map((_,i)=>{const t=i/last*(to.length-1),j=Math.min(to.length-2,Math.floor(t)),u=t-j,a=to[Math.max(0,j-1)],b=to[j],c=to[j+1],d=to[Math.min(to.length-1,j+2)]
+            return b.map((v,q)=>.5*(2*v+(c[q]-a[q])*u+(2*a[q]-5*v+4*c[q]-d[q])*u*u+(3*v-a[q]-3*c[q]+d[q])*u**3)*(q===0?way:1))})
+        }
+        if(/^chanel/.test(key))path=path.map(([x,y,z])=>{const q=1-.1*smooth((y-2)/34);return [x*q,y,z>20?z:z*q]})
+        // Nos presos a mecha solta cai rente à orelha e não tapa o olho de perfil.
+        if(/^(rabo|solar)/.test(key)&&lock.prof==='lock'&&Math.abs(path[last][0])>58&&path[last][1]>30)path=path.map(([x,y,z],i)=>[x,y,z-19*smooth(i/last*1.7)])
+        // A mecha de trás do penteado acompanha a cabeça em vez de apontar para fora.
+        if(/^penteado/.test(key))path=path.map(([x,y,z])=>[x,y,z<-88?-88+(z+88)*.34:z])
+        // Nos presos a raiz entra na pele, para a linha do cabelo ficar contínua.
+        if(tied){
+          const a=path[0],d=unit(a.map((v,i)=>v-path[1][i])),o=unit([a[0],(a[1]+20)*.5,a[2]])
+          path=[a.map((v,i)=>v+d[i]*7-o[i]*6),...path];last++
+        }
+        // No leão as mechas do meio caem por cima do comprimento, em pontas.
+        if(/^leao/.test(key)&&lock.layer===-1)path=path.map(([x,y,z],i)=>{const t=i/last,q=lerp(.95,1.5,smooth(t));return [x*q,y+(12+44*hash(index,5))*t*t,z*q]})
+        if(/^leao/.test(key)&&path[last][2]>28)path=path.map(([x,y,z],i)=>[x*(1+.05*i/last),y,z-30*smooth(i/last)])
+        // No repartido nenhum fio da calota para na frente dos olhos.
+        if(/^repartido/.test(key)&&lock.prof==='strand')path=path.map(([x,y,z],i)=>[x,y,z-(path[last][2]>40?34*(i/last)**2:0)])
+        // A mecha solta no alto fica baixa, sem virar antena.
+        if(/^jade/.test(key))path=path.map(([x,y,z])=>[Math.abs(x)>62?Math.sign(x)*(62+(Math.abs(x)-62)*lerp(1,.66,smooth((y+50)/90))):x,y,z])
+        if(/^leao/.test(key)&&lock.layer===4)path=path.map(([x,y,z],i)=>[x*(1+.06*i/last),y,z-24*smooth(i/last)])
+        if(/^(solar|jade)/.test(key))path=path.map(([x,y,z])=>[x,y<-128?-128+(y+128)*.4:y,z])
+        // A barra não termina reta: cada mecha tem o seu comprimento.
+        const a=path[last-1],b=path[last]
+        const loose=/^leao/.test(key)&&lock.layer!==-1&&b[1]<45&&Math.abs(b[0])>30
+        const grow=lead?8+6*hash(index,8):(loose?30:-16)*hash(index,8)
+        if((lock.prof==='strand'||loose)&&b[1]>path[0][1]+30&&b[1]>-10&&b[2]<24){
+          const d=unit(b.map((v,i)=>v-a[i]))
+          path=path.map((p,i)=>p.map((v,j)=>v+d[j]*grow*(i/last)**2))
+        }
+      }
+      // A faixa do corte trançado encosta na testa em vez de flutuar na frente dela.
+      if(shaved&&lock.pal&&lock.prof==='band'){
+        if(bands++)return
+        path=Array.from({length:33},(_,i)=>{
+          const a=Math.PI*2*(i/32)-Math.PI,z=Math.cos(a)
+          return [72.5*Math.sin(a),-46+15*(1-z),(z<0?79:77)*z-2]
+        })
+        last=32
+      }
+      const hw=(lock.hw??lock.len*.26*lock.width)*(lock.raw||broad?1:lead?1.7:tied?1.7:lock.prof==='strand'?1.24:1)*wider*(index>=(def?.locks?.length??1e3)&&/^rabo/.test(key)?1.3:1),flat=lock.prof==='strand'||lock.prof==='band'||lock.prof==='wrap'||lock.raw||broad
+      // A fita do rabo é larga e fina; vista de lado ela precisa de corpo.
+      const strap=lock.prof==='band'&&index>=(def?.locks?.length??1e3)
       const ring=flat?7:11,start=m.v.length/9
       const core=lock.occ?fit(lock.occ.c):null
-      let side=[1,0,0],length=0
+      let side=[1,0,0],length=0,turn=0
       path.forEach((p,i)=>{
         const t=i/last,a=path[Math.max(0,i-1)],b=path[Math.min(last,i+1)]
         if(i)length+=Math.hypot(...p.map((v,k)=>v-path[i-1][k]))
         const dir=unit(b.map((v,k)=>v-a[k]))
-        const from=core??[0,Math.min(p[1],-22),0]
+        const from=core??[0,tied&&p[1]<-22?lerp(-22,12,smooth((-22-p[1])/60)):lock.raw?Math.max(p[1],-28):Math.min(p[1],-22),0]
         const out=unit([p[0]-from[0],(p[1]-from[1])*.8,p[2]-from[2]])
         let s=cross(dir,out)
         if(Math.hypot(...s)<.2)s=side
         s=unit(s)
         if(i&&s[0]*side[0]+s[1]*side[1]+s[2]*side[2]<0)s=s.map(v=>-v)
         side=s
+        turn+=s[1]/path.length
         let n=unit(cross(s,dir))
         if(n[0]*out[0]+n[1]*out[1]+n[2]*out[2]<0)n=n.map(v=>-v)
-        const w=Math.max(.25,hw*girth(lock.prof,t))
-        const lift=(lock.layer??0)*2
+        const w=Math.max(lock.raw?.9:.25,hw*girth(broad?'broad':lead?'lead':tied?'tied':lock.prof,t))
+        const lift=(lock.layer??0)*(lock.raw?2.6:2)+(team?.g%2?1.8*smooth(t*2):0)+(broad?3*smooth((t-.1)*2.4)+lock.flick*t**4:lead?2.6*Math.sin(Math.PI*Math.min(1,t*1.2))+(path[last][2]>30||/^chanel/.test(key)?3:9)*t**4:tied?3.4*Math.sin(Math.PI*t):0)
         for(let k=0;k<ring;k++){
           const q=k/(ring-1),angle=flat?Math.PI*(q*.86+.07):2*Math.PI*q
-          const u=-Math.cos(angle),h=Math.sin(angle)*(lock.thick??(flat?.34:.46))
+          const u=-Math.cos(angle),h=Math.sin(angle)*(lock.thick??(strap?.75:broad?.4:lead?.36:tied?.055:flat?.28:.46))
           const pos=p.map((v,c)=>v+s[c]*u*w+n[c]*(h*w+lift))
           const normal=unit(n.map((v,c)=>v*(flat?1:Math.sin(angle)*1.05)+s[c]*u*.72))
           m.point(pos,normal,u,length,p[1])
         }
       })
       m.grid(start,path.length,ring,id)
-      parts[id]={pal,hw,length:length||1,seed:index*7.31+3,prof:lock.prof,wave:!!lock.raw}
+      // Nos cortes com risca no meio, nenhuma mecha invade o outro lado do alto.
+      const mean=path.reduce((n,p)=>n+p[0],0)/path.length,half=parted&&Math.abs(mean)>(lock.raw?34:6)?Math.sign(mean):0
+      m.half[id]=half
+      m.trim[id]=tied
+      parts[id]={pal,half,hw,length:length||1,seed:index*7.31+3,turn:clamp(turn*2.5,-1,1),lead:lead||broad,broad,fallen:(broad||lock.prof==='strand')&&!/^repartido/.test(key)&&!tied&&length>190&&!(index>=(def?.locks?.length??1e3)&&!broad),tied,plait:strap&&/^ametista/.test(key),team:team?.g,soft:lock.soft,short:shaved&&lock.prof!=='band',raw:lock.raw,coat:lock.layer===0,wide:lock.raw||lock.prof==='band'?0:broad?2:hw>24?3:hw>15?2:hw>10&&lead?1:0,fall:clamp((path[last][1]-path[0][1]-6)/46),deep:lock.raw?.34:length<120?.56:.34,tail:!broad&&index>=(def?.locks?.length??1e3)}
     })
     // Embaixo das mechas fica o couro cabeludo pintado, com a linha do corte.
     const cap=def?def.cap:{}
-    const line=(cap?.hairline??mc).map(([a,y])=>[a,fit([40,y,0])[1]-(def?.locks?.length?0:24*clamp(1.5-a*1.6))])
-    const out={m,parts,wave:!def?.locks?.length,cap:!!cap,line,capTint:cap?.tint,pal:tint}
+    const line=shaved?[[0,-58],[.5,-54],[.8,-36],[1,-8],[1.16,18],[1.3,29],[1.46,22],[1.7,24],[2.1,52],[2.6,62],[3.2,64]]:(cap?.hairline??mc).map(([a,y])=>[a,fit([40,y,0])[1]-(def?.locks?.length?0:24*clamp(1.5-a*1.6))])
+    // Cabelo comprido ao lado do rosto cobre a orelha; o curto e o preso passam por trás dela.
+    const covers=list.filter(l=>l.path&&!l.pre&&l.path.some(p=>{const [x,y,z]=l.raw?p:fit(p);return y>66&&Math.abs(x)>44&&Math.abs(z+17)<42})).length>7
+    if(/^repartido/.test(key))line.splice(0,line.findIndex(row=>row[0]>1.9),[0,-84],[.4,-82],[.65,-68],[.85,-46],[1.04,-28],[1.2,-20],[1.5,-12],[1.75,14])
+    if(/^mechas/.test(key))line.splice(line.findIndex(row=>row[0]>.9),line.findIndex(row=>row[0]>2)-line.findIndex(row=>row[0]>.9),[1,-24],[1.16,-16],[1.3,-10],[1.46,-6],[1.66,0],[1.84,14],[1.98,44])
+    const out={m,parts,covers,wavy:/^mechas/.test(key),tied:parts.filter(p=>p?.tied).length>20,cap:!!cap,line,shaved,pal:tint}
     if(hairs.size>40)hairs.clear()
-    hairs.set(key,out)
+    m.line=line
+    hairs.set(slot,out)
     return out
   }
 
@@ -31644,14 +31873,14 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     ;[Z,N1,N2,N3,A1,A2,A3]=Array.from({length:7},()=>new Float32Array(n))
     ID=new Int16Array(n)
   }
-  function raster(mesh,c,s,k,ox,oy,W,H){
+  function raster(mesh,c,s,k,ox,oy,W,H,ear=0,push=0){
     if(Array.isArray(mesh.v)){mesh.v=new Float32Array(mesh.v);mesh.f=new Uint32Array(mesh.f)}
     const v=mesh.v,count=v.length/9,X=new Float32Array(count),Y=new Float32Array(count),D=new Float32Array(count)
     for(let i=0;i<count;i++){
       const j=i*9
-      X[i]=ox+(v[j]*c+v[j+2]*s)*k;Y[i]=oy+v[j+1]*k;D[i]=v[j+2]*c-v[j]*s
+      X[i]=ox+(v[j]*c+v[j+2]*s)*k;Y[i]=oy+v[j+1]*k;D[i]=v[j+2]*c-v[j]*s+push+(ear&&i>=ear?15*Math.abs(s)-7*Math.max(0,c):0)
     }
-    const f=mesh.f
+    const f=mesh.f,half=mesh.half,trim=mesh.trim,top=oy-62*k
     for(let q=0;q<f.length;q+=4){
       const a=f[q],b=f[q+1],d=f[q+2],id=f[q+3]
       const area=(X[b]-X[a])*(Y[d]-Y[a])-(X[d]-X[a])*(Y[b]-Y[a])
@@ -31665,6 +31894,12 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         if(wa<-1e-4||wb<-1e-4||wd<-1e-4)continue
         const z=wa*D[a]+wb*D[b]+wd*D[d],o=y*W+x
         if(z<=Z[o])continue
+        if(half?.[id]&&y<top&&half[id]*((x-ox)/k*c-z*s-(mesh.sway?2.6*Math.sin(((x-ox)/k*s+z*c)/13):0))<-.3)continue
+        // Nos presos o recorte segue a linha do cabelo, sem dente em cada raiz.
+        if(trim?.[id]){
+          const X=(x-ox)/k*c-z*s,Q=(x-ox)/k*s+z*c,a=Math.abs(Math.atan2(X,Q))
+          if((y-oy)/k>table(mesh.line,a)+1)continue
+        }
         Z[o]=z;ID[o]=id
         N1[o]=wa*v[i+3]+wb*v[j+3]+wd*v[l+3];N2[o]=wa*v[i+4]+wb*v[j+4]+wd*v[l+4];N3[o]=wa*v[i+5]+wb*v[j+5]+wd*v[l+5]
         A1[o]=wa*v[i+6]+wb*v[j+6]+wd*v[l+6];A2[o]=wa*v[i+7]+wb*v[j+7]+wd*v[l+7];A3[o]=wa*v[i+8]+wb*v[j+8]+wd*v[l+8]
@@ -31675,8 +31910,13 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   function ramp(stops){
     const key=stops.join()
     if(!tones.has(key)){
-      const [a,b,c,d]=stops.map(rgb)
-      tones.set(key,[mix(b.map(v=>Math.min(255,v*1.16+8)),a,.16),b.map(v=>v*.97),mix(c,[70,24,30],.1),mix(c,d,.62),mix(d,[24,12,22],0)])
+      const b=rgb(stops[1])
+      // Claro, médio, escuro, fundo e nanquim. Nos tons quentes o escuro avermelha.
+      const base=b.map(v=>v*1.06+6),warm=clamp(.5+(b[0]-b[2])/90)
+      // No cabelo quase preto o brilho sobe um pouco, para as mechas aparecerem.
+      const dark=Math.max(0,62-(base[0]+base[1]+base[2])/3)
+      const shade=(cold,hot)=>base.map((v,i)=>Math.min(255,v*lerp(cold[i],hot[i],warm)))
+      tones.set(key,[shade([1,1,1],[1,1,1]).map(v=>v+dark*.62),shade([.81,.78,.87],[.87,.79,.71]).map(v=>v+dark*.3),shade([.57,.52,.67],[.64,.5,.5]),shade([.43,.38,.52],[.43,.31,.34]),shade([.19,.16,.27],[.21,.14,.16])])
     }
     return tones.get(key)
   }
@@ -31686,8 +31926,8 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   // dos ombros. Sem ele (retrato), só a cabeça entra no quadro.
   return function draw(ctx,c,s,key,look,female,glow,body){
     const m=ctx.getTransform(),px=Math.hypot(m.a,m.b)/2.4
-    const ss=px<.5?3:px<1.6?2:1.5,k=px*ss,cut=hair(key),base=skull(!!female)
-    let x0=-84,x1=84,y0=-122,y1=body?102:128
+    const ss=px<.5?3:px<1.6?2:1.5,k=px*ss,cut=hair(key,Math.atan2(-s,-c)),base=skull(!!female)
+    let x0=-84,x1=84,y0=-122,y1=body?124:128
     for(let i=0;i<cut.m.v.length;i+=9){
       const x=cut.m.v[i]*c+cut.m.v[i+2]*s,y=cut.m.v[i+1]
       if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y
@@ -31700,117 +31940,240 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     room(n)
     Z.fill(-1e9,0,n);ID.fill(0,0,n)
     const ox=-x0*k,oy=-y0*k
-    raster(base,c,s,k,ox,oy,W,H)
-    if(!body)raster(neck,c,s,k,ox,oy,W,H)
+    raster(base,c,s,k,ox,oy,W,H,cut.covers?0:base.ear)
+    raster(body?stubs[+!!female]:neck,c,s,k,ox,oy,W,H,0,body?-16:0)
     raster(cut.m,c,s,k,ox,oy,W,H)
-    const main=ramp(cut.pal?.stops??look.ramp)
-    if(cut.wave)for(const part of cut.parts)if(part){
-      part.turn=part.seed%2<1?1:-1
-      part.glint=mix(main[0],[255,255,255],.14+.28*main[0][1]/255)
-      part.tones=[mix(main[0],main[1],.55),mix(main[1],main[2],.55),mix(main[2],main[3],.25),main[3]]
+    // Fresta miúda cercada de cabelo vira sombra, para o giro não abrir furos.
+    const gap=Math.round(4.5*k),near=(o,step)=>{for(let r=1;r<=gap;r++)if(ID[o+step*r]>=10)return o+step*r;return 0}
+    for(let y=gap;y<H-gap;y++)for(let x=gap;x<W-gap;x++){
+      const o=y*W+x
+      if(ID[o])continue
+      const l=near(o,-1),t=l&&near(o,-W)
+      if(!t||!near(o,1)||!near(o,W))continue
+      Z[o]=Z[l]-9;ID[o]=-2
     }
-    const skin=rgb(look.skin),skins=[times(skin,[.97,.955,.95]),times(skin,[.865,.775,.755]),times(skin,[.71,.57,.56])]
+    // Lasca de mecha menor que o traço some na vizinha, e fio que fura a pele some nela.
+    const bit=Math.round(3.6*k),take=(o,p)=>{for(const a of [Z,ID,N1,N2,N3,A1,A2,A3])a[o]=a[p]}
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;){
+      const o=y*W+x,id=ID[o]
+      let e=x+1
+      while(e<W-1&&ID[y*W+e]===id)e++
+      if(id>=10&&e-x<=bit&&(ID[o-1]===1&&ID[y*W+e]===1||cut.wavy&&ID[o-1]>=10&&ID[y*W+e]>=10)){
+        const mid=o+(e-x>>1)
+        let tall=1
+        for(let q=mid-W;tall<=bit&&q>0&&ID[q]===id;q-=W)tall++
+        for(let q=mid+W;tall<=bit&&q<n&&ID[q]===id;q+=W)tall++
+        if(tall<=bit)for(let q=x;q<e;q++)take(y*W+q,o-1)
+      }
+      x=e
+    }
+    const main=ramp(look.ramp)
+    // No corte Mechas a sombra é mais suave, como no desenho de origem.
+    const mild=[main[0],main[1],mix(main[2],main[1],.4),mix(main[3],main[2],.62),main[4]]
+    const skin=rgb(look.skin),skins=[times(skin,[.985,.975,.97]),times(skin,[.85,.792,.832]),times(skin,[.71,.6,.68]),times(skin,[.5,.33,.41])]
+    // A sombra do rosto segue a direção em que ele olha: metade de frente,
+    // tudo para a direita, quase nada para a esquerda.
+    const swing=s<0?130*(.2*s+.8*s**5):46*s*(1-s)+150*smooth((s-.72)/.24),edge=[[-119,62],[-60,48],[-26,35],[-10,31],[0,42],[11,45],[19,35],[27,13],[36,0],[46,-8],[64,-18],[80,-25],[97,-30]]
+    const bridge=c>0?1-smooth((Math.abs(s)-.45)/.35):0
     const art=face(look,female,glow)
     if(!sheet)sheet=document.createElement('canvas')
     if(sheet.width!==W||sheet.height!==H){sheet.width=W;sheet.height=H}
     const g=sheet.getContext('2d'),image=g.createImageData(W,H),out=image.data
-    const drop=Math.round(9*k),slip=Math.round(3.5*k)
+    const drop=Math.round(5*k),slip=Math.round(2*k),cast=Math.round(7*k),lean=Math.round(3*k)
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const o=y*W+x,id=ID[o],q=o*4
       if(!id)continue
-      if(body&&(id<10?A2[o]>40&&id===1:A3[o]>20)){
+      if(body&&(id===4||(id===-2?y0+y/k>20:id<10?A2[o]>40&&id===1:A3[o]>20))){
         const bx=Math.round((m.e+(x0+x/k)*px)*body.f-body.h),by=Math.round((m.f+(y0+y/k)*px)*body.f-body.w)
-        if(bx>=0&&by>=0&&bx<body.W&&by<body.H&&body.E[by*body.b+bx]/body.f>body.depth+Z[o]*px+2*px){ID[o]=-1;continue}
+        if(bx>=0&&by>=0&&bx<body.W&&by<body.H&&body.E[by*body.b+bx]/body.f>body.depth+Z[o]*px+(id===4?25:id>=10&&c<.2?26:2)*px){ID[o]=-1;continue}
       }
+      if(id===-2){out[q]=main[3][0];out[q+1]=main[3][1];out[q+2]=main[3][2];out[q+3]=255;continue}
       const len=Math.hypot(N1[o],N2[o],N3[o])||1
-      const nx=(N1[o]*c+N3[o]*s)/len,ny=N2[o]/len,nz=(N3[o]*c-N1[o]*s)/len
-      const light=-nx*.46-ny*.56+nz*.69
+      let nx=(N1[o]*c+N3[o]*s)/len,ny=N2[o]/len,nz=(N3[o]*c-N1[o]*s)/len
+      const inside=id>=10&&nz<-.3
+      if(nz<0&&id>=10){nx=-nx;ny=-ny;nz=-nz}
+      const raw=id>=10&&cut.parts[id].raw,light=-nx*(raw?.34:.46)-ny*(raw?.5:.56)+nz*.69
       let col
       if(id===1){
         const X=A1[o],Y=A2[o],Q=A3[o],turn=Math.abs(Math.atan2(X,Q))
-        if(cut.cap&&Y<table(cut.line,turn)+2.6*(hash(Math.round((turn*70+Y*.1)))-.5)){
+        if(cut.cap&&Y<table(cut.line,turn)+(cut.shaved||cut.tied?.5:2.6)*(hash(Math.round((turn*70+Y*.1)))-.5)){
           const grain=hash(Math.round(turn*90),Math.round(Y/16))-.5,v=light*.8+grain*.3
-          col=cut.wave?main[3]:main[v>.62?1:v>.3?2:3]
+          // Raspado: a pele aparece por baixo de um pontilhado de fios curtos.
+          ID[o]=9
+          if(cut.shaved)col=mix(skins[light>.46?0:light>.02?1:2],main[2],.4+.3*(hash(Math.round(turn*95),Math.round(Y*1.3))-.5))
+          else col=(cut.wavy?mild:main)[Math.min(3,(v>.62?2:3)-(Y<-78?1:0)-(Y<-96?1:0))]
         }else{
-          let tone=light>.03?0:light>-.32?1:2
+          // De perfil a sombra é uma cunha que desce da orelha até o queixo.
+          const jaw=s<-.5&&Y-20>(Q+34)
+          let tone=c>-.35&&Q>-20?X>table(edge,Y)-swing||jaw?1:0:light>.1?0:1
+          // Virado para a direita só a testa e o nariz pegam luz.
+          if(s>.8&&Y<53&&Q>(Y<14?lerp(66,56,smooth((14-Y)/40)):lerp(66,74,smooth((Y-14)/14))))tone=0
+          // Plano escuro do nariz, só na metade em sombra.
+          if(bridge>.2&&Y>24&&Y<52&&X>-6.4+(50-Y)*.42&&X<(Y<44?6.4+(Y-24)*.13:9-(Y-44)*.8)&&Q>56)tone=Y>43?2.7:2.2
           const up=o-drop*W-slip
-          if(up>=0&&ID[up]>=10&&Z[up]>Z[o]-4)tone=Math.max(tone,1)+(light<.3?1:0)
-          col=skins[Math.min(2,tone)]
-          if(N3[o]/len>.08&&Y>-18&&Y<80){
-            const u=Math.round(X*FS+FW/2),v=Math.round((Y+20)*FS)
-            if(u>=0&&u<FW&&v>=0&&v<FH){
+          if(up>=0&&ID[up]>=10&&Z[up]>Z[o]-4)tone=Math.min(2,tone+1)
+          col=tone>2?mix(skins[2],skins[3],tone>2.5?.44:.1):skins[tone]
+          // De três quartos o dorso do nariz ganha um traço.
+          if(Math.abs(s)>.35&&Math.abs(s)<.86&&Y>25&&Y<51&&Q>54){
+            const w=-X*Math.sign(s),wide=Y<46?(Y-26)*(s<0?.4:.34):(51-Y)*1.7
+            if(Math.abs(X)<1&&Y<48)col=skins[2]
+            else if(w>0&&w<wide)col=Y>43?mix(skins[2],skins[3],.36):skins[2]
+          }
+          // De perfil a boca aparece como um traço curto.
+          if(Math.abs(s)>.84&&Q>56&&Y>63.2&&Y<70){
+            const t=smooth((Q-56)/5)
+            if(Y<64.6+1.6*t)col=times(skin,[.52,.3,.32])
+            else if(Q>60&&Y<66+3.6*t)col=times(skin,tone?[.72,.52,.53]:[.84,.62,.61])
+          }
+          if(N3[o]/len>.08&&Y>-18&&Y<(Math.abs(s)>.84?40:80)){
+            const flank=Math.abs(s)>.88&&Y<26
+            const u=flank?Math.round(Q*FS):Math.round((Y<26?lerp(X,Math.sign(X)*(12+(64-Q)*1.5),smooth((Math.abs(s)-.74)/.2)):X)*FS+FW/2),v=Math.round((Y+20)*FS)+(flank?FH:0)
+            if(u>=0&&u<FW&&v>=0&&v<FH+(flank?SH:0)){
               const i=(v*FW+u)*4,a=art[i+3]/255
-              if(a>0){const d=tone?[.95,.88,.88]:[1,1,1];col=[0,1,2].map(j=>lerp(col[j],art[i+j]*d[j],a))}
+              if(a>0){const d=tone?[.97,.95,.97]:[1,1,1];col=[0,1,2].map(j=>lerp(col[j],art[i+j]*d[j],a))}
             }
           }
         }
+      }else if(id===4){
+        const Y=(y-oy)/k,up=o-Math.round(6*k)*W
+        col=!cut.tied&&up>=0&&ID[up]>=10?skins[2]:nx>.66-.0075*(Y-62)&&Y>52?times(skin,[1.01,.825,.575]):times(skin,[1.01,.985,.97])
       }else if(id===3){
         const up=o-Math.round(15*k)*W
-        col=skins[up>=0&&ID[up]===1||up>=0&&ID[up]>=10?2:light>.25?0:1]
+        col=skins[up>=0&&ID[up]===1?3:up>=0&&ID[up]>=10?2:light>.12?0:1]
       }else if(id===2){
         const r=Math.hypot(A1[o]+.1,A2[o]*.95)
-        col=r>.93?skins[1]:r>.55?skins[light>.1?0:1]:skins[2]
+        const lit=light>.1&&s<.6?0:1
+        // Concha avermelhada com a dobra de dentro marcada.
+        const fold=Math.abs(Math.hypot(A1[o]+.05,(A2[o]+.18)*.82)-.5)<.07&&(A1[o]<.1||A2[o]<-.25)&&A2[o]<.5
+        col=c<-.3?skins[fold||r>.8?3:2]:times(skins[lit],fold?[.66,.47,.47]:r>.74?[.97,.84,.8]:A1[o]>.1&&A2[o]>-.3&&A2[o]<.25?[.78,.57,.57]:[.92,.75,.72])
       }else{
-        const part=cut.parts[id],set=part.pal?ramp(part.pal.stops):main
+        const part=cut.parts[id],set=part.pal?ramp(part.pal.stops):part.raw?mild:main
         if(part.ball)col=set[light>.72?0:light>.25?1:light>-.1?2:3]
         else{
-          if(part.wave){
-            // Mecha larga: cor cheia, sombra na raiz, na borda e na ponta, e um
-            // brilho em ziguezague na parte mais alta da onda.
-            const t=A2[o]/part.length,u=A1[o],cell=Math.floor((u*.5+.5)*part.hw*1.1),g=hash(cell,part.seed),g2=hash(cell,part.seed+5)
-            let v=light*.62+.3-.26*smooth((A3[o]+40)/95)
-            if(t<.1+.24*g*g)v-=.26
-            if(t>.6+.5*g2)v-=.2
-            if(u*part.turn>.45+.25*Math.sin(t*9))v-=.24
-            if(light>.34&&Math.abs(u)<.72&&Math.abs(t-.36-.05*(g-.5))<.012+.055*g2*g2)col=part.glint
-            else col=part.tones[v>.34?0:v>.1?1:v>-.14?2:3]
-          }else{
-          // Cada fio tem um valor próprio; o degrau de tom acompanha os fios.
-          const cell=Math.floor((A1[o]*.5+.5)*Math.max(3,part.hw/1.15)),run=A2[o]/17+hash(cell,part.seed)*5
-          const i=Math.floor(run),grain=lerp(hash(cell+i*17,part.seed),hash(cell+(i+1)*17,part.seed),smooth(run-i))-.5
-          const fall=smooth((A3[o]+52)/85)
-          const v=light*.86+.1-.42*fall+grain*.44-.1*Math.abs(A1[o])**3
-          col=set[v>.5?0:v>.24?1:v>-.02?2:3]
-          // Riscos finos, também nas partes claras, dão a textura de fio.
-          if(hash(cell+Math.floor(run*.6)*29,part.seed+9)>.8)col=set[v>.5?1:v>.24?2:3]
+          // O tom cai do alto para a nuca. Cada fio troca de tom num ponto
+          // próprio, e a passagem vira dentes longos em vez de mancha.
+          const u=A1[o],l=A2[o],fiber=(u*.5+.5)*Math.max(4,part.hw*.85),cell=Math.floor(fiber),mid=1-Math.abs(fiber-cell-.5)*2,g=hash(cell,part.seed)-.5
+          const run=l/30+g*7,i=Math.floor(run),wave=lerp(hash(cell+i*17,part.seed),hash(cell+(i+1)*17,part.seed),smooth(run-i))-.5
+          // Feixes mais largos que o fio, para o meio-tom entrar em grupos.
+          const pack=Math.floor(cell/3),pr=l/52+hash(pack,part.seed+4)*5,pi=Math.floor(pr),clump=lerp(hash(pack+pi*13,part.seed+2),hash(pack+(pi+1)*13,part.seed+2),smooth(pr-pi))-.5
+          const fall=smooth((A3[o]+98+(part.tied?30:part.raw?12:12)+(hash(part.seed,6)-.5)*(part.raw?18:52))/158)
+          let v=light*.66+.34-(part.raw?.47:.62)*fall+g*.15+wave*.12+clump*.17-(clump>.13?(part.raw?.12:.26)*(1-.6*fall):0)-.12*Math.abs(u)**4-(part.broad?.34*smooth((u-.05)/.8):(part.soft?.16:part.raw?.46:.2)*smooth((u*part.turn-.1)/.7))-(part.raw&&!part.coat?.3*(1-smooth((l-4)/20)):0)-part.fall*part.deep*smooth((l/part.length-.42+g*.25)/.5)
+          // O meio do fio clareia antes da beirada: a passagem de tom acaba em ponta.
+          v+=.13*mid-.065
+          // A mecha de cima projeta sombra na de baixo.
+          const up=o-cast*W-lean
+          if(up>=0&&ID[up]>=10&&ID[up]!==id&&Z[up]>Z[o]+3.5)v-=.2
+          // Mecha larga também escurece a vizinha à direita, para o comprimento não virar cortina.
+          const by=o-Math.round(5*k)
+          if(x>5*k&&ID[by]>=10&&ID[by]!==id&&(cut.parts[ID[by]]?.lead)&&Z[by]>Z[o]+1.5)v-=.24
+          // De perfil a franja na frente da testa pega a luz do rosto.
+          if(raw&&Math.abs(s)>.7)v+=.42*smooth((Math.abs(s)-.7)/.25)*smooth(((x-ox)/k*Math.sign(s)-54)/16)
+          // No comprido o brilho do alto acaba em dentes e logo abaixo vem a faixa mais escura.
+          if(part.fallen){
+            const under=A3[o]+30+(hash(cell,part.seed+12)-.5)*26+(hash(part.seed,13)-.5)*64+10*Math.abs(u)
+            v+=under<0?.16*smooth(1+under/30):-.3*smooth((under+8)/26)*Math.exp(-((under/56)**2))+.15*smooth((under-60)/70)
           }
+          if(!raw&&!inside&&A3[o]<-92)v=Math.max(v,.3+g*.2)
+          if(part.tail)v-=.15
+          if(part.short)v-=.34*smooth((l/part.length-.4)/.5)-.1
+          if(part.raw&&nz<.4&&c<-.2)v-=.3*(1-nz/.4)
+          // Por dentro da mecha só há sombra.
+          if(inside)v=raw?-.2:lerp(.34,-.2,smooth((A3[o]+112)/60))+.2*g
+          // Trança: gomos em V, com a dobra escura.
+          const plait=part.plait?(l/15+Math.abs(u)*.85+(u>0?.5:0))%1:1
+          if(plait<1)v+=.34-.62*plait
+          let t=v>.44?0:v>.2?1:v>-.1?2:3
+          // Riscos longos e finos, mais juntos perto da raiz e da ponta.
+          const end=Math.abs(l/part.length-.5)*2,beat=l/62+g*9,grain=mid<(2*(beat-Math.floor(beat))-1)**4?.5:hash(cell+Math.floor(beat)*29,part.seed+9)
+          let rim=plait<.13
+          const flat=inside&&raw
+          const few=flat?0:part.raw?.5:part.broad?.55:1
+          if(grain>1-(.06+.15*end*end+.04*t+.05*(1-fall))*few)t=Math.min(3,t+1)
+          else if(grain<(.06+.04*t)*few&&t)t--
+          // Divisões a nanquim dentro das mechas largas.
+          if(part.wide){
+            for(let q=0;q<part.wide;q++){
+              const at=(q+1)/(part.wide+1)*2-1+.16*Math.sin(l/38+part.seed*3+q*2.4),on=Math.sin(l/part.length*Math.PI*1.9+q*2+part.seed)
+              if(on>.1&&Math.abs(u-at)*part.hw*k<.34+1.1*on*Math.min(2,k*.6)){rim=true;break}
+            }
+          }
+          col=rim?set[Math.min(3,t+2)]:set[t]
         }
       }
       out[q]=col[0];out[q+1]=col[1];out[q+2]=col[2];out[q+3]=255
     }
     // Nanquim: fecha a silhueta e separa as mechas onde há degrau de altura.
-    const line=Math.max(1,Math.round(Math.max(.85*ss,.95*k))),thin=Math.max(1,Math.round(line*.62)),inkHair=main[4],inkSkin=[43,24,32]
+    const line=Math.max(1,Math.round(Math.max(.85*ss,.95*k))),thin=Math.max(1,Math.round(line*.62)),inkHair=main[4],inkSkin=[33,20,24]
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
       const o=y*W+x,id=ID[o]
       if(id<=0)continue
-      let edge=0
+      if(id===4){
+        for(const q of [o-W,o-1,o+1,o-2*W])if(q>=0&&ID[q]>=9){const i=o*4;[0,1,2].forEach(j=>{out[i+j]=inkHair[j]});break}
+        continue
+      }
+      let edge=0,part=false
+      const raw=cut.parts[id]?.raw,hid=raw&&N3[o]*c-N1[o]*s<-.3*Math.hypot(N1[o],N2[o],N3[o])
+      const tilt=Math.max(.2,Math.abs(N3[o]*c-N1[o]*s)/(Math.hypot(N1[o],N2[o],N3[o])||1))
       for(let d=0;d<4&&edge<2;d++){
         const dx=d===0?1:d===1?-1:0,dy=d===2?1:d===3?-1:0
-        for(let r=1;r<=line;r++){
+        for(let r=1,far=id===1&&d===2&&A2[o]>36?Math.round(line*(1+2.9*lerp(smooth((A3[o]+46)/16)*(.62+.5*Math.exp(-(((A3[o]+12)/17)**2))+.25*smooth((A3[o]-20)/40)),(1-smooth((Math.abs(A1[o])-9)/27))*(A1[o]>0?1.15:1),smooth((c-.35)/.45)))):id===1||id===9?Math.round(line*1.6):line;r<=far;r++){
           const X=x+dx*r,Y=y+dy*r
           if(X<0||Y<0||X>=W||Y>=H)break
           const p=Y*W+X,other=ID[p]
-          if(other===id)continue
-          if(other<=0){if(other===0||id<10&&Z[o]-Z[p]>30){edge=2;break}continue}
-          const gap=Z[p]-Z[o]
-          if((id<10)!==(other<10)){if(gap>1.5){edge=2;break}}
-          else if(gap>7){edge=2;break}
-          else if(cut.wave?gap>1.3:r<=thin&&gap>1.7)edge=1
+          if(other===id||other===2&&id===1||hid&&other>=10&&A3[o]>-10)continue
+          if(r<=thin&&id>=10&&other>=10&&A3[o]<-58&&cut.parts[id].half*cut.parts[other].half<0){if(hash(Math.floor(A3[o]/7),3)>.16){edge=1.5;part=true}break}
+          if(id===2&&r<=thin&&(d===3||d===(s>0?1:0))&&(c<.8||other!==1)){edge=2;break}
+          // O cabelo que passa por cima da lateral raspada leva um contorno.
+          if(cut.shaved&&(id===1||id===9)&&other>=10&&r<=line*1.5){edge=2;break}
+          if(other<=0||other===4&&id===1){if(other===0&&(id<10||r===1||r<=thin&&A3[o]>30)||id<10&&other!==0&&(Z[o]-Z[p]>30||A2[o]>(Math.abs(s)>.4?38:44)&&A3[o]>(Math.abs(s)>.4?-47:-14))){edge=2;break}continue}
+          // Superfície quase de lado tem degrau grande sem ser borda.
+          const gap=(Z[p]-Z[o])*(id<10?1:tilt)
+          // Mechas espelhadas que se tocam no eixo não levam linha.
+          if(raw&&other>=10&&gap<2.5&&A3[o]>-70&&Math.abs((x-ox)/k*c-Z[o]*s)<2.2)continue
+          // A raiz se funde na mecha de trás, sem tampa no alto da cabeça.
+          if(id>=10&&other>=10&&!raw&&!cut.parts[other].raw&&A2[p]<14&&A3[p]<-70&&gap<9)continue
+          if((id<10)!==(other<10)){if(gap>1.5){edge=2;break}if(r<=thin&&id===1)edge=1.5}
+          else if(id>=10&&!raw&&A3[o]<-88&&A2[o]<34&&gap<12)continue
+          else if(cut.parts[id]?.broad&&cut.parts[other]?.broad&&gap>.4&&A2[o]>40){edge=2;break}
+          else if(gap>7&&tilt>.28){edge=2;break}
+          else if(cut.parts[id]?.raw&&tilt<.25&&gap<16)continue
+          else if(gap>.35&&cut.parts[id]?.raw){edge=2;break}
+          else if(gap>.7&&cut.parts[id]?.team!==undefined&&cut.parts[id].team!==cut.parts[other]?.team){edge=2;break}
+          else if(gap>2.4&&cut.parts[other]?.lead){edge=1.5}
+          else if(r<=thin&&gap>1)edge=gap>4?2:1
         }
       }
       if(!edge)continue
-      const ink=id<10&&edge===2?inkSkin:inkHair,a=edge===2?1:cut.wave?.85:.62,q=o*4
-      for(let j=0;j<3;j++)out[q+j]=lerp(out[q+j],ink[j],a)
+      // Junto da risca os fios se fundem, sem virar degraus de zíper.
+      if(!part&&id>=10&&cut.parts[id].half&&!cut.parts[id].raw&&A3[o]<-44&&ID[o-W]>0&&Math.abs((x-ox)/k*c-Z[o]*s)<12+26*hash(id,4))continue
+      // Entre fios vizinhos a linha é parda e interrompida; só a mecha leva nanquim.
+      if(edge<2){
+        if(edge===1&&hash(Math.floor(A2[o]/15),id)<.66)continue
+        const q=o*4
+        for(let j=0;j<3;j++)out[q+j]=lerp(out[q+j],main[3][j],edge===1?.62:1)
+        continue
+      }
+      const ink=id<10?inkSkin:inkHair,q=o*4
+      for(let j=0;j<3;j++)out[q+j]=ink[j]
     }
     // O queixo escurece o pescoço logo abaixo dele.
-    if(body)for(let x=0;x<W;x++)for(let y=Math.round((60-y0)*k);y<H;y++){
-      const o=y*W+x
-      if(ID[o]>0)continue
-      const up=o-Math.round(13*k)*W
-      if(up<0||ID[up]!==1)continue
-      const bx=Math.round((m.e+(x0+x/k)*px)*body.f-body.h),by=Math.round((m.f+(y0+y/k)*px)*body.f-body.w)
-      if(bx<0||by<0||bx>=body.W||by>=body.H||body.E[by*body.b+bx]<-1e8)continue
-      const q=o*4;out[q]=62;out[q+1]=20;out[q+2]=34;out[q+3]=120
+    if(body)for(let x=0;x<W;x++){
+      let low=H-1
+      while(low>0&&ID[low*W+x]!==1)low--
+      if(low<1||A2[low*W+x]<44)continue
+      // Perto da orelha a sombra afina, em vez de acabar num corte reto.
+      const at=A3[low*W+x],end=Math.min(H-1,low+Math.round(k*(9*smooth((at+34)/22)+(Math.abs(s)>.5?9*Math.exp(-(((at+12)/13)**2)):0))))
+      for(let y=low+1;y<=end;y++){
+        const o=y*W+x
+        if(ID[o]>0&&ID[o]!==4)continue
+        if(ID[o]===4){
+          const q=o*4;[78,30,40].forEach((v,j)=>{out[q+j]=lerp(out[q+j],v,lerp(.56,.74,smooth((Math.abs(s)-.5)/.4)))})
+          continue
+        }
+        const bx=Math.round((m.e+(x0+x/k)*px)*body.f-body.h),by=Math.round((m.f+(y0+y/k)*px)*body.f-body.w)
+        if(bx<0||by<0||bx>=body.W||by>=body.H||body.E[by*body.b+bx]<-1e8)continue
+        const q=o*4;out[q]=70;out[q+1]=18;out[q+2]=34;out[q+3]=150
+      }
     }
     g.putImageData(image,0,0)
     ctx.save()
@@ -31965,26 +32328,38 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     ctx.restore()
   }
   // Contorno único da silhueta: nanquim por dentro e um fio claro por fora.
-  let layer,stencil
+  let layer,stencil,spare
   function outlined(ctx,W,H,x,paint){
     layer??=document.createElement('canvas')
     stencil??=document.createElement('canvas')
-    for(const c of [layer,stencil])if(c.width!==W||c.height!==H){c.width=W;c.height=H}
-    const body=layer.getContext('2d'),edge=stencil.getContext('2d')
+    spare??=document.createElement('canvas')
+    for(const c of [layer,stencil,spare])if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+    const body=layer.getContext('2d')
     body.resetTransform()
     body.clearRect(0,0,W,H)
     paint(body)
     const unit=Math.max(1,H/300)
-    for(const [radius,color] of [[unit*2.1,'#c9f6e8'],[unit*1.45,'#15121d']]){
+    // Engorda a silhueta em passos curtos, para as pontas finas não virarem pente.
+    // x deixa de fora as laterais vazias do quadro.
+    function grow(from,to,radius){
+      const edge=to.getContext('2d')
       edge.globalCompositeOperation='source-over'
       edge.clearRect(0,0,W,H)
-      // x deixa de fora as laterais vazias do quadro.
-      for(let i=0;i<10;i++)edge.drawImage(layer,x,0,W-2*x,H,x+radius*Math.cos(i*Math.PI/5),radius*Math.sin(i*Math.PI/5),W-2*x,H)
+      for(let i=0;i<8;i++)edge.drawImage(from,x,0,W-2*x,H,x+radius*Math.cos(i*Math.PI/4),radius*Math.sin(i*Math.PI/4),W-2*x,H)
+    }
+    function tint(c,color){
+      const edge=c.getContext('2d')
       edge.globalCompositeOperation='source-in'
       edge.fillStyle=color
       edge.fillRect(0,0,W,H)
-      ctx.drawImage(stencil,0,0)
+      ctx.drawImage(c,0,0)
     }
+    grow(layer,stencil,unit*.25)
+    grow(stencil,spare,unit*.5)
+    grow(spare,stencil,unit*.7)
+    grow(stencil,spare,unit*.65)
+    tint(spare,'#c9f6e8')
+    tint(stencil,'#15121d')
     ctx.drawImage(layer,0,0)
   }
   // dir conta oitavos de volta e aceita frações, para o giro com o mouse.
@@ -32001,7 +32376,8 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const b=dir*Math.PI/4,s=Math.sin(b),c=Math.cos(b)
     const gear={rzPlayer:true,shirt:true,pants:true,shoes:true,body:p.body,hair:p.hair,skin:p.skin}
     ctx.save()
-    current=p
+    // A pele do corpo clareia um passo para casar com a do rosto.
+    current={...p,ramp:[[1.33,.94,.64],[1.02,.79,.56],[1,.97,.96],[1.02,1.02,1.02]].map(k=>rgb(p.look.skin).map((v,i)=>Math.min(255,Math.round(v*k[i]))))}
     stage=null
     globalThis.fluxoHead=(target,c,s,key,glow,female)=>{
       const shape=globalThis.fluxoBody
