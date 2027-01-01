@@ -4,10 +4,10 @@ import { config, support, receive, kind } from '../supabase/functions/_shared/ap
 
 const user = { id: 'jogador-1', email: 'teste@example.com' };
 const setup = (more = {}) => config(name => ({
-  STRIPE_SECRET_KEY: 'sk_test_x', RANK_ZERO_APOIO_PRICE: 'price_1', RANK_ZERO_APOIO_TESTERS: 'jogador-1', ...more,
+  STRIPE_SECRET_KEY: 'sk_test_x', ...more,
 })[name]);
 
-function world({ row = {}, subs = [], sessions = [], exists = true } = {}) {
+function world({ row = {}, subs = [], sessions = [], exists = true, prices = [{ id: 'price_1', unit_amount: 1990 }] } = {}) {
   const calls = [];
   const log = (name, result) => async (...args) => { calls.push([name, ...args]); return result; };
   return {
@@ -17,10 +17,10 @@ function world({ row = {}, subs = [], sessions = [], exists = true } = {}) {
       calls.push([name, args]);
       if (name === 'rank_zero_support_customer') return args.p_customer;
       if (name === 'rank_zero_support_sync') return exists;
-      return { supporter: false, customer: null, status: null, ...row };
+      return { tester: args.p_player === user.id, supporter: false, customer: null, status: null, ...row };
     },
     stripe: {
-      prices: { retrieve: log('price', { active: true, unit_amount: 1990 }) },
+      prices: { list: log('price', { data: prices }) },
       customers: { create: log('customer', { id: 'cus_1' }) },
       subscriptions: {
         list: log('subs', { data: subs }), retrieve: log('retrieve', subs[0]), cancel: log('cancel', {}),
@@ -49,11 +49,15 @@ test('no modo de teste, só contas listadas veem e abrem a assinatura', async ()
     const w = world();
     assert.deepEqual(await support({ ...w, cfg: setup(), user: who, action: 'status' }), { available: false });
     await assert.rejects(support({ ...w, cfg: setup(), user: who, action: 'checkout' }));
-    assert.equal(w.calls.length, 0);
+    assert.equal(w.calls.filter(c => c[0] !== 'rank_zero_support_read').length, 0);
   }
   const mine = await support({ ...world(), cfg: setup(), user, action: 'status' });
   assert.equal(mine.available && mine.test, true);
   assert.equal(mine.amount, 1990);
+  assert.equal('tester' in mine || 'customer' in mine, false);
+  const none = world({ prices: [] });
+  assert.equal((await support({ ...none, cfg: setup(), user, action: 'status' })).available, false);
+  await assert.rejects(support({ ...none, cfg: setup(), user, action: 'checkout' }));
 });
 
 test('checkout liga a assinatura à conta e encerra a página de pagamento anterior', async () => {
@@ -61,6 +65,7 @@ test('checkout liga a assinatura à conta e encerra a página de pagamento anter
   assert.deepEqual(await support({ ...w, cfg: setup(), user, action: 'checkout' }), { url: 'https://pagar' });
   const [, args] = w.named('checkout')[0];
   assert.equal(args.mode, 'subscription');
+  assert.equal(args.line_items[0].price, 'price_1');
   assert.equal(args.subscription_data.metadata.player_id, user.id);
   assert.deepEqual(w.named('expire').map(c => c[1]), ['cs_velha']);
 });

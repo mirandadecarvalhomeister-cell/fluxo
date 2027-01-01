@@ -6,42 +6,44 @@ export function config(env) {
   const key = env('STRIPE_SECRET_KEY') || '';
   const live = /^(sk|rk)_live_/.test(key);
   const known = live || /^(sk|rk)_test_/.test(key);
-  const price = env('RANK_ZERO_APOIO_PRICE') || '';
   return {
     key,
     live,
-    price,
     site: (env('SITE_URL') || 'https://vibefluxo.com').replace(/\/+$/, ''),
-    testers: (env('RANK_ZERO_APOIO_TESTERS') || '').split(',').map(id => id.trim()).filter(Boolean),
     // Uma chave real só funciona com a liberação explícita.
-    ready: Boolean(known && price && (!live || env('RANK_ZERO_APOIO_LIVE') === 'true')),
+    ready: Boolean(known && (!live || env('RANK_ZERO_APOIO_LIVE') === 'true')),
   };
 }
 
-// No modo de teste qualquer cartão fictício "paga", então só as contas listadas participam.
-const allowed = (cfg, id) => cfg.live || cfg.testers.includes(id);
+// O preço das novas assinaturas é o que tiver esta chave de consulta no Stripe.
+const offer = async stripe => (await stripe.prices.list({ lookup_keys: [kind], active: true, limit: 1 })).data[0];
 
 export async function support({ stripe, db, cfg, user, action }) {
-  const open = cfg.ready && (user ? allowed(cfg, user.id) : cfg.live);
+  const row = cfg.ready && user
+    ? await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live })
+    : {};
+  // No modo de teste qualquer cartão fictício "paga", então só as contas listadas participam.
+  const open = cfg.ready && (cfg.live || row.tester === true);
   if (action === 'status') {
     if (!open) return { available: false };
-    const price = await stripe.prices.retrieve(cfg.price);
-    const { customer, ...mine } = user
-      ? await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live })
-      : {};
-    return { available: price.active, test: !cfg.live, amount: price.unit_amount, manage: Boolean(customer), ...mine };
+    const price = await offer(stripe);
+    const { customer, tester, ...mine } = row;
+    return { available: Boolean(price), test: !cfg.live, amount: price?.unit_amount, manage: Boolean(customer), ...mine };
   }
   if (!open || !user) throw Error('Assinaturas indisponíveis no momento.');
 
   const page = `${cfg.site}/`, hash = '#jogos/rank-zero/apoio';
   const portal = async customer =>
     ({ url: (await stripe.billingPortal.sessions.create({ customer, return_url: page + hash })).url });
-  let { customer } = await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live });
+  let { customer } = row;
   if (action === 'portal') {
     if (!customer) throw Error('Nenhuma assinatura encontrada nesta conta.');
     return portal(customer);
   }
   if (action !== 'checkout') throw Error('Ação inválida.');
+
+  const price = await offer(stripe);
+  if (!price) throw Error('Preço não cadastrado no Stripe.');
 
   if (!customer) {
     const made = await stripe.customers.create(
@@ -62,7 +64,7 @@ export async function support({ stripe, db, cfg, user, action }) {
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     customer,
-    line_items: [{ price: cfg.price, quantity: 1 }],
+    line_items: [{ price: price.id, quantity: 1 }],
     locale: 'pt-BR',
     metadata,
     subscription_data: { metadata },
@@ -86,7 +88,7 @@ export async function receive({ stripe, db, cfg, event }) {
   const sub = await stripe.subscriptions.retrieve(id, { expand: ['latest_invoice'] });
   const player = sub.metadata?.player_id;
   if (sub.metadata?.kind !== kind || !player) return 'outro produto';
-  if (!allowed(cfg, player)) return 'conta fora do teste';
+  if (!cfg.live && !(await db('rank_zero_support_read', { p_player: player, p_livemode: false })).tester) return 'conta fora do teste';
 
   const end = sub.items.data[0]?.current_period_end;
   const invoice = sub.latest_invoice;

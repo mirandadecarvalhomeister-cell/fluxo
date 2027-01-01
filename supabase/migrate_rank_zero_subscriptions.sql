@@ -15,6 +15,13 @@ create table if not exists public.rank_zero_subscriptions (
 alter table public.rank_zero_subscriptions enable row level security;
 revoke all on table public.rank_zero_subscriptions from public, anon, authenticated, service_role;
 
+-- Contas que podem assinar no modo de teste, em que nenhum valor é cobrado.
+create table if not exists public.rank_zero_support_testers (
+  player_id uuid primary key references auth.users(id) on delete cascade
+);
+alter table public.rank_zero_support_testers enable row level security;
+revoke all on table public.rank_zero_support_testers from public, anon, authenticated, service_role;
+
 create or replace function public.rank_zero_support_read(p_player uuid, p_livemode boolean)
 returns jsonb
 language sql stable security definer
@@ -22,6 +29,7 @@ set search_path = ''
 as $$
   select jsonb_build_object(
     'supporter', exists (select 1 from public.rank_zero_supporters where player_id = p_player),
+    'tester', exists (select 1 from public.rank_zero_support_testers where player_id = p_player),
     'customer', s.customer,
     'status', s.status,
     'until', s.period_end,
