@@ -17824,7 +17824,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
   }
   function drawHands(ctx, I, E, pitch, width2, height2, left2, top) {
     for (const hd of hands) {
-      const R2 = Math.ceil(hd.e * (globalThis.fluxoOpenHand ? .16 : .12)), front = hd.z + hd.e * 0.05;
+      const R2 = Math.ceil(hd.e * (globalThis.fluxoFist ? .16 : .12)), front = hd.z + hd.e * 0.05;
       const x0 = Math.max(0, Math.floor(hd.x - left2 - R2)), x1 = Math.min(width2, Math.ceil(hd.x - left2 + R2));
       const y0 = Math.max(0, Math.floor(hd.y - top - R2)), y1 = Math.min(height2, Math.ceil(hd.y - top + R2));
       const clip = new Path2D();
@@ -17845,7 +17845,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       if (!any) continue;
       ctx.save();
       ctx.clip(clip);
-      (globalThis.fluxoOpenHand && hd.hero && !hd.glove ? globalThis.fluxoOpenHand : fist)(ctx, hd);
+      (globalThis.fluxoFist && hd.hero && !hd.glove ? globalThis.fluxoFist : fist)(ctx, hd);
       ctx.restore();
     }
     hands.length = 0;
@@ -31394,34 +31394,46 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     }
     return model
   }
-  // Mão aberta e relaxada. O eixo X segue o antebraço e o pulso não leva traço,
-  // para a pele continuar do braço até os dedos.
-  function relaxed(ctx,h){
-    const skin=current.hands,unit=h.e/1000*(current.body==='f'?.88:1),edge=Math.max(6,.85/unit)
-    const turn=-h.side*(h.facing>=0?1:-1)
+  // Punho fechado. O eixo X segue o antebraço e o pulso não leva traço, para a
+  // pele continuar do braço até os dedos sem parecer luva.
+  function closed(ctx,h){
+    const skin=current.hands,unit=h.e/1000*(current.body==='f'?.86:.98),edge=Math.max(6,.85/unit)
+    const turn=-h.side*(h.facing>=0?1:-1),shape=d=>new Path2D(d)
     ctx.save()
     ctx.translate(h.x,h.y)
     ctx.rotate(h.ang)
-    ctx.scale(unit*(.8+.2*h.k),unit*.92*turn)
+    ctx.scale(unit*(.8+.2*h.k),unit*.95*turn)
     ctx.lineCap=ctx.lineJoin='round'
-    const palm=new Path2D('M-76 -25 L-58 -25 Q-34 -27 -12 -36 Q14 -43 34 -34 L36 31 Q4 37 -20 31 Q-38 25 -58 25 L-76 25Z')
-    const fingers=[['M18 -27Q48 -33 70 -26',18],['M22 -12Q60 -17 90 -8',20],['M22 5Q64 2 99 9',21],['M20 21Q58 22 88 25',21],['M-26 20Q6 40 22 45T54 47',22]]
-      .map(([d,w])=>[new Path2D(d),w])
+    const hand=shape('M-76 -25L-58 -25Q-32 -28 -8 -37L24 -40Q42 -41 45 -25Q61 -23 58 -6Q71 -1 63 15Q71 31 52 38Q22 46 -12 33Q-34 26 -58 25L-76 25Z')
     const wrist=new Path2D()
     wrist.rect(-64,-90,260,180)
     ctx.save()
     ctx.clip(wrist)
     ctx.strokeStyle='rgb(37,24,43)'
     ctx.lineWidth=edge*2
-    ctx.stroke(palm)
-    for(const [d,w] of fingers){ctx.lineWidth=w+edge*2;ctx.stroke(d)}
+    ctx.stroke(hand)
     ctx.restore()
     ctx.fillStyle=skin.open
-    ctx.fill(palm)
-    fingers.forEach(([d,w],i)=>{
-      if(i){ctx.lineWidth=w+edge*.9;ctx.strokeStyle=skin.line;ctx.save();ctx.beginPath();ctx.rect(i===4?-8:38,-90,200,180);ctx.clip();ctx.stroke(d);ctx.restore()}
-      ctx.lineWidth=w;ctx.strokeStyle=skin.open;ctx.stroke(d)
-    })
+    ctx.fill(hand)
+    ctx.save()
+    ctx.clip(hand)
+    // Dedos dobrados em sombra, nós dos dedos em luz.
+    ctx.globalAlpha*=.55
+    ctx.fillStyle=skin.shade
+    ctx.fill(shape('M-20 30Q6 24 30 27L40 12Q58 14 80 -8V52H-20Z'))
+    ctx.fillStyle=skin.light
+    ctx.fill(shape('M-14 -27Q14 -36 32 -31Q40 -22 50 -16Q50 -6 56 2L40 6Q22 -14 -14 -27Z'))
+    ctx.globalAlpha/=.55
+    ctx.strokeStyle=skin.line
+    ctx.lineWidth=edge*.7
+    for(const d of ['M46 -25Q34 -23 22 -17','M58 -6Q46 -5 32 0','M63 15Q54 16 44 18'])ctx.stroke(shape(d))
+    ctx.restore()
+    const thumb=shape('M-22 26Q-4 41 17 36L38 25Q46 14 34 9Q24 8 10 16')
+    ctx.fillStyle=skin.open
+    ctx.fill(thumb)
+    ctx.strokeStyle=skin.line
+    ctx.lineWidth=edge*.75
+    ctx.stroke(thumb)
     ctx.restore()
   }
   // Contorno único da silhueta: nanquim por dentro e um fio claro por fora.
@@ -31472,7 +31484,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       }
       // Câmera na altura do corpo, só durante este desenho. O mapa continua inclinado.
       be=0;a0=1
-      globalThis.fluxoOpenHand=relaxed
+      globalThis.fluxoFist=closed
       const model=standing()
       const scale=Math.min(W/1.5,H/2.24)
       function project([x,y,z]){
@@ -31483,7 +31495,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         return {part:bone.part,side:i<3?0:i<15?-1:1,a,b,depth:(a.depth+b.depth)*.5}
       })
       $B(ctx,bones,project(model.head),scale,Math.PI/4-b,0,0,0,false,0,0,0,gear)
-    }finally{current=prev;[be,a0]=camera;globalThis.fluxoOpenHand=null;ctx.restore()}
+    }finally{current=prev;[be,a0]=camera;globalThis.fluxoFist=null;ctx.restore()}
   }
   globalThis.fluxoHands=()=>current?.hands;globalThis.fluxoApply=apply
   globalThis.fluxoPreview=preview
