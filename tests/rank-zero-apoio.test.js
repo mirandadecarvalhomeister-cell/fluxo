@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { config, support, receive, kind } from '../supabase/functions/_shared/apoio.js';
+import { config, support, receive, prepare, kind } from '../supabase/functions/_shared/apoio.js';
 
 const user = { id: 'jogador-1', email: 'teste@example.com' };
 const setup = (more = {}) => config(name => ({
@@ -25,7 +25,7 @@ function world({ row = {}, subs = [], sessions = [], exists = true, prices = [{ 
       subscriptions: {
         list: log('subs', { data: subs }), retrieve: log('retrieve', subs[0]), cancel: log('cancel', {}),
       },
-      billingPortal: { sessions: { create: log('portal', { url: 'https://portal' }) } },
+      billingPortal: { configurations: { list: log('menus', { data: [{ id: 'bpc_1', metadata: { kind } }] }) }, sessions: { create: log('portal', { url: 'https://portal' }) } },
       checkout: { sessions: {
         list: log('sessions', { data: sessions }), expire: log('expire', {}), create: log('checkout', { url: 'https://pagar' }),
       } },
@@ -108,4 +108,25 @@ test('avisos de fatura, de outro modo, produto ou conta', async () => {
   assert.equal((await go(paid, sub({ metadata: { kind, player_id: 'outro' } })))[0], 'conta fora do teste');
   const [, gone] = await go(event('invoice.upcoming', paid.data.object), sub(), false);
   assert.deepEqual(gone.named('cancel').map(c => c[1]), ['sub_1']);
+});
+
+test('preparar cria plano, portal e webhook uma vez só, e nunca com chave real', async () => {
+  const made = { prices: [], menus: [], hooks: [] };
+  let secret = null;
+  const box = (key, more = {}) => ({
+    list: async () => ({ data: made[key] }),
+    create: async args => { const o = { id: key + made[key].length, ...args, ...more }; made[key].push(o); return o; },
+    del: async id => { made[key] = made[key].filter(o => o.id !== id); },
+  });
+  const stripe = { prices: box('prices'), billingPortal: { configurations: box('menus') }, webhookEndpoints: box('hooks', { secret: 'whsec_1' }) };
+  const db = async (_, { p_secret }) => (secret = p_secret ?? secret);
+  const run = more => prepare({ stripe, db, cfg: setup(more), hook: 'https://x/hook' });
+  assert.deepEqual(await run({ STRIPE_SECRET_KEY: 'sk_live_x', RANK_ZERO_APOIO_LIVE: 'true' }), { ready: false });
+  assert.deepEqual(made, { prices: [], menus: [], hooks: [] });
+  assert.deepEqual((await run()).made, ['plano', 'portal', 'webhook']);
+  assert.equal(secret, 'whsec_1');
+  assert.deepEqual((await run()).made, []);
+  secret = null;
+  assert.deepEqual((await run()).made, ['webhook']);
+  assert.deepEqual(Object.values(made).map(v => v.length), [1, 1, 1]);
 });
