@@ -25,7 +25,7 @@ export function swap(style,from,to,offered){
   return offered.includes(next)?next:0;
 }
 export const rare=id=>['hair:8','hair:9','skin:sombrio'].includes(id);
-export const base={name:'',body:'m',skin:'#ffccaa',hair:'#b3a1cd',eyes:'#8553b5',style:0,outfit:'none',glasses:0};
+export const base={name:'',body:'m',skin:'#ffccaa',hair:'#e4e8f7',eyes:'#8553b5',style:0,outfit:'none',glasses:0};
 export const journey='rank-zero:journey:v1';
 const key=id=>'fluxo.rz.v1.'+id;
 export function local(id){

@@ -8,6 +8,16 @@ await db.exec(sql);await db.exec(sql)
 const uid=n=>'00000000-0000-0000-0000-00000000000'+n
 const login=n=>db.exec(`reset role;insert into auth.users values ('${uid(n)}') on conflict do nothing;set test.uid='${uid(n)}';set role authenticated;`)
 const rpc=async(op,p={})=>(await db.query('select public.rank_zero_account($1,$2::jsonb) as r',[op,JSON.stringify(p)])).rows[0].r
+// O perfil lido na próxima sessão precisa reproduzir todas as escolhas.
+await login(1)
+for(const [body,end] of [['m',13],['f',10]]){
+  for(let style=0;style<=end;style++){
+    if(style>=5&&style<=9)continue
+    const visual={name:'AtelieQA',body,skin:'#955838',eyes:'#339677',hair:'#e4e8f7',style,glasses:style%4,outfit:'none'}
+    assert.deepEqual((await rpc('save',visual)).avatar,visual)
+    assert.deepEqual((await rpc('read')).avatar,visual)
+  }
+}
 const a={name:'Kira',body:'f',skin:'#ffccaa',hair:'#ededed',eyes:'#8553b5',style:0,outfit:'none'}
 await login(1)
 assert.equal((await rpc('save',a)).crystal,0)

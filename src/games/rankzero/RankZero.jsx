@@ -71,9 +71,12 @@ function Hub({id,page}){
  function save(e){
    e.preventDefault();
    submit(async()=>{
-     const a=clean({...draft,name:draft.name.trim()});
+     const a={...base,...draft,name:draft.name.trim()};
+     if(!wearable(a.style,owned))throw Error('Escolha um corte desbloqueado antes de entrar.');
      if(!/^[\p{L}0-9_]{3,16}$/u.test(a.name))throw Error('Use de 3 a 16 letras, números ou sublinhados.');
-     const p=await account(id,'save',a);load({...p,supporter:profile.supporter});set(p.avatar);enter("");play(true);
+     const p=await account(id,'save',a);
+     if(!p.avatar||Object.keys(base).some(k=>p.avatar[k]!==a[k]))throw Error('O visual salvo diverge da prévia. Confira as opções antes de entrar.')
+     load({...p,supporter:profile.supporter});set(p.avatar);enter("");play(true);
    });
  }
  function buy(){
@@ -81,7 +84,7 @@ function Hub({id,page}){
    submit(async()=>{
      if(rare(item))load({...await account(id,'buy',{item}),supporter:profile.supporter});
      else {await withJourney(id,()=>payGold(id,item));update(local(id))}
-     inspect('');tell('Desbloqueado. Selecione Personalizar para equipar.');
+     tell('Desbloqueado. Selecione Equipar no personagem para experimentar.');
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
@@ -145,7 +148,7 @@ function Hub({id,page}){
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; {profile.crystal} Crystal {mode==='demo'?'· saldo de teste':''}</p>
       {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
-      {tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{inspect("");enter("edit")}}>Equipar no personagem →</button>}
+      {tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{if(tryOn)change(tryOn.startsWith("hair:")?{style:preview.style}:{outfit:preview.outfit});inspect("");enter("edit")}}>Equipar no personagem →</button>}
       </article>}
     </div>)}
    <footer>RANK ZERO &nbsp; ✦ &nbsp; FLUXO &nbsp; / &nbsp; {mode==='demo'?'Demonstração local · dados e moeda de teste':'Beta individual · progresso na conta do Fluxo'}</footer>

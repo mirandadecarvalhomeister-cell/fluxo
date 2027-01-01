@@ -214,3 +214,21 @@
 .rz-page.rz-atelier .rz-editor>:is(form,article){padding:30px 20px 28px}
 .rz-corners svg{width:44px;height:44px}
 }
+
+.rz-stage .rz-preview canvas{filter:drop-shadow(0 0 9px #75f9dc42);transform-origin:50% 96%}
+@media(prefers-reduced-motion:no-preference){
+  .rz-stage .rz-preview canvas:not(:active){animation:rz-breath 4s ease-in-out infinite}
+  @keyframes rz-breath{50%{transform:scale(1.004,1.008)}}
+}
+@media(max-width:860px){
+  .rz-atelier .rz-editor aside{position:sticky;top:0;z-index:5;background:#091e23;box-shadow:0 8px 14px #03101488;padding-bottom:8px}
+  .rz-atelier .rz-stage{min-height:0;height:clamp(148px,31svh,315px)}
+  .rz-atelier .rz-stage .rz-preview{inset:6px 0 10px}
+  .rz-atelier .rz-dais{bottom:8px;height:14px;width:32%}
+  .rz-atelier .rz-plate,.rz-atelier .rz-hint{display:none}
+  .rz-atelier .rz-turn{margin-top:8px}
+  .rz-atelier .rz-editor :is(input,button){scroll-margin-top:calc(31svh + 90px)}
+}
+@media(max-width:860px) and (max-height:520px){
+  .rz-atelier .rz-editor aside{position:static}
+}

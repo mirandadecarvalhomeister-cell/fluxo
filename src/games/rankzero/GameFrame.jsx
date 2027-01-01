@@ -128,7 +128,16 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     return ()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',flush);abort.abort();window.removeEventListener('message',receive)};
   },[id,preview]);
   useEffect(()=>{
-    if(ready&&preview)ask({avatar,dir,close});
+    if(!ready||!preview)return;
+    ask({avatar,dir,close});
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let reopen;
+    const interval=setInterval(()=>{
+      if(document.hidden||queue.current.busy)return;
+      ask({avatar:{...avatar,blink:true},dir,close});
+      reopen=setTimeout(()=>ask({avatar,dir,close}),135);
+    },4700);
+    return ()=>{clearInterval(interval);clearTimeout(reopen)};
   },[avatar,dir,ready,close,preview]);
   const faces=JSON.stringify(heads||[]);
   useEffect(()=>{
