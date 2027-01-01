@@ -45,3 +45,7 @@ Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql e m
 ## Progressão inicial
 
 Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro nível. O último exercício da arena completa o nível 3 para quem está no segundo. Falar com Otávio mantém a recompensa própria da missão. Os custos dos níveis 3 a 8 são 1.000, 2.000, 3.500, 5.500, 8.000 e 11.000 XP. Depois, o incremento começa em 3.000 e cresce 100 por nível. Em bancos já configurados, migrate_rank_zero_levels.sql atualiza apenas o validador. Em instalações novas, o mesmo código está em migrate_rank_zero_progress.sql.
+
+## Ladeiras de terra
+
+As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.

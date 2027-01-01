@@ -6,7 +6,7 @@ import {Story,Support,Landing,Crest} from './Vale';
 import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
-import {base,cuts,glasses,prices,rare,choices,swap,wearable,account,local,payGold,gold,withJourney,cloud} from './profile';
+import {base,cuts,glasses,prices,rare,choices,swap,wearable,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -51,7 +51,9 @@ function Hub({id,page}){
        supabase.rpc('rank_zero_population').then(r=>r.data??null)
      ]):[false,null];
      if(!active)return;
-     crowd(players);update(l);load({...p,supporter});
+     const supportTier=supporter?(await supabase.rpc("rank_zero_medal")).data||1:0;
+     if(!active)return;
+     crowd(players);update(l);load({...p,supporter,supportTier});
      if(p.avatar)set({...p.avatar,style:p.avatar.style>=5&&p.avatar.style<8&&!l.owned.includes('hair:'+p.avatar.style)?0:p.avatar.style});
    }).catch(e=>active&&tell(e.message));
    return ()=>{active=false};
@@ -76,19 +78,19 @@ function Hub({id,page}){
      if(!/^[\p{L}0-9_]{3,16}$/u.test(a.name))throw Error('Use de 3 a 16 letras, números ou sublinhados.');
      const p=await account(id,'save',a);
      if(!p.avatar||Object.keys(base).some(k=>p.avatar[k]!==a[k]))throw Error('O visual salvo diverge da prévia. Confira as opções antes de entrar.')
-     load({...p,supporter:profile.supporter});set(p.avatar);enter("");play(true);
+     load({...p,supporter:profile.supporter,supportTier:profile.supportTier});set(p.avatar);enter("");play(true);
    });
  }
  function buy(){
    const item=tryOn;
    submit(async()=>{
-     if(rare(item))load({...await account(id,'buy',{item}),supporter:profile.supporter});
+     if(rare(item))load({...await account(id,'buy',{item}),supporter:profile.supporter,supportTier:profile.supportTier});
      else {await withJourney(id,()=>payGold(id,item));update(local(id))}
      tell('Desbloqueado. Selecione Equipar no personagem para experimentar.');
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k);
  const view=!!station;
  const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};
@@ -114,7 +116,7 @@ function Hub({id,page}){
    {!view&&!main&&<main className="rz-inside">
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
-   {page==='apoio'&&<Support key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={()=>load(p=>p&&{...p,supporter:true})}/>}
+   {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
    {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
@@ -145,7 +147,7 @@ function Hub({id,page}){
         <p>{cloud?'O progresso e o ouro acompanham sua conta do Fluxo.':'O progresso da demonstração fica neste navegador.'}</p>
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
       </form>:<article><Corners/><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Aparências</h2>
-      <p>{gold(state)} ouro &nbsp; ✦ &nbsp; {profile.crystal} Crystal {mode==='demo'?'· saldo de teste':''}</p>
+      <p>{gold(state)} ouro &nbsp; ✦ &nbsp; <span className="rz-currency"><Crest/>{profile.crystal} Crystal</span> {mode==='demo'?'· saldo de teste':''}</p>
       {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
       {tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{if(tryOn)change(tryOn.startsWith("hair:")?{style:preview.style}:{outfit:preview.outfit});inspect("");enter("edit")}}>Equipar no personagem →</button>}

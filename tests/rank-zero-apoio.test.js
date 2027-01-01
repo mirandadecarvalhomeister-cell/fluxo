@@ -7,7 +7,10 @@ const setup = (more = {}) => config(name => ({
   STRIPE_SECRET_KEY: 'sk_test_x', ...more,
 })[name]);
 
-function world({ row = {}, subs = [], sessions = [], exists = true, prices = [{ id: 'price_1', unit_amount: 1990 }] } = {}) {
+function monthly(tier){
+  return {id:'price_'+tier,unit_amount:[1990,2990,4990][tier-1],currency:'brl',recurring:{interval:'month',interval_count:1},lookup_key:[kind,kind+'-mare',kind+'-eclipse'][tier-1]}
+}
+function world({ row = {}, subs = [], sessions = [], exists = true, prices = [monthly(1)] } = {}) {
   const calls = [];
   const log = (name, result) => async (...args) => { calls.push([name, ...args]); return result; };
   return {
@@ -109,3 +112,24 @@ test('avisos de fatura, de outro modo, produto ou conta', async () => {
   const [, gone] = await go(event('invoice.upcoming', paid.data.object), sub(), false);
   assert.deepEqual(gone.named('cancel').map(c => c[1]), ['sub_1']);
 });
+
+test('medalhas · exige preço mensal em reais e autorização da oferta',async()=>{
+ const w=world({prices:[monthly(1),monthly(2),monthly(3)]})
+ const req={...w,user,action:'checkout',cfg:setup({RANK_ZERO_APOIO_TIERS:'true'})}
+ for(const tier of [1,2,3]){
+   await support({...req,tier})
+   assert.equal(w.named('checkout').at(-1)[1].line_items[0].price,'price_'+tier)
+ }
+ await assert.rejects(support({...req,tier:4}))
+ await assert.rejects(support({...req,cfg:setup(),tier:2}))
+ for(const change of [{unit_amount:1990},{currency:'usd'},{recurring:{interval:'year',interval_count:1}}])
+   await assert.rejects(support({...req,...world({prices:[{...monthly(3),...change}]}),tier:3}))
+})
+test('medalhas · a fatura deve incluir o preço do plano pago',async()=>{
+ for(const valid of [true,false]){
+   const s=sub({items:{data:[{price:monthly(3)}]},latest_invoice:{status:'paid',amount_paid:4990,lines:{data:[{price:monthly(valid?3:1),amount:4990}]}}})
+   const w=world({subs:[s]})
+   await receive({...w,cfg:setup({RANK_ZERO_APOIO_TIERS:'true'}),event:event()})
+   assert.equal(w.named('rank_zero_support_award')[0]?.[1].p_tier,valid?3:undefined)
+ }
+})

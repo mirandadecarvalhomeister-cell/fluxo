@@ -232,3 +232,20 @@
 @media(max-width:860px) and (max-height:520px){
   .rz-atelier .rz-editor aside{position:static}
 }
+
+.rz-currency{display:inline-flex;align-items:center;gap:5px}.rz-currency svg{width:22px;height:22px;vertical-align:middle}
+.rz-patron{max-width:1110px;margin:auto;padding:32px 0;text-align:center;color:#fff1ce}
+.rz-patron>p{font:17px/1.58 Georgia;color:#c4d8d5;max-width:780px;margin:18px auto}
+.rz-patron small{font:700 11px/1.6 system-ui;letter-spacing:.13em;color:var(--metal,#8ee6d4)}
+.rz-medals{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:30px 0}
+.rz-medals article{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 14px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--stone) 42%,transparent),transparent 65%),#091820;border:1px solid color-mix(in srgb,var(--metal) 70%,transparent);border-radius:22px 5px;box-shadow:inset 0 0 0 5px #0e1a21,inset 0 0 0 6px #ffe8ac29}
+.rz-patron .rz-medals h3{font:700 31px Georgia;color:var(--metal);margin:0}
+.rz-insignia{display:flex;align-items:center;justify-content:center;width:100%;min-height:98px;background:linear-gradient(90deg,transparent,#07151ee0,transparent)}
+.rz-insignia svg{z-index:1;filter:drop-shadow(0 3px 8px #0009);flex:none}
+.rz-insignia span{padding:5px 25px 5px 32px;margin-left:-28px;border:1px solid #ffda8a;border-radius:4px 20px 20px 4px;box-shadow:inset 0 0 0 3px #091e24,inset 0 0 0 4px #5cd8c0;background:#12343d;color:#fff8db;font:bold 17px system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rz-medals b{font:700 28px Georgia}.rz-medals em{font:15px system-ui;color:#dbecea}
+.rz-medals p,.rz-coming{font:15px/1.55 system-ui;margin:0;color:#c2d9d6}
+.rz-coming{padding:14px 0;border-top:1px solid #dcc59e38;margin-bottom:auto}
+.rz-patron .rz-medals button,.rz-medals strong{font:700 14px system-ui;padding:12px 28px;border-radius:3px 12px}
+.rz-patron .rz-medals button{background:var(--metal);color:#091720}.rz-medals strong{color:var(--metal);border:1px solid #ffffff24}
+@media(max-width:850px){.rz-medals{grid-template-columns:1fr;max-width:420px;margin-inline:auto}}

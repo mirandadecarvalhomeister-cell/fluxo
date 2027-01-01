@@ -9,16 +9,29 @@ export function config(env) {
   return {
     key,
     live,
+    tiers: env('RANK_ZERO_APOIO_TIERS') === 'true',
     site: (env('SITE_URL') || 'https://vibefluxo.com').replace(/\/+$/, ''),
     // Uma chave real só funciona com a liberação explícita.
     ready: Boolean(known && (!live || env('RANK_ZERO_APOIO_LIVE') === 'true')),
   };
 }
 
-// O preço das novas assinaturas é o que tiver esta chave de consulta no Stripe.
-const offer = async stripe => (await stripe.prices.list({ lookup_keys: [kind], active: true, limit: 1 })).data[0];
+const prices = [1990,2990,4990]
+const keys = [kind,kind+'-mare',kind+'-eclipse']
+function tierFor(price){
+  const i=keys.indexOf(price?.lookup_key)
+  return i>=0 && price.unit_amount===prices[i] && price.currency==='brl'
+    && price.recurring?.interval==='month' && price.recurring.interval_count===1 ? i+1 : 0
+}
+async function offers(stripe,cfg){
+  const {data}=await stripe.prices.list({lookup_keys:cfg.tiers?keys:[kind],active:true,limit:3})
+  return data.flatMap(p=>{
+    const tier=tierFor(p)
+    return tier && (cfg.tiers||tier===1)?[{tier,amount:p.unit_amount,id:p.id}]:[]
+  })
+}
 
-export async function support({ stripe, db, cfg, user, action }) {
+export async function support({ stripe, db, cfg, user, action, tier=1 }) {
   const row = cfg.ready && user
     ? await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live })
     : {};
@@ -26,9 +39,9 @@ export async function support({ stripe, db, cfg, user, action }) {
   const open = cfg.ready && (cfg.live || row.tester === true);
   if (action === 'status') {
     if (!open) return { available: false };
-    const price = await offer(stripe);
+    const plans=await offers(stripe,cfg);const price=plans.find(p=>p.tier===1);
     const { customer, tester, ...mine } = row;
-    return { available: Boolean(price), test: !cfg.live, amount: price?.unit_amount, manage: Boolean(customer), ...mine };
+    return { available: plans.length>0, plans:plans.map(({tier,amount})=>({tier,amount})), test: !cfg.live, amount: price?.amount, manage: Boolean(customer), ...mine };
   }
   if (!open || !user) throw Error('Assinaturas indisponíveis no momento.');
 
@@ -42,7 +55,7 @@ export async function support({ stripe, db, cfg, user, action }) {
   }
   if (action !== 'checkout') throw Error('Ação inválida.');
 
-  const price = await offer(stripe);
+  const price=(await offers(stripe,cfg)).find(p=>p.tier===tier);
   if (!price) throw Error('Preço não cadastrado no Stripe.');
 
   if (!customer) {
@@ -60,7 +73,7 @@ export async function support({ stripe, db, cfg, user, action }) {
   const { data: pending } = await stripe.checkout.sessions.list({ customer, status: 'open', limit: 100 });
   for (const s of pending) if (s.metadata?.kind === kind) await stripe.checkout.sessions.expire(s.id);
 
-  const metadata = { kind, player_id: user.id };
+  const metadata = { kind, player_id: user.id,tier:String(tier) };
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     customer,
@@ -102,6 +115,14 @@ export async function receive({ stripe, db, cfg, event }) {
     p_ending: Boolean(sub.cancel_at_period_end || sub.cancel_at),
     p_paid: invoice?.status === 'paid' && invoice.amount_paid > 0,
   });
+  if(exists && cfg.tiers && invoice?.status==='paid'){
+    // Uma mudança de plano sem pagamento não herda a fatura anterior.
+    const item=sub.items.data[0]?.price,tier=tierFor(item)
+    const billed=invoice.lines?.data?.some(line=>
+      idOf(line.pricing?.price_details?.price||line.price)===item?.id && line.amount>0)
+    if(tier>1 && billed && invoice.amount_paid>0)
+      await db('rank_zero_support_award',{p_player:player,p_tier:tier})
+  }
   if (exists) return 'sincronizada';
   // Conta excluída no Fluxo: encerra a cobrança.
   if (!over.includes(sub.status)) await stripe.subscriptions.cancel(sub.id);

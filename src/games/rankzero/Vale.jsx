@@ -93,12 +93,12 @@ export function Story(){
  </section>
 }
 export function Crest(){
- return <svg width="44" height="50" viewBox="0 0 44 50" fill="none" aria-hidden="true"><path d="M22 2 42 22 22 48 2 22Z M13 11 4 9 10 22 22 38 34 22 40 9 31 11" stroke="#e3b971" strokeWidth="1.7"/><path d="m22 6 3 13 10 3-10 3-3 14-3-14-10-3 10-3Z" fill="#8bf3dd"/></svg>
+ return <svg width="44" height="50" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 21 24 46 4 21Z" fill="#0a2433" stroke="#f3bb69" strokeWidth="3"/><path d="M24 6 40 21 24 41 8 21Z" fill="#176475"/><path d="M24 6V41L8 21Z" fill="#269caa"/><path d="M24 7 27 18 40 21 27 25 24 40 21 25 8 21 21 18Z" fill="#90ffed"/><path d="M24 7V22L8 21 21 18ZM24 22 40 21 27 25 24 40Z" fill="#f9ffff"/><path d="M4 21 24 2 44 21" fill="none" stroke="#ffe3a2" strokeWidth="2"/></svg>
 }
 const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const day=d=>new Date(d).toLocaleDateString('pt-BR')
-async function ask(action){
- const {data,error}=await supabase.functions.invoke('rank-zero-apoio',{body:{action}})
+async function ask(action,tier){
+ const {data,error}=await supabase.functions.invoke('rank-zero-apoio',{body:{action,tier}})
  if(!error)return data
  throw Error((await error.context?.json?.().catch(()=>null))?.error||'Não foi possível falar com o servidor. Tente de novo.')
 }
@@ -113,7 +113,7 @@ function useSupport(onActive){
    const next=await ask('status').catch(()=>null)
    if(!active)return
    if(next)set(next)
-   if(next?.supporter)onActive()
+   if(next?.supporter)onActive((await supabase.rpc('rank_zero_medal')).data||1)
    if(!paid)return
    if(next?.status==='active'&&next.supporter){tell('Assinatura confirmada. Obrigado por apoiar o jogo!');history.replaceState(null,'',location.pathname+location.hash)}
    else if(left){tell('Confirmando o pagamento…');timer=setTimeout(read,2500,left-1)}
@@ -122,34 +122,59 @@ function useSupport(onActive){
   read(8)
   return ()=>{active=false;clearTimeout(timer)}
  },[])
- async function go(action){
+ async function go(action,tier){
   lock(true);tell('')
-  try{location.assign((await ask(action)).url)}catch(e){tell(e.message)}finally{lock(false)}
+  try{location.assign((await ask(action,tier)).url)}catch(e){tell(e.message)}finally{lock(false)}
  }
  return {plan,busy,notice,go}
 }
-export function Support({profile,signed,onSign,onActive}){
- const {plan,busy,notice,go}=useSupport(onActive)
- const amount=plan?.amount??1990,promo=amount<4990
- const current=['active','past_due','unpaid','trialing','paused'].includes(plan?.status)
- return <section className="rz-support"><div><small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>
- <p>Ajude a construir os próximos capítulos do jogo e receba uma moldura permanente para o seu nome, com uma estrela dourada e luz turquesa.</p>
- <p>O apoio é opcional e exclusivamente visual. Não altera atributos, XP ou recompensas.</p>
- <div className="rz-offer">
-  <small>ASSINATURA MENSAL{promo&&' · PROMOÇÃO'}</small>
-  <b>{money(amount)} <em>/ mês</em></b>
-  <span>A cobrança será mensal. Você poderá cancelar quando quiser.</span>
-  {promo&&<span>Quem assina agora continua em {money(amount)} enquanto mantiver a assinatura. Após a promoção, novas assinaturas custam <b>R$ 49,90 por mês</b>.</span>}
- </div>
- {(profile?.supporter||plan?.supporter)&&<strong>Adorno ativo na sua conta</strong>}
- {plan?.test&&<p className="rz-wait">Modo de teste: nenhum valor real é cobrado.</p>}
- {current&&<p className="rz-wait">{plan.status==='past_due'||plan.status==='unpaid'?'O último pagamento não foi concluído. Atualize a forma de pagamento.':plan.ending?`Assinatura cancelada. Vale até ${day(plan.until)}.`:`Assinatura ativa. Próxima cobrança em ${day(plan.until)}.`}</p>}
- {plan?.available&&!current&&<button className="rz-gold" disabled={busy} onClick={()=>signed?go('checkout'):onSign()}>{busy?'Abrindo…':signed?`Assinar por ${money(amount)} por mês`:'Entrar para assinar'}</button>}
- {plan?.manage&&plan.status&&<button disabled={busy} onClick={()=>go('portal')}>{current?'Gerenciar ou cancelar':'Ver cobranças'}</button>}
- {!plan?.available&&!current&&!profile?.supporter&&<p className="rz-wait">Assinaturas em breve. Nenhuma cobrança será feita agora.</p>}
- {notice&&<p className="rz-wait" role="status">{notice}</p>}</div>
- <figure><Crest/><span>✦　{profile?.avatar?.name||'Ren'}　✦</span><figcaption>Apoiador de Rank Zero</figcaption></figure></section>
+const medals=[
+ {name:'Brasa',grade:'Simples',amount:1990,metal:'#ffbd87',stone:'#913e28'},
+ {name:'Maré',grade:'Média',amount:2990,metal:'#a8f1ff',stone:'#155775'},
+ {name:'Eclipse',grade:'Rara',amount:4990,metal:'#ffd579',stone:'#922146'}
+]
+function Medal({tier,level}){
+ const {metal,stone}=medals[tier-1]
+ return <svg viewBox="-36 -31 72 62" width="94" aria-hidden="true" strokeLinejoin="round" stroke={metal} strokeWidth="1.6" fill={stone}>
+ {tier>1&&[1,-1].map(side=><g key={side} transform={'scale('+side+' 1)'}>
+ <path d="M10 -7 31 -17 26 -3 12 7Z"/><path d="M15 -5 26 -10 19 -3Z" fill={metal} stroke="none"/>
+ {tier===3&&<path d="M10 1 29 -4 24 8 12 14Z"/>}</g>)}
+ <path d="M0 -22 20 -11 20 9 0 25 -20 9 -20 -11Z"/>
+ <path d="M0 -18 16 -9 16 7 0 20 -16 7 -16 -9Z" fill="#0b1c27"/>
+ <path d="M0 -27 6 -21 0 -15 -6 -21Z" fill={tier===3?'#fff2b6':'#82ffea'}/>
+ <path d="M-10 9 0 16 10 9" fill="none" opacity=".6"/>
+ <text x="0" y="6" textAnchor="middle" fill="#fff6d9" stroke="none" fontSize="17" fontWeight="bold">{level}</text>
+ </svg>
 }
+export function Support({profile,signed,onSign,onActive,level=1}){
+ const {plan,busy,notice,go}=useSupport(onActive)
+ const current=['active','past_due','unpaid','trialing','paused'].includes(plan?.status)
+ const owned=profile?.supportTier||(profile?.supporter||plan?.supporter?1:0)
+ return <section className="rz-patron">
+ <small>APOIO AO DESENVOLVIMENTO</small><h2>Apoiador de Rank Zero</h2>
+ <p>A medalha substitui o círculo de nível e acompanha seu nome no Vale. O adorno é permanente e o apoio é exclusivamente visual.</p>
+ <div className="rz-medals">{medals.map(({name,grade,amount,metal,stone},i)=>{
+   const tier=i+1
+   const available=plan?.plans?.some(p=>p.tier===tier&&p.amount===amount)??(tier===1&&plan?.available&&plan.amount===1990)
+   return <article key={name} style={{'--metal':metal,'--stone':stone}}>
+    <small>MEDALHA {grade.toUpperCase()}</small>
+    <h3>{name}</h3>
+    <div className="rz-insignia" title="Prévia do adorno"><Medal tier={tier} level={level}/><span>{profile?.avatar?.name||'Ren'}</span></div>
+    <b>{money(amount)} <em>/ mês</em></b>
+    <p>Medalha de nível e nome personalizado</p>
+    <div className="rz-coming"><small>COLEÇÃO DE VERÃO · EM BREVE</small><br/>Traje de verão + {tier===1?'1 cabelo':tier+' cabelos diferentes'}</div>
+    {current?<strong>{owned===tier?'Sua medalha':'Prévia'}</strong>:available?<button disabled={busy} onClick={()=>signed?go('checkout',tier):onSign()}>{busy?'Abrindo…':signed?'Assinar '+name:'Entrar para assinar'}</button>:<strong>Em breve</strong>}
+   </article>
+ })}</div>
+ <p>Assinatura com cobrança mensal. Cancele quando quiser. O traje e os cabelos serão entregues quando a coleção for lançada. Os benefícios seguem o maior plano pago e não se acumulam a cada mês.</p>
+ {owned>0&&<strong>Medalha {medals[owned-1]?.name} desbloqueada</strong>}
+ {plan?.test&&<p>Modo de teste · Nenhum valor real será cobrado.</p>}
+ {current&&<p>{['past_due','unpaid'].includes(plan.status)?'Atualize sua forma de pagamento.':plan.ending?'Cancelada. Válida até '+day(plan.until):'Próxima cobrança em '+day(plan.until)}</p>}
+ {plan?.manage&&plan.status&&<button onClick={()=>go('portal')} disabled={busy}>{current?'Gerenciar ou cancelar':'Ver cobranças'}</button>}
+ {notice&&<p role="status">{notice}</p>}
+ </section>
+}
+
 export function Landing({start,disabled,resume}){
  return <>
  <section className="rz-horizon"><div>
@@ -162,7 +187,7 @@ export function Landing({start,disabled,resume}){
  <section className="rz-trails">{[
  ['historias','01','O Despertar','Como surgiram os primeiros Caçadores.','ren'],
  ['bestiario','02','Bestiário','Criaturas dos portais de E a S.','kael'],
- ['apoio','03','Apoiador de Rank Zero','Conheça o adorno e o valor promocional.','lia']
+ ['apoio','03','Apoiador de Rank Zero','Conheça as três medalhas de apoio.','lia']
  ].map(([page,n,title,text,pic])=><a key={page} href={root+'/'+page}><img src={'/rank-zero/'+pic+'.webp'} alt=""/><small>✦　{n}</small><h3>{title}</h3><p>{text}</p></a>)}</section>
  <details className="rz-controls"><summary>Como jogar</summary><p>Use WASD para andar, o mouse para atacar, E para interagir e M para abrir o mapa. Seu progresso acompanha a conta do Fluxo. Procure Caio na vila para comprar equipamentos e mudar sua aparência.</p></details></>
 }
