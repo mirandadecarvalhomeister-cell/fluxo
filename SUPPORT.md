@@ -1,6 +1,6 @@
 # Apoiador de Rank Zero
 
-Assinatura com cobrança mensal de R$ 19,90 durante a promoção e preço mensal posterior de R$ 49,90. O assinante pode cancelar quando quiser, pela própria página de apoio. A duração da promoção ainda não foi definida. Quem assina na promoção continua em R$ 19,90 enquanto mantiver a assinatura; o novo preço vale só para novas assinaturas. A moldura é liberada na primeira fatura paga e é permanente: continua na conta depois do cancelamento.
+Os planos mensais Brasa (R$ 19,90), Maré (R$ 29,90) e Eclipse (R$ 49,90) dão uma medalha permanente e moldura de nome. O maior nível pago fica registrado na conta e reserva um traje de verão e respectivamente um, dois ou três cortes quando a coleção for lançada. A assinatura pode ser cancelada a qualquer momento.
 
 Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas em breve" e não cobra ninguém.
 
@@ -9,7 +9,7 @@ Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas
 - `supabase/functions/rank-zero-apoio` abre o pagamento e o gerenciamento no Stripe para a conta conectada.
 - `supabase/functions/rank-zero-stripe` recebe os avisos do Stripe e chama `rank_zero_support_sync`, que registra a assinatura e libera a moldura. Só o servidor executa essa função.
 - `supabase/functions/_shared/apoio.js` guarda as regras, testadas em `tests/rank-zero-apoio.test.js`.
-- O valor exibido e cobrado é o do preço com a chave de consulta (lookup key) `rank-zero-apoio` no Stripe. Para encerrar a promoção, passe a chave para o preço de R$ 49,90; as assinaturas existentes não mudam.
+- Para ativar os três planos, aplique também migrate_rank_zero_medals.sql. Publique as duas funções, configure no Stripe preços mensais em BRL com chaves rank-zero-apoio (1990 centavos), rank-zero-apoio-mare (2990) e rank-zero-apoio-eclipse (4990). Ative RANK_ZERO_APOIO_TIERS=true nas funções após validar em teste. Sem essa chave, somente Brasa pode abrir o checkout.
 - Se a conta for excluída no Fluxo, a assinatura é encerrada no próximo aviso do Stripe, antes da renovação por causa de `invoice.upcoming`.
 
 ## Configurar o modo de teste

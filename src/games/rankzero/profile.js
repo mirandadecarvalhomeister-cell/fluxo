@@ -34,6 +34,9 @@ export function local(id){
   return state;
 }
 export function commit(id,value){localStorage.setItem(key(id),JSON.stringify(value))}
+export function badgeLevel(state){
+  try{return JSON.parse(state.storage[journey])?.level||1}catch{return 1}
+}
 export function gold(state){
   try{return JSON.parse(state.storage[journey])?.gold||0}catch{return 0}
 }
