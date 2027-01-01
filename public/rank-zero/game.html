@@ -17823,7 +17823,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     return true;
   }
   function drawHands(ctx, I, E, pitch, width2, height2, left2, top) {
-    for (const hd of hands) {
+    for (const hd of globalThis.fluxoFist ? hands.sort((p, q) => p.z - q.z) : hands) {
       const R2 = Math.ceil(hd.e * (globalThis.fluxoFist ? .16 : .12)), front = hd.z + hd.e * 0.05;
       const x0 = Math.max(0, Math.floor(hd.x - left2 - R2)), x1 = Math.min(width2, Math.ceil(hd.x - left2 + R2));
       const y0 = Math.max(0, Math.floor(hd.y - top - R2)), y1 = Math.min(height2, Math.ceil(hd.y - top + R2));
@@ -31394,46 +31394,62 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     }
     return model
   }
-  // Punho fechado. O eixo X segue o antebraço e o pulso não leva traço, para a
-  // pele continuar do braço até os dedos sem parecer luva.
+  // Punho fechado com o polegar reto sobre os dedos. O eixo X segue
+  // o antebraço e o pulso não leva traço, para não parecer luva. O polegar
+  // aponta para a frente do corpo e desliza sobre o punho conforme o giro.
+  let view=[0,1]
   function closed(ctx,h){
     const skin=current.hands,unit=h.e/1000*(current.body==='f'?.86:.98),edge=Math.max(6,.85/unit)
-    const turn=-h.side*(h.facing>=0?1:-1),shape=d=>new Path2D(d)
+    const [s,c]=view,out=-h.side,inward=c>-1e-6?h.side:-h.side,shape=d=>new Path2D(d)
+    const side=(s*.95+out*c*.3)*inward,near=c*.95-out*s*.3
+    const y=side*(near>0?27:33)
     ctx.save()
     ctx.translate(h.x,h.y)
     ctx.rotate(h.ang)
-    ctx.scale(unit*(.8+.2*h.k),unit*.95*turn)
+    ctx.scale(unit*(.8+.2*h.k),unit*.95*-inward)
     ctx.lineCap=ctx.lineJoin='round'
-    const hand=shape('M-76 -25L-58 -25Q-32 -28 -8 -37L24 -40Q42 -41 45 -25Q61 -23 58 -6Q71 -1 63 15Q71 31 52 38Q22 46 -12 33Q-34 26 -58 25L-76 25Z')
+    const hand=shape('M-76 -24L-60 -24Q-40 -25 -20 -37Q4 -49 30 -48Q50 -46 51 -28Q66 -27 66 -9Q73 3 64 14Q66 30 50 37Q34 46 14 42Q-8 41 -22 32Q-40 25 -60 24L-76 24Z')
+    const thumb=new Path2D(`M-40 ${y*.5-14}Q-16 ${y-17} 4 ${y-16}Q14 ${y-12} 24 ${y-14}Q44 ${y-15} 53 ${y-7}Q57 ${y} 53 ${y+7}Q44 ${y+15} 24 ${y+13}Q14 ${y+12} 4 ${y+16}Q-16 ${y+17} -40 ${y*.5+14}Z`)
     const wrist=new Path2D()
     wrist.rect(-64,-90,260,180)
+    function finger(){
+      // O traço começa depois da base, que se funde com a palma.
+      ctx.save()
+      ctx.beginPath();ctx.rect(-16,-90,200,180);ctx.clip()
+      ctx.strokeStyle=skin.line
+      ctx.lineWidth=edge*2
+      ctx.stroke(thumb)
+      ctx.restore()
+      ctx.fillStyle=skin.open
+      ctx.fill(thumb)
+      if(near<.25)return
+      ctx.strokeStyle=skin.line
+      ctx.lineWidth=edge*.5
+      ctx.beginPath();ctx.moveTo(12,y-7);ctx.quadraticCurveTo(15,y,12,y+7);ctx.stroke()
+    }
     ctx.save()
     ctx.clip(wrist)
     ctx.strokeStyle='rgb(37,24,43)'
     ctx.lineWidth=edge*2
     ctx.stroke(hand)
+    if(near>-.35)ctx.stroke(thumb)
     ctx.restore()
+    if(near<=0&&near>-.35)finger()
     ctx.fillStyle=skin.open
     ctx.fill(hand)
     ctx.save()
     ctx.clip(hand)
-    // Dedos dobrados em sombra, nós dos dedos em luz.
-    ctx.globalAlpha*=.55
+    ctx.globalAlpha*=.5
     ctx.fillStyle=skin.shade
-    ctx.fill(shape('M-20 30Q6 24 30 27L40 12Q58 14 80 -8V52H-20Z'))
-    ctx.fillStyle=skin.light
-    ctx.fill(shape('M-14 -27Q14 -36 32 -31Q40 -22 50 -16Q50 -6 56 2L40 6Q22 -14 -14 -27Z'))
-    ctx.globalAlpha/=.55
+    ctx.fill(shape('M4 50Q8 20 24 10Q46 2 80 -2V56H4Z'))
+    ctx.globalAlpha/=.5
     ctx.strokeStyle=skin.line
     ctx.lineWidth=edge*.7
-    for(const d of ['M46 -25Q34 -23 22 -17','M58 -6Q46 -5 32 0','M63 15Q54 16 44 18'])ctx.stroke(shape(d))
+    // Dedos dobrados e, do lado da palma, a prega onde as pontas encostam.
+    for(const d of ['M51 -28Q36 -28 18 -22','M66 -9Q44 -8 20 -3','M64 14Q44 14 22 17'])ctx.stroke(shape(d))
+    if(c>=0&&out*s>-.3)ctx.stroke(shape('M8 40Q20 33 19 20Q27 10 21 -3'))
     ctx.restore()
-    const thumb=shape('M-22 26Q-4 41 17 36L38 25Q46 14 34 9Q24 8 10 16')
-    ctx.fillStyle=skin.open
-    ctx.fill(thumb)
-    ctx.strokeStyle=skin.line
-    ctx.lineWidth=edge*.75
-    ctx.stroke(thumb)
+    if(near>0)finger()
     ctx.restore()
   }
   // Contorno único da silhueta: nanquim por dentro e um fio claro por fora.
@@ -31484,6 +31500,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       }
       // Câmera na altura do corpo, só durante este desenho. O mapa continua inclinado.
       be=0;a0=1
+      view=[s,c]
       globalThis.fluxoFist=closed
       const model=standing()
       const scale=Math.min(W/1.5,H/2.24)
