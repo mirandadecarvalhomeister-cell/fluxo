@@ -49,3 +49,7 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 ## Ladeiras de terra
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
+
+## Skin de verão
+
+O jogo já desenha a skin de verão (outfit verao) no masculino e no feminino. Ela é só visual e só aparece para a conta com skin:verao em owned. O site e o validador ainda não entregam essa posse, então nenhum jogador a recebe por enquanto. Preços, recompensas, XP e saves não mudam, e nenhuma migração é necessária nesta versão.
