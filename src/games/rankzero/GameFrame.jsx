@@ -4,6 +4,7 @@ import {commit,local,withJourney,cloud} from './profile';
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
 function bridge(config) {
   const storage=config.storage;
+  let sheet;
   const send=(type,data)=>parent.postMessage({type,data},'*');
   function sync(){
     if(!config.preview&&!sync.pending){sync.pending=true;queueMicrotask(()=>{sync.pending=false;send('rz-save',storage)})}
@@ -36,19 +37,39 @@ function bridge(config) {
       sync();queueMicrotask(()=>send('rz-exited'));
     }
     if(config.preview&&e.data?.type==='preview'){
-      const c=document.createElement('canvas');
-      c.width=480;c.height=560;
-      window.fluxoPreview(c,e.data.avatar,e.data.dir,e.data.close);
-      send('rz-frame',c.toDataURL());
+      if(!sheet){sheet=document.createElement('canvas');sheet.width=720;sheet.height=840}
+      window.fluxoPreview(sheet,e.data.avatar,e.data.dir,e.data.close);
+      createImageBitmap(sheet).then(data=>parent.postMessage({type:'rz-frame',data},'*',[data]),err=>send('rz-error',err.message));
     }
   });
 }
 
-export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,onExit}){
-  const ref=useRef(null),initial=useRef(avatar);
+export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,onTurn,onExit}){
+  const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
   const [status,notify]=useState('');
-  const [source,html]=useState(''),[ready,start]=useState(false),[img,draw]=useState(''),[error,fail]=useState('');
+  const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[error,fail]=useState('');
+  function ask(view){
+    const q=queue.current;
+    q.next=q.busy?view:null;
+    if(q.busy)return;
+    q.busy=true;
+    ref.current?.contentWindow.postMessage({type:'preview',...view},'*');
+  }
+  // Uma volta inteira a cada 360 pixels. Cada unidade de dir vale 45 graus.
+  const turn={
+    onPointerDown:e=>{if(e.button)return;e.currentTarget.setPointerCapture(e.pointerId);grip.current={x:e.clientX,dir}},
+    onPointerMove:e=>{
+      const from=grip.current;
+      if(from)onTurn?.(from.dir+(e.clientX-from.x)/45);
+    },
+    onLostPointerCapture:()=>{grip.current=null},
+    onKeyDown:e=>{
+      const way={ArrowLeft:-1,ArrowRight:1}[e.key];
+      if(way){e.preventDefault();onTurn?.(d=>d+way/2)}
+    }
+  };
   useEffect(()=>{
+    queue.current={};
     const abort=new AbortController();
     let saved=true,session,leaving=false;
     const flush=()=>session?.flush().catch(()=>{});
@@ -58,7 +79,15 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       const {type,data}=e.data||{};
       if(type==='rz-ready'){start(true);if(!preview)ref.current.focus()}
       if(type==='rz-error'){console.error(data);fail('Falha ao executar o jogo. Reabra esta página.')}
-      if(type==='rz-frame'&&preview)draw(data);
+      if(type==='rz-frame'&&preview){
+        board.current?.getContext('2d').clearRect(0,0,720,840);
+        board.current?.getContext('2d').drawImage(data,0,0);
+        data.close();show(true);
+        // Durante o giro só interessa a posição mais recente.
+        const q=queue.current;
+        q.busy=false;
+        if(q.next)ask(q.next);
+      }
       if(type==='rz-save'&&!preview){
         if(leaving)return;
         try{if(session)session.write(data);else commit(id,{...local(id),storage:data});saved=true;fail('')}
@@ -93,11 +122,11 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     return ()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);document.removeEventListener('visibilitychange',flush);abort.abort();window.removeEventListener('message',receive)};
   },[id,preview]);
   useEffect(()=>{
-    if(ready&&preview)ref.current.contentWindow.postMessage({type:'preview',avatar,dir,close},'*');
+    if(ready&&preview)ask({avatar,dir,close});
   },[avatar,dir,ready,close,preview]);
   return <div className={preview?'rz-preview':'rz-play'}>
     {source&&<iframe ref={ref} title={preview?'Motor de prévia':'Rank Zero'} sandbox="allow-scripts allow-pointer-lock" srcDoc={source} tabIndex={preview?-1:0}/>}
-    {preview&&img&&<img alt="Prévia do seu personagem" src={img}/>}
+    {preview&&<canvas ref={board} width="720" height="840" hidden={!drawn} tabIndex={0} role="img" aria-label="Prévia do seu personagem. Arraste ou use as setas para girar." {...turn}/>}
     {(!ready||error)&&<p role="status">{error||'Preparando o Vale…'}</p>}
     {!preview&&status&&<small className="rz-sync">{status}</small>}
     {!preview&&<button onClick={()=>error?onExit():ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}

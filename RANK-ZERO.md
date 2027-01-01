@@ -19,6 +19,10 @@ O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha S
 As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.
 
 
+## Prévia do personagem
+
+A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. As cores vêm só das amostras; uma cor personalizada salva antes continua valendo até o jogador escolher outra.
+
 ## Distribuição
 
 O artefato servido fica em public/rank-zero/game.html. Os adaptadores de corrida e eventos estão em tools/rank-zero. Para atualizar o pacote no projeto do jogo, aplique economy(runBack(html)) após os ajustes de combate. Mantenha as tabelas de preços e recompensas da migração em sincronia com os ganchos. O projeto fluxosocial no Cloudflare Pages usa envio manual. As variáveis locais de ambiente não fazem parte do commit.

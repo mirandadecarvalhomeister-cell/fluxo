@@ -34,10 +34,13 @@
 .rz-editor .rz-line{margin:10px 0;font-size:14px}
 .rz-editor fieldset{border:0;padding:0;min-width:0}
 .rz-editor label input{display:block;width:100%}
-.rz-editor button:empty,.rz-editor input[type=color]{height:29px;width:29px;padding:1px;border-radius:50%;cursor:pointer}
+.rz-editor button:empty{height:29px;width:29px;padding:1px;border-radius:50%;cursor:pointer}
 .rz-editor button:empty[aria-pressed=true]{outline:2px solid #ffdc92;outline-offset:2px}
 .rz-preview{height:min(61vh,540px);background:radial-gradient(ellipse,#245455,#0c1a22 70%);display:grid;place-items:center}
-.rz-preview img{position:absolute;width:100%;height:95%;object-fit:contain}
+.rz-preview canvas{position:absolute;width:100%;height:95%;object-fit:contain;cursor:grab;touch-action:pan-y;user-select:none}
+.rz-preview canvas:active{cursor:grabbing}
+.rz-preview canvas:focus-visible{outline:2px solid #88dfce;outline-offset:-4px}
+.rz-page .rz-hint{margin:10px 0 0;text-align:center;font-size:13px}
 .rz-preview iframe{position:absolute;opacity:0;pointer-events:none;width:900px;height:550px;left:-2000px}
 .rz-item{width:100%;justify-content:space-between;margin:8px 0}
 .rz-play iframe{position:absolute;width:100%;height:100%;border:none}

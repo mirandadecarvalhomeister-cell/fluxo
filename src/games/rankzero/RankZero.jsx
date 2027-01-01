@@ -18,7 +18,7 @@ function Guide(){
  <p>{found.length} de {guide.length} registros</p><div className="rz-cards">{found.map(([n,r,h,e,g,s])=><details key={n+r}><summary>{n}</summary><p>{g} · {h} · {e}</p>{names.map((a,i)=><div key={a}>{a} <meter min="0" max="9" value={Number(s[i])}/> {s[i]}</div>)}</details>)}</div></>
 }
 function Palette({label,value,colors,change}){
- return <fieldset><legend>{label}</legend><div className="rz-line">{colors.split(' ').map(c=><button type="button" key={c} aria-label={label+' #'+c} aria-pressed={value==='#'+c} onClick={()=>change('#'+c)} style={{background:'#'+c}}/>)}<input type="color" aria-label={label+' personalizada'} value={value} onChange={e=>change(e.target.value)}/></div></fieldset>
+ return <fieldset><legend>{label}</legend><div className="rz-line">{colors.split(' ').map(c=><button type="button" key={c} aria-label={label+' #'+c} aria-pressed={value==='#'+c} onClick={()=>change('#'+c)} style={{background:'#'+c}}/>)}</div></fieldset>
 }
 export default function RankZero({hash}){
  const {session,guest}=useApp();
@@ -104,7 +104,8 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={()=>load(p=>p&&{...p,supporter:true})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados.</p>
+   <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
    <h3>O vale</h3><p>Os rios correm, às vezes chove, e a floresta, a água e as águias têm som próprio. O jogo ganhou música, o mapa mostra cada missão e seis moradores têm pedidos novos.</p>
@@ -113,8 +114,9 @@ function Hub({id,page}){
    </main>}
    {view&&(!id?<article><h2>Entre no Fluxo</h2><p>Use a mesma conta do site para criar seu caçador.</p><button className="rz-gold" onClick={()=>sign('up')}>Criar conta</button> <button onClick={()=>sign('in')}>Entrar</button></article>:!profile?<p>{!notice&&'Carregando perfil…'}</p>:
     <div className="rz-editor">
-      <aside><GameFrame id={id} avatar={preview} preview dir={dir} close={close}/>
-        <div className="rz-line"><button aria-label="Girar para a esquerda" onClick={()=>turn((dir+7)%8)}>↶</button><button onClick={()=>zoom(!close)}>{close?'Corpo inteiro':'Ver rosto'}</button><button aria-label="Girar para a direita" onClick={()=>turn((dir+1)%8)}>↷</button></div>
+      <aside><GameFrame id={id} avatar={preview} preview dir={dir} close={close} onTurn={turn}/>
+        <p className="rz-hint">Arraste o personagem para girar</p>
+        <div className="rz-line"><button aria-label="Girar para a esquerda" onClick={()=>turn(Math.ceil(dir-.01)-1)}>↶</button><button onClick={()=>zoom(!close)}>{close?'Corpo inteiro':'Ver rosto'}</button><button aria-label="Girar para a direita" onClick={()=>turn(Math.floor(dir+.01)+1)}>↷</button></div>
       </aside>
       {station!=='caio'?<form onSubmit={save}>
         <small>VALE DO ECLIPSE &nbsp; / &nbsp; IDENTIDADE</small>
