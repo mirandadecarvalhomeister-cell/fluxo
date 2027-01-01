@@ -19,6 +19,10 @@ function bridge(config) {
   });
   Object.defineProperty(window,'localStorage',{value:storage});
   window.fluxoAvatar=config.avatar;
+  if(!config.preview)window.rzSession=reason=>{
+    if(window.rzJ?.ready())window.rzJ.save();
+    sync();queueMicrotask(()=>send(reason==='bed'?'rz-bed':'rz-exited','exit'));
+  };
   window.fluxoJogadores=config.players;
   if(!config.preview)window.fluxoWardrobe=()=>{
     window.rzJ?.save();
@@ -99,6 +103,11 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         try{if(session)session.write(data);else commit(id,{...local(id),storage:data});saved=true;fail('')}
         catch(err){saved=false;fail(err.conflict?err.message:'Sem espaço para salvar. Libere espaço antes de sair.')}
       }
+      if(type==='rz-bed'&&!preview&&saved&&!leaving){
+        // O salvamento já está no dispositivo. Recria a cena sem soltar a sessão.
+        session?.flush().catch(()=>{});
+        mount();
+      }
       if(type==='rz-exited'&&saved&&!leaving){
         leaving=true;
         if(!session)return onExit?.(data);
@@ -106,12 +115,16 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       }
     }
     window.addEventListener('message',receive);
-    const mount=()=>fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(game=>{
+    let boot=0,gameSource;
+    const mount=()=>{
+      gameSource??=fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text()});
+      return gameSource.then(game=>{
       if(abort.signal.aborted)return;
       if(!game.includes('fluxoPreview'))throw Error();
-      const cfg=JSON.stringify({avatar:initial.current,players,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
+      const cfg=JSON.stringify({boot:++boot,avatar:initial.current,players,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
       html(game.replace('<head>',()=>'<head><script>('+bridge.toString()+')('+cfg+')</script>'));
     }).catch(()=>{if(!abort.signal.aborted)fail('Não foi possível carregar Rank Zero.')});
+    }
     if(preview)mount();
     else queueMicrotask(()=>{if(!abort.signal.aborted)withJourney(id,async()=>{
       if(abort.signal.aborted)return;
