@@ -29,10 +29,10 @@ begin
       payload->>'skin' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'hair' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'eyes' ~ '^#[a-fA-F0-9]{6}$' and
-      payload->>'style' ~ '^[0-9]$' and
+      payload->>'style' ~ case payload->>'body' when 'm' then '^([0-9]|1[0-2])$' else '^[0-9]$' end and
       payload->>'outfit' in ('none','sombrio'),false)
       then raise exception 'Perfil inválido'; end if;
-    if (payload->>'style')::int>=8 and not ('hair:'||(payload->>'style'))=any(coalesce(p.owned,'{}'))
+    if (payload->>'style')::int in (8,9) and not ('hair:'||(payload->>'style'))=any(coalesce(p.owned,'{}'))
       or payload->>'outfit'='sombrio' and not 'skin:sombrio'=any(coalesce(p.owned,'{}'))
       then raise exception 'Cosmético bloqueado'; end if;
     avatar_data:=jsonb_build_object('name',payload->>'name','body',payload->>'body',

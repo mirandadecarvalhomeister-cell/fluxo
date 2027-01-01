@@ -1,11 +1,21 @@
 import {progressClient} from './sync';
 import {supabase} from '../../lib/supabase';
 
+// A conta guarda a posição do corte. Corte novo entra no fim, sem mudar os antigos.
 export const cuts = {
-  m:['Mechas','Lateral','Cortina','Penteado','Repartido','Selvagem','Trançado','Dreads','Leão','Aurora'],
+  m:['Mechas','Lateral','Cortina','Penteado','Repartido','Selvagem','Trançado','Dreads','Leão','Aurora','Corte baixo','Raspado','Moicano'],
   f:['Longo','Franja','Ondulado','Chanel','Rabo de cavalo','Luna','Ametista','Solar','Jade','Cometa']
 };
 export const prices={'hair:5':250,'hair:6':500,'hair:7':900,'hair:8':80,'hair:9':120,'skin:sombrio':200};
+// Cortes livres na ordem em que a criação mostra. Cortina, Penteado e Repartido
+// saíram da lista e continuam só para quem já usa.
+const free={m:[0,10,11,12,1],f:[0,1,2,3,4]};
+export const wearable=(style,owned)=>!prices['hair:'+style]||owned.includes('hair:'+style);
+export function choices(body,owned,saved){
+  const list=[...free[body],...cuts[body].keys()].filter((i,n,all)=>all.indexOf(i)===n&&(free[body].includes(i)||owned.includes('hair:'+i)));
+  if(saved?.body===body&&cuts[body][saved.style]&&wearable(saved.style,owned)&&!list.includes(saved.style))list.push(saved.style);
+  return list;
+}
 export const rare=id=>['hair:8','hair:9','skin:sombrio'].includes(id);
 export const base={name:'',body:'m',skin:'#ffccaa',hair:'#b3a1cd',eyes:'#8553b5',style:0,outfit:'none'};
 export const journey='rank-zero:journey:v1';

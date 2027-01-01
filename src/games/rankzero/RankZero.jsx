@@ -6,7 +6,7 @@ import {Story,Support,Landing,Crest} from './Vale';
 import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
-import {base,cuts,prices,rare,account,local,payGold,gold,withJourney,cloud} from './profile';
+import {base,cuts,prices,rare,choices,wearable,account,local,payGold,gold,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -36,7 +36,8 @@ function Hub({id,page}){
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
- const clean=a=>a.style>=5&&!owned.includes('hair:'+a.style)?{...a,style:0}:a;
+ const clean=a=>wearable(a.style,owned)?a:{...a,style:0};
+ const shown=body=>choices(body,owned,profile?.avatar);
  useEffect(()=>{
    let active=true;
    if(id)account(id).then(async p=>{
@@ -88,12 +89,14 @@ function Hub({id,page}){
  const main=!tabs.some(([k])=>page===k&&k);
  const view=!!station;
  const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};
- if(tryOn.startsWith('hair:'))preview.style=Number(tryOn.slice(-1));
+ if(tryOn.startsWith('hair:'))preview.style=Number(tryOn.slice(5));
  if(tryOn==='skin:sombrio')preview.outfit='sombrio';
  // Retratos: os dois corpos, os cortes da lista e, na loja, os cortes à venda.
  const sale=Object.keys(prices).filter(k=>k.startsWith('hair:'));
  const all={crystal:0,owned:sale};
- const heads=[...['m','f'].map(body=>({...draft,...all,body})),...cuts[draft.body].map((_,style)=>({...draft,...all,style}))].map(({name,outfit,...h})=>h);
+ const drawn=[...new Set([...shown(draft.body),...sale.map(k=>Number(k.slice(5)))])];
+ const heads=[...['m','f'].map(body=>({...draft,...all,body})),...drawn.map(style=>({...draft,...all,style}))].map(({name,outfit,...h})=>h);
+ const face=style=>faces[2+drawn.indexOf(style)];
  const amount=rare(tryOn)?profile?.crystal:gold(state||{});
  const cost=item=>prices[item]+(rare(item)?' Crystal':' ouro');
  return <div className={"rz-page rz-vale"+(view?" rz-atelier":"")}><div className="rz-wrap">
@@ -109,7 +112,7 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={()=>load(p=>p&&{...p,supporter:true})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado e o moicano. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
@@ -129,17 +132,17 @@ function Hub({id,page}){
         <small>VALE DO ECLIPSE &nbsp; / &nbsp; IDENTIDADE</small>
         <h2>{profile.avatar?'Personalizar':'Criar personagem'}</h2>
         <label>Nome do jogador<input required minLength={3} maxLength={16} autoComplete="off" placeholder="De 3 a 16 caracteres" value={draft.name} onChange={e=>change({name:e.target.value})}/></label>
-        <fieldset><legend>Corpo</legend><div className="rz-bodies">{['m','f'].map((b,i)=><Portrait key={b} src={faces[i]} label={b==='m'?'Masculino':'Feminino'} pressed={draft.body===b} onClick={()=>change({body:b})}/>)}</div></fieldset>
+        <fieldset><legend>Corpo</legend><div className="rz-bodies">{['m','f'].map((b,i)=><Portrait key={b} src={faces[i]} label={b==='m'?'Masculino':'Feminino'} pressed={draft.body===b} onClick={()=>change({body:b,style:shown(b).includes(draft.style)?draft.style:0})}/>)}</div></fieldset>
         <Palette label="Pele" value={draft.skin} colors={skins} change={skin=>change({skin})}/>
         <Palette label="Olhos" value={draft.eyes} colors={irises} change={eyes=>change({eyes})}/>
-        <fieldset><legend>Corte de cabelo</legend><div className="rz-cuts">{cuts[draft.body].map((n,i)=>(i<5||owned.includes('hair:'+i))&&<Portrait key={n} src={faces[i+2]} label={n} pressed={draft.style===i} onClick={()=>change({style:i})}/>)}</div></fieldset>
+        <fieldset><legend>Corte de cabelo</legend><div className="rz-cuts">{shown(draft.body).map(i=><Portrait key={i} src={face(i)} label={cuts[draft.body][i]} pressed={draft.style===i} onClick={()=>change({style:i})}/>)}</div></fieldset>
         <Palette label="Cor do cabelo" value={draft.hair} colors={dyes} change={hair=>change({hair})}/>
         {owned.includes('skin:sombrio')&&<button type="button" aria-pressed={draft.outfit==='sombrio'} onClick={()=>change({outfit:draft.outfit==='sombrio'?'none':'sombrio'})}>Caçador das Sombras</button>}
         <p>{cloud?'O progresso e o ouro acompanham sua conta do Fluxo.':'O progresso da demonstração fica neste navegador.'}</p>
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
       </form>:<article><Corners/><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Aparências</h2>
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; {profile.crystal} Crystal {mode==='demo'?'· saldo de teste':''}</p>
-      {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&faces[Number(item.slice(-1))+2]&&<img alt="" src={faces[Number(item.slice(-1))+2]}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(-1))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
+      {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
       {tryOn&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{inspect("");enter("edit")}}>Equipar no personagem →</button>}
       </article>}

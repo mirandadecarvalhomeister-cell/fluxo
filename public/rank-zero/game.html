@@ -15301,6 +15301,21 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         ...{}
       });
     }
+    const rows2 = (H) => {
+      const pal = palette2(R2.musgo), locks = [];
+      for (let x = -36; x <= 36; x += 12) {
+        const a = Math.abs(x) / 36;
+        const spine = H.lg((t) => 1.04 + (0.1 - 0.04 * a) * Math.sin(Math.PI * t), H.fo(H.le(1.05 - 0.1 * a, x, 1)), H.fo(H.le(-0.95 + 0.15 * a, x * 1.05, 1)), 24);
+        for (let k2 = 0; k2 < 7; k2++) {
+          const p = spine[Math.round(k2 / 7 * 24)], q = spine[Math.min(24, Math.round((k2 + 1.2) / 7 * 24))], s2 = k2 % 2 ? 1 : -1;
+          locks.push(lockOf2({ path: H.Js([[p[0] - s2 * 5, p[1], p[2]], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 2, (p[2] + q[2]) / 2], [q[0] + s2 * 5, q[1], q[2]]], 8), hw: 9.5, prof: "lock", sheen: 0.6, layer: 2 }));
+        }
+        locks.push(spike(H, x / 38, 1.17, [x * 9e-3, -0.4, -1], 54 - a * 19, 12, 1));
+        const e = spine[24];
+        locks.push(lockOf2({ path: H.Js([e, add2(e, [x * 0.2, 10, -8]), add2(e, [x * 0.3, 26, -10])], 8), hw: 8, prof: "spike", sheen: 0.4, layer: 1 }));
+      }
+      return { locks, pal, cap: dyeCap2({ ...H.caps.Zw }, R2.musgo), jaw: true, icon: 0.7 };
+    };
     return {
       auroraM: (H) => {
         const locks = [
@@ -15369,18 +15384,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       },
       // 3. Trançado: laterais raspadas, carreiras trançadas no topo e faixa na testa.
       trancado: (H) => {
-        const pal = palette2(R2.musgo), locks = [];
-        for (let x = -36; x <= 36; x += 12) {
-          const a = Math.abs(x) / 36;
-          const spine = H.lg((t) => 1.04 + (0.1 - 0.04 * a) * Math.sin(Math.PI * t), H.fo(H.le(1.05 - 0.1 * a, x, 1)), H.fo(H.le(-0.95 + 0.15 * a, x * 1.05, 1)), 24);
-          for (let k2 = 0; k2 < 7; k2++) {
-            const p = spine[Math.round(k2 / 7 * 24)], q = spine[Math.min(24, Math.round((k2 + 1.2) / 7 * 24))], s2 = k2 % 2 ? 1 : -1;
-            locks.push(lockOf2({ path: H.Js([[p[0] - s2 * 5, p[1], p[2]], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 2, (p[2] + q[2]) / 2], [q[0] + s2 * 5, q[1], q[2]]], 8), hw: 9.5, prof: "lock", sheen: 0.6, layer: 2 }));
-          }
-          locks.push(spike(H, x / 38, 1.17, [x * 9e-3, -0.4, -1], 54 - a * 19, 12, 1));
-          const e = spine[24];
-          locks.push(lockOf2({ path: H.Js([e, add2(e, [x * 0.2, 10, -8]), add2(e, [x * 0.3, 26, -10])], 8), hw: 8, prof: "spike", sheen: 0.4, layer: 1 }));
-        }
+        const def = rows2(H), { locks } = def;
         const band = { ...palette2(R2.faixa), line: "#062638" };
         const ring2 = [];
         for (let i = 0; i <= 24; i++) {
@@ -15389,7 +15393,21 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         }
         locks.push(lockOf2({ path: ring2, hw: 11, prof: "band", sheen: 0.7, layer: 5, pal: band, keep: true }));
         locks.push(lockOf2({ path: ring2.slice(1, 3), hw: 12, prof: "band", layer: 6, pal: palette2(R2.roxo), keep: true }));
-        return { locks, pal, cap: dyeCap2({ ...H.caps.Zw }, R2.musgo), jaw: true, icon: 0.7 };
+        return def;
+      },
+      // O mesmo corte sem a faixa.
+      moicano: rows2,
+      // Corte baixo: tufos curtos no alto, penteados para a frente, e lados rentes.
+      baixo: (H) => {
+        const pal = palette2(R2.caramelo), locks = [];
+        const from = H.fo(H.le(-0.5, 0, 1));
+        for (const [k2, n] of [9, 13, 17].entries()) for (let i = 0; i < n; i++) {
+          const j = H.Ge(i + k2 * 29, 6.1), lon = -Math.PI + 2 * Math.PI * (i + 0.5 + k2 % 2 * 0.5) / n;
+          const side2 = Math.sin(lon) ** 2, to = H.fo(H.bo(lon, (Math.cos(lon) > 0 ? 0.5 : 0.62) + 0.04 * side2 + (2 - k2) * 0.2 + 0.07 * j, 1));
+          const path2 = H.lg((t) => 1.02 + 0.05 * t + 0.012 * k2, from, to, 16).slice([3, 7, 9][k2]);
+          locks.push(lockOf2({ path: path2, hw: 10 + 3 * j, prof: "spike", sheen: 0.4, layer: 2 - k2 }));
+        }
+        return { locks, pal, cap: dyeCap2({ ...H.caps.Zw }, R2.caramelo), jaw: true, icon: 0.6 };
       },
       // 5. Cortina: liso loiro com franja longa cobrindo um olho.
       cortina: (H) => {
@@ -15582,6 +15600,8 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     lateral: "Repicado lateral",
     selvagem: "Selvagem",
     trancado: "Trançado com faixa",
+    moicano: "Moicano trançado",
+    baixo: "Corte baixo",
     cortina: "Franja no olho",
     dreads: "Dreads presos",
     mecha: "Mecha colorida",
@@ -15604,6 +15624,8 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     lateral: "lateral",
     selvagem: "selvagem",
     trancado: "trancado",
+    moicano: "moicano",
+    baixo: "baixo",
     cortina: "cortina",
     dreads: "dreads",
     mecha: "mecha",
@@ -17804,9 +17826,9 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     const dx = b.x - a.x, dy = b.y - a.y, dz = (b.depth - a.depth) * e;
     const len3 = Math.hypot(dx, dy, dz) || 1, len2 = Math.hypot(dx, dy);
     const cx2 = a.x + dx * 0.5, cy2 = a.y + dy * 0.5, cz = a.depth * e + dz * 0.5;
-    Z(cx2 - left2, cy2 - top, cz, e * 0.042, HAND);
-    Z(a.x + dx * 0.15 - left2, a.y + dy * 0.15 - top, a.depth * e + dz * 0.15, e * 0.034, HAND);
-    Z(a.x + dx * 0.85 - left2, a.y + dy * 0.85 - top, a.depth * e + dz * 0.85, e * 0.036, HAND);
+    const snug = globalThis.fluxoFist && !!g?.rzPlayer;Z(cx2 - left2, cy2 - top, cz, e * (snug ? .032 : 0.042), HAND);
+    Z(a.x + dx * 0.15 - left2, a.y + dy * 0.15 - top, a.depth * e + dz * 0.15, e * (snug ? .016 : 0.034), HAND);
+    Z(a.x + dx * 0.85 - left2, a.y + dy * 0.85 - top, a.depth * e + dz * 0.85, e * (snug ? .016 : 0.036), HAND);
     hands.push({
       x: cx2,
       y: cy2,
@@ -18346,7 +18368,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     for (const id of ids) group[id] = ids[0];
   };
   same([1, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-  same([2, 3, 7, 9]);
+  same([2, 3, 7, 9, 30]);
   same([4, 8]);
   same([5, 6]);
   same([53, 78, 79, 81, 82, 87]);
@@ -18386,6 +18408,15 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     enabled = !/[?&]traco=0\b/.test(location.search);
   } catch {
   }
+  globalThis.fluxoFold = (I, E, v, pitch, gap, span = 1) => {
+    const a = I[v];
+    if (a !== 30 && a !== 2) return 0;
+    for (let d = 1; d <= span; d++) for (const o of [d, -d, d * pitch, -d * pitch]) {
+      const b = I[v + o];
+      if (E[v] - E[v + o] > gap && (E[v + o] === -Infinity || a === b || b !== 30 && b !== 2)) return 0;
+    }
+    return a;
+  };
   function inkDetail(X, I, E, pitch, width2, height2, e, ax = 0, ay = 0) {
     if (!enabled) return;
     const step2 = e * 0.025, t = Math.max(1, raster.t), thick = e > 260 && t === 1 ? 2 : Math.min(3, Math.ceil(t));
@@ -18402,16 +18433,16 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       const v = y * pitch + x, z = E[v], m = I[v];
       if (z === -Infinity || m === HAND) continue;
       const near2 = Math.min(E[v - 1], E[v + 1], E[v - pitch], E[v + pitch]);
-      if (near2 === -Infinity || z - near2 > outline) continue;
+      if (near2 === -Infinity || z - near2 > outline && !fluxoFold(I, E, v, pitch, outline)) continue;
       const i = v * 4;
       let line2 = 0;
       const shirt = group[m] === 2;
       for (let d = 1; d <= thick && !line2; d++) {
         for (const o of [d, -d, d * pitch, -d * pitch]) {
           const w = E[v + o];
-          const lim = shirt && group[I[v + o]] === 2 ? step2 * 5 : step2;
+          const fold = shirt && I[v] !== I[v + o] && (m === 30 || m === 2) && (I[v + o] === 30 || I[v + o] === 2), lim = fold ? m === 30 ? Infinity : step2 * 3 : shirt && group[I[v + o]] === 2 ? step2 * 5 : step2;
           if (w !== -Infinity && I[v + o] !== HAND && z - w > lim) {
-            line2 = 0.72 * ponta2(d);
+            line2 = (fold ? .2 : 0.72) * ponta2(d);
             break;
           }
         }
@@ -30393,7 +30424,7 @@ function _g(A,t,e,o,g=0,s=0,a=!1,n="mechas",i=!1,M=!1,fluxoHero=false){if(fluxoH
         Z(q.x-h+(p-q.x+h)*.16+out*vx*e,q.y-w+(.06*s-.005)*e,q.depth*e+out*vz*e,(wide-.008)*e,cloth)
       }
     }
-  Kw[30]??=Kw[2];fitWhiteShirt(be?rzShirtPattern:fluxoCorpo.pattern(i),t,e,h,w,r,C,b,E,I,be?i:false)}else if(g?.shirt){Z(p,u,V,.148*e*(i?1.04:1)*Gn.hip,g.pants?4:0);const rA=t.find(dA=>dA.part==="shoulder"&&dA.side===1),P=rA.b.x-rA.a.x,v=rA.b.y-rA.a.y,j=(rA.b.depth-rA.a.depth)*e,U=P*f+v*l+j*D,eA=P-U*f,aA=v-U*l,cA=j-U*D,YA=Math.hypot(eA,aA,cA)||1;for(let dA=-8;dA<=8;dA++){const OA=dA/8,RA=OA*.034*e/YA,TA=(.16-.012*OA*OA)*e*(i?.84:1)*Gn.torso;Z(p+N*f+RA*eA,u+N*l+RA*aA,V+N*D+RA*cA,TA,rankVisual.kitHem(g),!rankVisual.kitTorso(g))}}const d=n?(rzFit??_q(t,e,be,a0)):void 0;if(d&&i)d.fitted=true;let y;if(d&&(vr(t,d,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),y=Aw(d,t,sn),tw(y,d,{depth:E,materials:I,pitch:b,width:r,height:C,left:h,top:w})),g?.shoes&&!rankVisual.kitHides(g,"shoes")&&Zr(t,e,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),!n&&g&&rzGear.extras(t,e,g,rzFit??_q(t,e,be,a0),s,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),d&&y&&kw({strands:y,frame:d,depth:E,pitch:b,left:h,top:w,width:r,height:C}),d)for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P;if(I[v]!==Bs)continue;const j=E[v],U=P+h-d.o[0],eA=rA+w-d.o[1],aA=j-d.o[2],cA=(U*d.u[0]+eA*d.u[1]+aA*d.u[2])/e,YA=(U*d.a[0]+eA*d.a[1]+aA*d.a[2])/e,dA=(U*d.f[0]+eA*d.f[1]+aA*d.f[2])/e;I[v]=Ur(cA,YA,Math.atan2(YA,dA))}const F=n?P1():0,H=F%3.2/3.2,T=H<.75?-.25+1.5*H/.75:9,O=1/(r+C*.6),x=.5+.5*Math.sin(F*2*Math.PI/2.5);for(let rA=0;rA<4;rA++)for(let P=0;P<3;P++){const v=rA<3?is[rA+1][P]:eC[P];bi[rA][P]=Math.round(is[rA][P]+(v-is[rA][P])*.32*x)}let k=0;const X=m.data,K=Math.ceil(r/ts)+2,sA=Math.ceil(C/ts)+2;n&&Tg.length<K*sA&&(Tg=new Float32Array(K*sA)),n&&Tg.fill(0,0,K*sA);for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P,j=E[v];if(j===-1/0)continue;const U=Math.min(E[v-1],E[v+1],E[v-b],E[v+b]),eA=v*4;if(I[v]===rankVisual.HAND)continue;if(X[eA+3]=255,U===-1/0||j-U>e*(n?.115:.075)){if(n&&U===-1/0&&I[v]>=1&&I[v]!==1){const Q=bi[2];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2],Tg[(rA/ts|0)*K+(P/ts|0)]+=1.2;continue}const vA=n?I[v]>=Te?Hr:kr:vw;X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}const rzCloth=g?.rzPlayer&&(!be&&(I[v]<5||I[v]===30)||I[v]===47||I[v]===48||I[v]===66||I[v]===85||I[v]===86),
+  Kw[30]??=Kw[2];fitWhiteShirt(be?rzShirtPattern:fluxoCorpo.pattern(i),t,e,h,w,r,C,b,E,I,be?i:false)}else if(g?.shirt){Z(p,u,V,.148*e*(i?1.04:1)*Gn.hip,g.pants?4:0);const rA=t.find(dA=>dA.part==="shoulder"&&dA.side===1),P=rA.b.x-rA.a.x,v=rA.b.y-rA.a.y,j=(rA.b.depth-rA.a.depth)*e,U=P*f+v*l+j*D,eA=P-U*f,aA=v-U*l,cA=j-U*D,YA=Math.hypot(eA,aA,cA)||1;for(let dA=-8;dA<=8;dA++){const OA=dA/8,RA=OA*.034*e/YA,TA=(.16-.012*OA*OA)*e*(i?.84:1)*Gn.torso;Z(p+N*f+RA*eA,u+N*l+RA*aA,V+N*D+RA*cA,TA,rankVisual.kitHem(g),!rankVisual.kitTorso(g))}}const d=n?(rzFit??_q(t,e,be,a0)):void 0;if(d&&i)d.fitted=true;let y;if(d&&(vr(t,d,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),y=Aw(d,t,sn),tw(y,d,{depth:E,materials:I,pitch:b,width:r,height:C,left:h,top:w})),g?.shoes&&!rankVisual.kitHides(g,"shoes")&&Zr(t,e,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),!n&&g&&rzGear.extras(t,e,g,rzFit??_q(t,e,be,a0),s,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),d&&y&&kw({strands:y,frame:d,depth:E,pitch:b,left:h,top:w,width:r,height:C}),d)for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P;if(I[v]!==Bs)continue;const j=E[v],U=P+h-d.o[0],eA=rA+w-d.o[1],aA=j-d.o[2],cA=(U*d.u[0]+eA*d.u[1]+aA*d.u[2])/e,YA=(U*d.a[0]+eA*d.a[1]+aA*d.a[2])/e,dA=(U*d.f[0]+eA*d.f[1]+aA*d.f[2])/e;I[v]=Ur(cA,YA,Math.atan2(YA,dA))}const F=n?P1():0,H=F%3.2/3.2,T=H<.75?-.25+1.5*H/.75:9,O=1/(r+C*.6),x=.5+.5*Math.sin(F*2*Math.PI/2.5);for(let rA=0;rA<4;rA++)for(let P=0;P<3;P++){const v=rA<3?is[rA+1][P]:eC[P];bi[rA][P]=Math.round(is[rA][P]+(v-is[rA][P])*.32*x)}let k=0;const X=m.data,K=Math.ceil(r/ts)+2,sA=Math.ceil(C/ts)+2;n&&Tg.length<K*sA&&(Tg=new Float32Array(K*sA)),n&&Tg.fill(0,0,K*sA);for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P,j=E[v];if(j===-1/0)continue;const U=Math.min(E[v-1],E[v+1],E[v-b],E[v+b]),eA=v*4;if(I[v]===rankVisual.HAND)continue;if(X[eA+3]=255,U===-1/0||j-U>e*(n?.115:.075)&&!fluxoFold(I,E,v,b,e*.075)){if(n&&U===-1/0&&I[v]>=1&&I[v]!==1){const Q=bi[2];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2],Tg[(rA/ts|0)*K+(P/ts|0)]+=1.2;continue}const vA=n?I[v]>=Te?Hr:kr:vw;X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}const rzCloth=g?.rzPlayer&&(!be&&(I[v]<5||I[v]===30)||I[v]===47||I[v]===48||I[v]===66||I[v]===85||I[v]===86),
     rzSpan=rzCloth?Math.max(1,Math.round(e*(be?.019:.034))):1,
     aA=rzSpan>1?rzSlope(E,I,v,1,rzSpan,e):E[v-1]-E[v+1],
     cA=rzSpan>1?rzSlope(E,I,v,b,rzSpan,e):E[v-b]-E[v+b],YA=(1.4-.43*aA-.58*cA)/Math.sqrt(4+aA*aA+cA*cA);let dA=I[v];if(g?.shirt&&!rzWhite&&(dA===2||dA===3)){const vA=(P-p-J)/e-(.103-.038*o)*f,Q=(rA-u-G)/e-(.103-.038*o)*l,QA=vA*f+Q*l,lA=vA*vA+Q*Q+1.7*QA*QA;lA<.12**2&&Math.abs(j-V-z)<.2*e&&(dA=lA<.077**2?1:lA<.088**2?7:lA<.108**2?3:7)}if(n&&dA>=Te){Tg[(rA/ts|0)*K+(P/ts|0)]+=dA-Te+1;const vA=bi[dA-Te];X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}if(n&&Kq.has(dA)&&YA>-.1&&(E[v-2]===-1/0||E[v+2]===-1/0||E[v-2*b]===-1/0)){X[eA]=ri[0],X[eA+1]=ri[1],X[eA+2]=ri[2];continue}const OA=ui(dA),RA=fluxoRamp&&!n&&(OA||dA===1)?fluxoRamp:OA?n?Uq:xc:n&&dA===1?Uq:n&&dA>=20?yr[dA]:g?.armor&&dA===2?nM:g?.armor&&dA===3?pc:g?.guard&&dA===10?nM:g?.rune&&dA===10?Tw:dA>=40?rankVisual.kitRamp(dA):Kw[dA];let TA=YA;if(n&&dA>=20){const vA=Kq.has(dA)||dA===QB;if(vA||dA===Io){const Q=((P+rA*.6)*O-T)/.12;Q>-1&&Q<1&&(TA+=(dA===Io?.14:.09)*(1-Q*Q)**2)}if(vA&&TA>.95){const Q=jr[TA>.978?1:0];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2];continue}dA===Io&&TA>.6&&k<uB.length&&(uB[k]=P,E1[k++]=rA)}const lt=TA<-.24?0:TA<.18?1:TA<.91?2:3,ht=OA&&(ui(I[v+1])&&I[v+1]!==dA||ui(I[v+b])&&I[v+b]!==dA),Et=ht&&lt>0?n?Lr:Pw:RA[lt];if(!n&&!ht){be?Sw(X,eA,RA,TA,g?.rzPlayer):fluxoCorpo.tone(X,eA,RA,TA,dA);
@@ -30402,7 +30433,7 @@ function _g(A,t,e,o,g=0,s=0,a=!1,n="mechas",i=!1,M=!1,fluxoHero=false){if(fluxoH
       X[eA+1]+=(246-X[eA+1])*.23;
       X[eA+2]+=(234-X[eA+2])*.23;
     }
-    continue}X[eA]=Et[0],X[eA+1]=Et[1],X[eA+2]=Et[2]}n&&k&&Uw(X,b,r,C,k,F,e),n||(rankVisual.raster.t>1&&rankVisual.reforcarTraco(X,E,b,r,C,e*.075,rankVisual.raster.t,vw,v=>I[v]===rankVisual.HAND),rankVisual.inkDetail(X,I,E,b,r,C,e,p,u)),Hs.ctx.clearRect(r,0,4,C+4),Hs.ctx.clearRect(0,C,r,4),Hs.ctx.putImageData(m,0,0,0,0,r,C),n&&oC(XB.under??A,K,sA,h,w),A.drawImage(Hs.ctx.canvas,0,0,r,C,h,w,r,C);rankVisual.drawHands(A,I,E,b,r,C,h,w);rankVisual.capeDepth(I,E,b,r,C,h,w);const tA={left:h,top:w,width:r,height:C,pitch:b,depth:E};if(!s)return tA;const nA=s.x-h,L=s.y-w,_=s.depth*e,$=.19*e,gA=Math.ceil(.29*e),hA=new Path2D;hA.rect(s.x-gA,w+L-gA,2*gA,2*gA);const qA=Math.min(r,Math.floor(nA+gA)),JA=Math.min(C,Math.floor(L+gA));let xA=!1;for(let rA=Math.max(0,Math.ceil(L-gA));rA<JA;rA++){const P=$**2-(rA-L)**2;let v=-1;for(let j=Math.max(0,Math.ceil(nA-gA));j<=qA;j++){const U=E[rA*b+j];j<qA&&U>_&&U>_+.78*Math.sqrt(Math.max(0,P-(j-nA)**2))?v<0&&(v=j):v>=0&&(hA.rect(h+v,w+rA,j-v,1),xA=!0,v=-1)}}return xA&&A.clip(hA,"evenodd"),tA}function gC(A,t){const e=A.find(w=>w.part==="torso");if(!e)return{bones:A,head:t};const o=.012,g=(e.a.x-e.b.x)*o,s=(e.a.y-e.b.y)*o,a=(e.a.depth-e.b.depth)*o,n=new Map,i=w=>w.x.toFixed(2)+","+w.y.toFixed(2)+","+w.depth.toFixed(3),M=w=>({x:w.x+g,y:w.y+s,depth:w.depth+a}),B=M(e.b);n.set(i(e.b),B);const q=(w,r,C)=>({x:r.x+(w.x-r.x)*C,y:r.y+(w.y-r.y)*C,depth:r.depth+(w.depth-r.depth)*C});for(const w of A)w.part==="collar"&&n.set(i(w.b),M(w.b)),w.part==="shoulder"&&n.set(i(w.b),q(q(M(w.b),B,.79),e.a,.956)),w.part==="hip"&&n.set(i(w.b),q(w.b,w.a,1.19));const c=w=>n.get(i(w))??w;return{bones:A.map(w=>({...w,a:c(w.a),b:c(w.b)})),head:M(t)}}function $B(A,t,e,o,g,s,a,n,i=!1,M=0,B=0,q=0,c,h=!1,w,r=!1){const C=c?.body==="f";C&&({bones:t,head:e}=gC(t,e));const E=Math.cos(g-Math.PI/4),I=Math.cos(g+Math.PI/4),m=Math.sin(a*Math.PI*4)*n;let b=0,Y=E,p=I;const u=B>0&&E<-.38,V=B>0&&E>.92;if(h&&!B)b=I*.21*Math.tanh(2*M);else if(M!==0&&!B){const D=y0,N=Math.cos(D),Z=Math.sin(D),d=Math.sin(M),y=Math.cos(M),F=I*d,H=N*y-Z*E*d,T=N*E*y-Z*d,O=N*I,x=Math.max(0,1-(F*F+H*H)/.25),k=(I<-1e-5?-1:1)*.3*x*x;b=Math.atan2(F+Math.sign(d)*k,H);const X=Math.hypot(T,O+k);Y=T/X,p=(O+k)/X}function J(D,N,Z=B){const d=Math.max(0,Math.min(1,(Z-D)/(N-D)));return d*d*(3-2*d)}const G=J(.47,.82);if(B>0){const D=I<-1e-5?-1:1,N=J(.12,.66),Z=Math.acos(Math.max(-1,Math.min(1,E))),d=Z+(3*Math.PI/4-Z)*N;Y=Math.cos(d),p=D*Math.sin(d);const y=Math.atan2(Math.abs(I),-E*Math.sin(y0)),F=V?-.12:u?.22+.78*y:y;b=D*F*J(.32,.87)}const z=G*(u?.1+.02*Math.pow(E,8):Math.pow(E,8)*.055),W=Math.cos(b),f={x:e.x+(Math.sin(b)*.03+(u?I*z:0))*o,y:e.y+(E*z-W*.03+.012*G)*o,depth:e.depth};A.save();const l=sC(A,t,o,E,c,i&&(G<.5||u)?f:void 0,w);if(r)return A.restore(),{...l,head:f};if(c?.skin==="sombrio"&&(ea.grid=A.getTransform()),A.translate(f.x,f.y),A.rotate((.16*I*n+.18*s)*(1-G)+b),A.scale(o*.0036,o*.0036),V){const D=J(.16,.39),N=J(.33,.46);N<1&&(A.save(),A.globalAlpha*=1-N,A.scale(1,1-.19*D),rankVisual.hoodHead(_g,c,A,1,0,0,0,D,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C),A.restore()),N>0&&(A.globalAlpha*=N,A.rotate(Math.PI),A.scale(1,.84+.16*J(.39,.58)),rankVisual.hoodHead(_g,c,A,-1,I<-1e-5?-.2:.2,0,0,1,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C))}else rankVisual.hoodHead(_g,c,A,Y,p,.1*m*(1-G),J(.23,.46),0,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C);return ea.grid=null,A.restore(),{...l,head:f}}const oa=2.7,un=.6/1.3,bn=2*Math.PI;function S(A,t,e=1){return[A[0]+t[0]*e,A[1]+t[1]*e,A[2]+t[2]*e]}function aC(A,t){return A[0]*t[0]+A[1]*t[1]+A[2]*t[2]}function yA(A){const t=Math.hypot(...A);return[A[0]/t,A[1]/t,A[2]/t]}function $t(A,t,e,o,g){const s=S(t,A,-1),a=yA(s),n=Math.min(o+g,Math.max(Math.abs(o-g),Math.hypot(...s))),i=(o**2-g**2+n**2)/(2*n),M=yA(S(e,a,-aC(e,a))),B=Math.sqrt(Math.max(0,o**2-i**2));return{joint:S(S(A,a,i),M,B),end:S(A,a,n)}}const _B=.24,Aq=oa*_B/2-.125,nC=Aq-oa*_B,Va=[[_B,nC,0,0],[.3,-.576,.061,.42],[.36,-.724,.2,.85],[.445,-.848,.38,1.12],[.5,-.813,.48,1.14],[.58,-.55,.51,1.04],[.68,-.12,.4,.79],[.81,.36,.23,.24],[.91,.42,.1,-.09],[1,Aq,0,0]];function BC(A){if(A<=_B)return{forward:Aq-A*oa,lift:0,pitch:0};const t=Va.findIndex(n=>n[0]>=A),e=Va[t-1],o=Va[t],g=o[0]-e[0],s=(A-e[0])/g;function a(n){const i=Va[t-2],M=Va[t+1],B=n===1?-oa:0,q=i?(o[n]-i[n])/(o[0]-i[0]):B,c=M?(M[n]-e[n])/(M[0]-e[0]):B,h=s*s*(3-2*s);return e[n]+(o[n]-e[n])*h+g*s*(1-s)*((1-s)*q-s*c)}return{forward:a(1),lift:a(2),pitch:a(3)}}function Sa(A,t,e,o=0){const g=[];function s(Y,p,u=.035,V="head"){g.push({part:V,start:Y,end:p,radius:u})}const a=1-e,n=Math.sin(A*2.7)*a,i=Math.cos(bn*(t+.075))*e,M=Math.sin(A*1.45)*.025*a+Math.cos(bn*(t-.1))*e*.045,B=-.036*Math.cos(2*bn*(t-.12)),q=[0,M,.99+.006*n+e*(B-.13)],c=.05+(.73-B*.7+.12*Math.abs(o))*e+.018*n,h=o*e*.42,w=[Math.sin(c),Math.cos(c)*Math.sin(h),Math.cos(c)*Math.cos(h)],r=S(q,w,.49),C=S(r,w,.092);s(q,r,.045,"torso"),s(r,C,.032,"collar");const E=S(C,[.012+.065*e,0,.106-.04*e]),I=S(E,[0,0,.125]),m=S(E,[.1,0,0]),b=S(E,[-.09,0,0]);s(m,S(m,[.05,0,-.02]),.018);for(const Y of[-1,1]){const p=S(E,[0,Y*.092,0]);s(C,p,.017),s(p,I,.017),s(p,m,.015),s(p,b,.015);const u=Y*i,V=S(q,[.052*u,Y*.107,0]),J=S(r,[-.11*u,Y*.205*Math.cos(h),.055*u-Y*.205*Math.sin(h)]);s(q,V,.035,"hip"),s(r,J,.035,"shoulder");const G=BC((t+(Y===1?0:.5))%1),z=[Y*.1*a+G.forward*e,Y*(.17-.075*e),.1+G.lift*e],W=$t(V,z,[1,Y*.12,0],.46,.46);s(V,W.joint,.044,"thigh"),s(W.joint,W.end,.036,"shin");const f=Math.asin(Math.min(1,(W.end[2]-.029)/.2)),l=Math.min(.36+G.pitch*e,f);s(W.end,S(W.end,[.2*Math.cos(l),0,-.2*Math.sin(l)]),.029,"boot");const D=-Y*Math.cos(bn*(t+.04)),N=.075+1.255*D,Z=.475-.09*D,d=S(J,[.08*a+e*Z*Math.sin(N)+.012*n,Y*(.074*a+e*(.04-.105*D+.06*Math.abs(o))),-.565*a-e*Z*Math.cos(N)]),y=[d[2]-J[2],Y*.09,J[0]-d[0]],F=$t(J,d,y,.315,.295);s(J,F.joint,.032,"arm"),s(F.joint,F.end,.028,"forearm"),s(F.end,S(F.end,yA(S(F.end,F.joint,-1)),.09),.023,"fist")}return{bones:g,head:E}}
+    continue}X[eA]=Et[0],X[eA+1]=Et[1],X[eA+2]=Et[2]}n&&k&&Uw(X,b,r,C,k,F,e),n||(rankVisual.raster.t>1&&rankVisual.reforcarTraco(X,E,b,r,C,e*.075,rankVisual.raster.t,vw,v=>I[v]===rankVisual.HAND||fluxoFold(I,E,v,b,e*.075,3)),rankVisual.inkDetail(X,I,E,b,r,C,e,p,u)),Hs.ctx.clearRect(r,0,4,C+4),Hs.ctx.clearRect(0,C,r,4),Hs.ctx.putImageData(m,0,0,0,0,r,C),n&&oC(XB.under??A,K,sA,h,w),A.drawImage(Hs.ctx.canvas,0,0,r,C,h,w,r,C);rankVisual.drawHands(A,I,E,b,r,C,h,w);rankVisual.capeDepth(I,E,b,r,C,h,w);const tA={left:h,top:w,width:r,height:C,pitch:b,depth:E};if(!s)return tA;const nA=s.x-h,L=s.y-w,_=s.depth*e,$=.19*e,gA=Math.ceil(.29*e),hA=new Path2D;hA.rect(s.x-gA,w+L-gA,2*gA,2*gA);const qA=Math.min(r,Math.floor(nA+gA)),JA=Math.min(C,Math.floor(L+gA));let xA=!1;for(let rA=Math.max(0,Math.ceil(L-gA));rA<JA;rA++){const P=$**2-(rA-L)**2;let v=-1;for(let j=Math.max(0,Math.ceil(nA-gA));j<=qA;j++){const U=E[rA*b+j];j<qA&&U>_&&U>_+.78*Math.sqrt(Math.max(0,P-(j-nA)**2))?v<0&&(v=j):v>=0&&(hA.rect(h+v,w+rA,j-v,1),xA=!0,v=-1)}}return xA&&A.clip(hA,"evenodd"),tA}function gC(A,t){const e=A.find(w=>w.part==="torso");if(!e)return{bones:A,head:t};const o=.012,g=(e.a.x-e.b.x)*o,s=(e.a.y-e.b.y)*o,a=(e.a.depth-e.b.depth)*o,n=new Map,i=w=>w.x.toFixed(2)+","+w.y.toFixed(2)+","+w.depth.toFixed(3),M=w=>({x:w.x+g,y:w.y+s,depth:w.depth+a}),B=M(e.b);n.set(i(e.b),B);const q=(w,r,C)=>({x:r.x+(w.x-r.x)*C,y:r.y+(w.y-r.y)*C,depth:r.depth+(w.depth-r.depth)*C});for(const w of A)w.part==="collar"&&n.set(i(w.b),M(w.b)),w.part==="shoulder"&&n.set(i(w.b),q(q(M(w.b),B,.79),e.a,.956)),w.part==="hip"&&n.set(i(w.b),q(w.b,w.a,1.19));const c=w=>n.get(i(w))??w;return{bones:A.map(w=>({...w,a:c(w.a),b:c(w.b)})),head:M(t)}}function $B(A,t,e,o,g,s,a,n,i=!1,M=0,B=0,q=0,c,h=!1,w,r=!1){const C=c?.body==="f";C&&({bones:t,head:e}=gC(t,e));const E=Math.cos(g-Math.PI/4),I=Math.cos(g+Math.PI/4),m=Math.sin(a*Math.PI*4)*n;let b=0,Y=E,p=I;const u=B>0&&E<-.38,V=B>0&&E>.92;if(h&&!B)b=I*.21*Math.tanh(2*M);else if(M!==0&&!B){const D=y0,N=Math.cos(D),Z=Math.sin(D),d=Math.sin(M),y=Math.cos(M),F=I*d,H=N*y-Z*E*d,T=N*E*y-Z*d,O=N*I,x=Math.max(0,1-(F*F+H*H)/.25),k=(I<-1e-5?-1:1)*.3*x*x;b=Math.atan2(F+Math.sign(d)*k,H);const X=Math.hypot(T,O+k);Y=T/X,p=(O+k)/X}function J(D,N,Z=B){const d=Math.max(0,Math.min(1,(Z-D)/(N-D)));return d*d*(3-2*d)}const G=J(.47,.82);if(B>0){const D=I<-1e-5?-1:1,N=J(.12,.66),Z=Math.acos(Math.max(-1,Math.min(1,E))),d=Z+(3*Math.PI/4-Z)*N;Y=Math.cos(d),p=D*Math.sin(d);const y=Math.atan2(Math.abs(I),-E*Math.sin(y0)),F=V?-.12:u?.22+.78*y:y;b=D*F*J(.32,.87)}const z=G*(u?.1+.02*Math.pow(E,8):Math.pow(E,8)*.055),W=Math.cos(b),f={x:e.x+(Math.sin(b)*.03+(u?I*z:0))*o,y:e.y+(E*z-W*.03+.012*G)*o,depth:e.depth};A.save();const l=sC(A,t,o,E,c,i&&(G<.5||u)?f:void 0,w);if(r)return A.restore(),{...l,head:f};if(c?.skin==="sombrio"&&(ea.grid=A.getTransform()),A.translate(f.x,f.y),A.rotate((.16*I*n+.18*s)*(1-G)+b),A.scale(o*.0036,o*.0036),V){const D=J(.16,.39),N=J(.33,.46);N<1&&(A.save(),A.globalAlpha*=1-N,A.scale(1,1-.19*D),rankVisual.hoodHead(_g,c,A,1,0,0,0,D,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C),A.restore()),N>0&&(A.globalAlpha*=N,A.rotate(Math.PI),A.scale(1,.84+.16*J(.39,.58)),rankVisual.hoodHead(_g,c,A,-1,I<-1e-5?-.2:.2,0,0,1,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C))}else rankVisual.hoodHead(_g,c,A,Y,p,.1*m*(1-G),J(.23,.46),0,...Ta(rankVisual.kitHair(c)),c?.skin==="sombrio",C);return ea.grid=null,A.restore(),{...l,head:f}}const oa=2.7,un=.6/1.3,bn=2*Math.PI;function S(A,t,e=1){return[A[0]+t[0]*e,A[1]+t[1]*e,A[2]+t[2]*e]}function aC(A,t){return A[0]*t[0]+A[1]*t[1]+A[2]*t[2]}function yA(A){const t=Math.hypot(...A);return[A[0]/t,A[1]/t,A[2]/t]}function $t(A,t,e,o,g){const s=S(t,A,-1),a=yA(s),n=Math.min(o+g,Math.max(Math.abs(o-g),Math.hypot(...s))),i=(o**2-g**2+n**2)/(2*n),M=yA(S(e,a,-aC(e,a))),B=Math.sqrt(Math.max(0,o**2-i**2));return{joint:S(S(A,a,i),M,B),end:S(A,a,n)}}const _B=.24,Aq=oa*_B/2-.125,nC=Aq-oa*_B,Va=[[_B,nC,0,0],[.3,-.576,.061,.42],[.36,-.724,.2,.85],[.445,-.848,.38,1.12],[.5,-.813,.48,1.14],[.58,-.55,.51,1.04],[.68,-.12,.4,.79],[.81,.36,.23,.24],[.91,.42,.1,-.09],[1,Aq,0,0]];function BC(A){if(A<=_B)return{forward:Aq-A*oa,lift:0,pitch:0};const t=Va.findIndex(n=>n[0]>=A),e=Va[t-1],o=Va[t],g=o[0]-e[0],s=(A-e[0])/g;function a(n){const i=Va[t-2],M=Va[t+1],B=n===1?-oa:0,q=i?(o[n]-i[n])/(o[0]-i[0]):B,c=M?(M[n]-e[n])/(M[0]-e[0]):B,h=s*s*(3-2*s);return e[n]+(o[n]-e[n])*h+g*s*(1-s)*((1-s)*q-s*c)}return{forward:a(1),lift:a(2),pitch:a(3)}}function Sa(A,t,e,o=0){const g=[];function s(Y,p,u=.035,V="head"){g.push({part:V,start:Y,end:p,radius:u})}const a=1-e,n=Math.sin(A*2.7)*a,i=Math.cos(bn*(t+.075))*e,M=Math.sin(A*1.45)*.025*a+Math.cos(bn*(t-.1))*e*.045,B=-.036*Math.cos(2*bn*(t-.12)),q=[0,M,.99+.006*n+e*(B-.13)],c=.05+(.73-B*.7+.12*Math.abs(o))*e+.018*n,h=o*e*.42,w=[Math.sin(c),Math.cos(c)*Math.sin(h),Math.cos(c)*Math.cos(h)],r=S(q,w,.49),C=S(r,w,.092);s(q,r,.045,"torso"),s(r,C,.032,"collar");const E=S(C,[.012+.065*e,0,.106-.04*e]),I=S(E,[0,0,.125]),m=S(E,[.1,0,0]),b=S(E,[-.09,0,0]);s(m,S(m,[.05,0,-.02]),.018);for(const Y of[-1,1]){const p=S(E,[0,Y*.092,0]);s(C,p,.017),s(p,I,.017),s(p,m,.015),s(p,b,.015);const u=Y*i,V=S(q,[.052*u,Y*.107,0]),J=S(r,[-.11*u,Y*.205*Math.cos(h),.055*u-Y*.205*Math.sin(h)]);s(q,V,.035,"hip"),s(r,J,.035,"shoulder");const G=BC((t+(Y===1?0:.5))%1),z=[Y*.1*a+G.forward*e,Y*(.17-.075*e),.1+G.lift*e],W=$t(V,z,[1,Y*.12,0],.46,.46);s(V,W.joint,.044,"thigh"),s(W.joint,W.end,.036,"shin");const f=Math.asin(Math.min(1,(W.end[2]-.029)/.2)),l=Math.min(.36+G.pitch*e,f);s(W.end,S(W.end,[.2*Math.cos(l),0,-.2*Math.sin(l)]),.029,"boot");const D=-Y*Math.cos(bn*(t+.04)),N=.075+1.255*D,Z=.475-.09*D,d=S(J,[.08*a+e*Z*Math.sin(N)+.012*n,Y*(.074*a+e*(.04-.105*D+.06*Math.abs(o))),-.565*a-e*Z*Math.cos(N)]),y=[d[2]-J[2],Y*.09,J[0]-d[0]],F=$t(J,d,y,.315,.295);s(J,F.joint,.032,"arm"),s(F.joint,F.end,.028,"forearm"),s(F.end,S(F.end,yA(S(F.end,F.joint,-1)),.09),.023,"fist")}return{bones:g,head:E}}
 const rzContact=.28, rzSupport=.245
 const rzStepKeys=[
   [rzSupport,rzContact-oa*rzSupport,0,0],
@@ -31374,9 +31405,9 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   function skull(female){
     if(meshes[female])return meshes[female]
     const m=builder(),rows=92,cols=97
-    const wide=[[-119,0],[-112,27],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,62],[50,53],[66,female?40:42],[79,26.5],[88,female?16:17],[94,8.6],[97,0]]
-    const front=[[-119,0],[-110,30],[-92,54],[-66,70],[-35,77],[-8,79],[4,80],[16,74],[30,75],[46,73],[56,72],[63,70.5],[71,66.5],[79,66],[86,66.6],[92,65.4],[97,57]]
-    const back=[[-119,0],[-110,-34],[-90,-58],[-60,-76],[-22,-82],[15,-77],[33,-60],[40,-44],[47,-29],[55,-24.5],[63,-19],[68.5,-11],[74,1],[80,15],[85.5,28],[90.5,39],[94.5,47],[97,52]]
+    const wide=[[-119,0],[-117.6,13],[-115.4,20],[-112,28],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,62],[50,53],[66,female?40:42],[79,26.5],[88,female?16:17],[94,8.6],[97,0]]
+    const front=[[-119,0],[-117.6,13],[-115.4,20.5],[-110,31],[-92,54],[-66,70],[-35,77],[-8,79],[4,80],[16,74],[30,75],[46,73],[56,72],[63,70.5],[71,66.5],[79,66],[86,66.6],[92,65.4],[97,57]]
+    const back=[[-119,0],[-117.6,-13],[-115.4,-21.5],[-110,-34],[-90,-58],[-60,-76],[-22,-82],[15,-77],[33,-60],[40,-44],[47,-29],[55,-24.5],[63,-19],[68.5,-11],[74,1],[80,15],[85.5,28],[90.5,39],[94.5,47],[97,52]]
     const mid=[[-119,0],[40,0],[54,6],[64,22],[72,32],[80,42],[88,50],[97,53]]
     const nose=[[10,0],[18,1.6],[30,7.5],[40,female?9:12],[45,female?10.4:13.8],[50,7],[55,0]]
     const lips=[[55,0],[60.5,1.1],[64,.4],[67.5,1],[74,-.3]]
@@ -31392,7 +31423,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       return [x,y,z]
     }
     for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-      const k=c/(cols-1)*2-1,a=Math.PI*(.55*k+.45*k**3),y=-118.5+215*(r/(rows-1))
+      const k=c/(cols-1)*2-1,a=Math.PI*(.55*k+.45*k**3),y=r?-118.5+215*(r/(rows-1)):-118.97
       const p=at(y,a),e=.02
       // O tom ignora o relevo do nariz e da boca: a pintura já traz essas sombras.
       const u=at(y,a+e,0),d=at(y,a-e,0),q=at(Math.min(96.9,y+1.2),a,0),t=at(Math.max(-118.9,y-1.2),a,0)
@@ -31675,6 +31706,31 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     }
   }
   const hairs=new Map()
+  // Corte baixo: tufos curtos que saem do redemoinho e assentam para a frente.
+  // Os lados ficam por conta do couro cabeludo pintado, com o degradê.
+  function crop(){
+    const out=[],dir=(az,y)=>{const a=az*Math.PI/180,d=clamp((y+28)/95,-.995,.97),h=Math.sqrt(1-d*d);return [Math.sin(a)*h,d,Math.cos(a)*h]}
+    const crown=dir(180,-113)
+    // Camada de baixo até o contorno; por cima, mechas mais largas e desiguais.
+    const tiers=[[.03,1,24,0,11],[.03,.82,14,1.1,13],[.02,.56,9,2,12]]
+    for(const [k,[from,to,n,layer,wide]] of tiers.entries())for(let i=0;i<n;i++){
+      const seed=i+k*41,az=360*(i+.5+(k%2)*.5)/n+(hash(seed,1)-.5)*(k?15:7),turn=Math.abs((az+180)%360-180),front=smooth(1-turn/62),flank=Math.sin(az*Math.PI/180)**2
+      if(k===2&&turn>115)continue
+      const low=table([[0,-42],[30,-46],[56,-62],[88,-68],[125,-56],[155,-42],[180,-38]],turn)+(4+6*front)*(hash(seed,2)-.5)
+      const end=dir(az,low),angle=Math.acos(clamp(crown.reduce((n,v,j)=>n+v*end[j],0),-1,1))
+      const stop=to-(k?.22*hash(seed,5):0),start=from
+      const path=Array.from({length:19},(_,j)=>{
+        const t=j/18,f=lerp(start,stop,t),a=Math.sin((1-f)*angle)/Math.sin(angle),b=Math.sin(f*angle)/Math.sin(angle)
+        const v=unit(crown.map((w,q)=>w*a+end[q]*b)),q=Math.hypot(v[0],v[2])||1
+        // Todas viram para o mesmo lado, como num redemoinho; na testa o topete sobe um pouco.
+        const w=(.24+.1*(hash(seed,3)-.5))*f*f,x=v[0]+v[2]/q*w,z=v[2]-v[0]/q*w
+        const r=.95+.045*Math.sin(Math.PI*Math.min(1,t*1.25))+(.045+.05*front)*t**3+(.05*front+.085*flank+.03)*Math.sin(Math.PI*clamp(f))+.05*smooth(1-Math.abs(turn-78)/40)*f-.1*(1-smooth(t/.3))
+        return [x*77*r,-28+v[1]*88*(r+.03*front),-3+z*(z<0?88:82)*r]
+      })
+      out.push({path,hw:wide*(.8+.4*hash(seed,4)),prof:'wave',layer,raw:true,thick:.26})
+    }
+    return out
+  }
   function hair(key,yaw){
     // Giro visto por trás, em graus: 0 de costas, 90 de perfil, 180 de frente.
     const view=[-yaw,yaw].map(v=>{
@@ -31694,7 +31750,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const leather={stops:['#a8745a','#7d4c3a','#573229','#2e1a1a']}
     const keep=pal=>!dyed||pal&&fixed.has(pal.stops.join())?pal:undefined
     const tint=keep(def?.pal)
-    const list=def?.locks?.length?[...def.locks]:waves(view,turning)
+    const list=plain==='raspado'?[]:plain==='baixo'?crop():def?.locks?.length?[...def.locks]:waves(view,turning)
     for(const tail of def?.tails??[])for(const lock of tail.locks(0,0))list.push({...lock,pal:lock.pal??tail.pal})
     // Todo rabo leva uma amarra de couro onde os fios se juntam.
     if(/^(rabo|ametista)/.test(key))list.push(/^rabo/.test(key)?{ball:14,root:[0,-52,-106],pal:leather}:{ball:15,root:[0,-46,-84]})
@@ -31809,6 +31865,11 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         if(/^jade/.test(key))path=path.map(([x,y,z])=>[Math.abs(x)>62?Math.sign(x)*(62+(Math.abs(x)-62)*lerp(1,.66,smooth((y+50)/90))):x,y,z])
         if(/^leao/.test(key)&&lock.layer===4)path=path.map(([x,y,z],i)=>[x*(1+.06*i/last),y,z-24*smooth(i/last)])
         if(/^(solar|jade)/.test(key))path=path.map(([x,y,z])=>[x,y<-128?-128+(y+128)*.4:y,z])
+        // O repicado acompanha o crânio: sem pontas no alto e com os lados rentes.
+        if(/^lateral/.test(key))path=path.map(([x,y,z])=>{
+          const top=-112+Math.hypot(x,z+10)**2/170,low=smooth((y-4)/26),q=1-.2*low*smooth((Math.abs(x)-52)/22)
+          return [x*q,y<top?top+(y-top)*.1:y-9*low*(z<-40?0:1),z]
+        })
         // A barra não termina reta: cada mecha tem o seu comprimento.
         const a=path[last-1],b=path[last]
         const loose=/^leao/.test(key)&&lock.layer!==-1&&b[1]<45&&Math.abs(b[0])>30
@@ -31871,7 +31932,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const covers=list.filter(l=>l.path&&!l.pre&&l.path.some(p=>{const [x,y,z]=l.raw?p:fit(p);return y>66&&Math.abs(x)>44&&Math.abs(z+17)<42})).length>7
     if(/^repartido/.test(key))line.splice(0,line.findIndex(row=>row[0]>1.9),[0,-84],[.4,-82],[.65,-68],[.85,-46],[1.04,-28],[1.2,-20],[1.5,-12],[1.75,14])
     if(/^mechas/.test(key))line.splice(line.findIndex(row=>row[0]>.9),line.findIndex(row=>row[0]>2)-line.findIndex(row=>row[0]>.9),[1,-24],[1.16,-16],[1.3,-10],[1.46,-6],[1.66,0],[1.84,14],[1.98,44])
-    const out={m,parts,covers,wavy:/^mechas/.test(key),tied:parts.filter(p=>p?.tied).length>20,cap:!!cap,line,shaved,pal:tint}
+    const out={m,parts,covers,wavy:/^mechas/.test(key),tied:parts.filter(p=>p?.tied).length>20,cap:!!cap,line,shaved,fade:plain==='baixo',pal:tint}
     if(hairs.size>40)hairs.clear()
     m.line=line
     hairs.set(slot,out)
@@ -32015,7 +32076,11 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
           const grain=hash(Math.round(turn*90),Math.round(Y/16))-.5,v=light*.8+grain*.3
           // Raspado: a pele aparece por baixo de um pontilhado de fios curtos.
           ID[o]=9
-          if(cut.shaved)col=mix(skins[light>.46?0:light>.02?1:2],main[2],.4+.3*(hash(Math.round(turn*95),Math.round(Y*1.3))-.5))
+          if(cut.fade){
+            // Degradê: cabelo rente em cima, pele aparecendo junto da orelha e da nuca.
+            const rise=table(cut.line,turn)-Y,full=smooth((rise-6)/lerp(26,62,smooth((turn-.7)/.6))+.5*(hash(Math.round(turn*95),Math.round(Y*1.3))-.5))
+            col=mix(skins[light>.46?0:light>.02?1:2],main[light>.5?1:light>.1?2:3],lerp(.34,.96,full))
+          }else if(cut.shaved)col=mix(skins[light>.46?0:light>.02?1:2],main[2],.4+.3*(hash(Math.round(turn*95),Math.round(Y*1.3))-.5))
           else col=(cut.wavy?mild:main)[Math.min(3,(v>.62?2:3)-(Y<-78?1:0)-(Y<-96?1:0))]
         }else{
           // De perfil a sombra é uma cunha que desce da orelha até o queixo.
@@ -32336,11 +32401,151 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       out[i]=c[0];out[i+1]=c[1];out[i+2]=c[2]
     }
   }
+})();const fluxoMao=(function studioHand(){
+  const clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),lerp=(a,b,t)=>a+(b-a)*t
+  const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+  const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)}
+  // Linha quebrada com as quinas arredondadas: dedo dobrado tem juntas, não curva de mangueira.
+  function bend(points,round){
+    const out=[points[0]]
+    for(let i=1;i<points.length-1;i++){
+      const p=points[i],a=add(points[i-1],p,-1),b=add(points[i+1],p,-1),r=Math.min(round,Math.hypot(...a)*.48,Math.hypot(...b)*.48)
+      const from=add(p,unit(a),r),to=add(p,unit(b),r)
+      for(let k=0;k<=5;k++){
+        const t=k/5
+        out.push(p.map((v,j)=>(1-t)**2*from[j]+2*t*(1-t)*v+t*t*to[j]))
+      }
+    }
+    out.push(points[points.length-1])
+    return out
+  }
+  // Medidas em milésimos: x desce pelo braço, y vai para o polegar e z para as costas da mão.
+  const parts=[]
+  function tube(id,path,size,side,power=.72,caps=[true,true]){
+    const along=[0]
+    for(let i=1;i<path.length;i++)along.push(along[i-1]+Math.hypot(...add(path[i],path[i-1],-1)))
+    const total=along[along.length-1],rings=[]
+    const measure=t=>{
+      let i=1
+      while(i<size.length-1&&size[i][0]<t)i++
+      const a=size[i-1],b=size[i],u=clamp((t-a[0])/(b[0]-a[0])),q=u*u*(3-2*u)
+      return [lerp(a[1],b[1],q),lerp(a[2],b[2],q)]
+    }
+    path.forEach((p,i)=>{
+      const t=unit(add(path[Math.min(path.length-1,i+1)],path[Math.max(0,i-1)],-1))
+      const u=unit(add(side,t,-dot(side,t))),n=cross(t,u),[w,h]=measure(along[i]/total)
+      const close=(way)=>{
+        for(let k=1;k<=4;k++){
+          const a=Math.PI/2*(way<0?5-k:k)/4.15
+          rings.push([add(p,t,way*Math.sin(a)*Math.min(w,h)*.85),u,n,w*Math.cos(a),h*Math.cos(a)])
+        }
+      }
+      if(!i&&caps[0])close(-1)
+      rings.push([p,u,n,w,h])
+      if(i===path.length-1&&caps[1])close(1)
+    })
+    const around=20,v=[]
+    for(const [p,u,n,w,h] of rings)for(let k=0;k<around;k++){
+      const a=k/around*Math.PI*2,c=Math.cos(a),s=Math.sin(a)
+      v.push(add(add(p,u,w*Math.sign(c)*Math.abs(c)**power),n,h*Math.sign(s)*Math.abs(s)**power))
+    }
+    const rows=rings.length,at=(i,k)=>v[clamp(i,0,rows-1)*around+(k+around)%around]
+    const normals=v.map((p,j)=>{
+      const i=Math.floor(j/around),k=j%around
+      const q=unit(cross(add(at(i+1,k),at(i-1,k),-1),add(at(i,k+1),at(i,k-1),-1)))
+      return dot(q,add(p,rings[i][0],-1))<0?q.map(x=>-x):q
+    })
+    parts.push({id,v,normals,rows,around})
+  }
+  // Palma, do pulso até os nós dos dedos.
+  tube(1,[[-52,0,0],[-24,0,0],[0,0,1],[22,-1,2],[46,-2,4],[64,-2,5],[74,-2,5]],
+    [[0,32,32],[.22,30,28],[.42,32,25],[.6,38,24],[.78,42,23],[.92,42,20],[1,38,15]],[0,1,0],.8,[false,true])
+  // Indicador, médio, anelar e mínimo: nó, segunda junta e ponta dentro da palma.
+  const row=[[32,77,11.5,12.5],[10.5,81,11.7,13],[-11,77,11.3,12.4],[-31,69,10.2,11]]
+  row.forEach(([y,x,w,h],i)=>{
+    // O indicador fecha mais: de frente só se vê uma fresta no meio da dobra.
+    const k=i===3?.88:1,fold=i?30*k:26
+    tube(2+i,bend([[x-26,y*.94,12],[x,y,13],[x+5,y,-27*k],[x-fold,y*.97,-37*k],[x-fold-(i?3*k:0),y*.95,i?-12:-4]],9),
+      [[0,w*.9,h*.8],[.2,w,h],[.5,w*.98,h*.95],[.75,w*.94,h*.9],[1,w*.85,h*.8]],[0,1,0],.74)
+  })
+  // Polegar reto, por cima do indicador.
+  tube(6,bend([[-14,4,-2],[32,36,-25],[56,43,-42],[78,32,-52]],12),
+    [[0,11,10],[.22,17,15.5],[.42,15.5,14.5],[.66,12.5,12],[.8,13,11.5],[1,10.5,9.5]],[.1,.6,.8],.8)
+
+  let size=0,Z,ID,V,L,sheet
+  // axes: direção do braço, lado do polegar e costas da mão, nas coordenadas do corpo.
+  function draw(ctx,h,{axes,origin,view:[s,c],female,ramp,line,ink,tone}){
+    const m=ctx.getTransform(),px=Math.hypot(m.a,m.b)||1,ss=2,reach=h.e*.105,S=Math.max(8,Math.ceil(reach*2*px*ss)),k=S/(reach*2)
+    if(S*S>size){size=S*S;[Z,V,L]=Array.from({length:3},()=>new Float32Array(size));ID=new Uint8Array(size)}
+    Z.fill(-1e9,0,S*S);ID.fill(0,0,S*S)
+    const grow=h.e/1000*(female?.93:1.08)*k,slim=female?.92:1
+    // Da mão para a tela: horizontal, vertical e profundidade.
+    const turn=([x,y,z])=>{
+      // O pulso feminino começa na largura do antebraço e abre na palma.
+      const wide=female?slim*lerp(.88,1,clamp((x+6)/34)):1,w=[0,1,2].map(i=>axes[0][i]*x+(axes[1][i]*y+axes[2][i]*z)*wide)
+      return [w[0]*s-w[1]*c,-w[2],w[0]*c+w[1]*s]
+    }
+    for(const {id,v,normals,rows,around} of parts){
+      const p=v.map(q=>{const t=turn(q);return [S/2+origin[0]*k+t[0]*grow,S/2+origin[1]*k+t[1]*grow,t[2]]})
+      const light=normals.map(q=>{const t=unit(turn(q));return .7*t[2]-.43*t[0]-.58*t[1]})
+      for(let i=0;i<rows-1;i++)for(let j=0;j<around;j++){
+        const a=i*around+j,b=i*around+(j+1)%around
+        for(const [q,r,t] of [[a,b,a+around],[b,b+around,a+around]]){
+          const A=p[q],B=p[r],C=p[t],area=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1])
+          if(Math.abs(area)<1e-6)continue
+          const x0=Math.max(0,Math.ceil(Math.min(A[0],B[0],C[0]))),x1=Math.min(S-1,Math.floor(Math.max(A[0],B[0],C[0])))
+          const y0=Math.max(0,Math.ceil(Math.min(A[1],B[1],C[1]))),y1=Math.min(S-1,Math.floor(Math.max(A[1],B[1],C[1])))
+          for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+            const f=((B[0]-x)*(C[1]-y)-(C[0]-x)*(B[1]-y))/area,g=((C[0]-x)*(A[1]-y)-(A[0]-x)*(C[1]-y))/area,l=1-f-g
+            if(f<-1e-4||g<-1e-4||l<-1e-4)continue
+            const z=f*A[2]+g*B[2]+l*C[2],o=y*S+x
+            if(z>Z[o]){Z[o]=z;ID[o]=id;V[o]=f*light[q]+g*light[r]+l*light[t];L[o]=f*v[q][0]+g*v[r][0]+l*v[t][0]}
+          }
+        }
+      }
+    }
+    sheet??=document.createElement('canvas')
+    if(sheet.width!==S||sheet.height!==S)sheet.width=sheet.height=S
+    const g=sheet.getContext('2d'),image=g.createImageData(S,S),out=image.data
+    const thin=Math.max(1,Math.round(2.7*grow)),bold=Math.max(1,Math.round(3.4*grow)),cast=Math.round(7*grow),lean=Math.round(3*grow)
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+      const o=y*S+x,id=ID[o]
+      // O começo do pulso é do antebraço: ali a mão não pinta nem fecha o contorno.
+      if(!id||L[o]<-10)continue
+      let v=V[o]
+      // Sombra do polegar e dos dedos sobre o que está logo abaixo.
+      const up=o-cast*S-lean
+      if(up>=0&&ID[up]&&ID[up]!==id&&Z[up]>Z[o]+5)v=Math.min(v,id===1&&Z[up]>Z[o]+14?-.3:.1)
+      tone(out,o*4,ramp,v,1)
+      out[o*4+3]=255
+      let edge=0
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let r=1;r<=bold&&edge<2;r++){
+        const X=x+dx*r,Y=y+dy*r
+        if(X<0||Y<0||X>=S||Y>=S)break
+        const q=Y*S+X
+        if(!ID[q]){if(L[o]>6)edge=2;break}
+        if(r<=thin&&ID[q]!==id&&Z[q]<Z[o]-(id===1||ID[q]===1?8:id===6||ID[q]===6?2.4:.6)||r<=thin&&Z[q]<Z[o]-15)edge=1
+      }
+      if(edge){
+        const tint=edge>1?ink:line
+        for(let j=0;j<3;j++)out[o*4+j]=tint[j]
+      }
+    }
+    g.putImageData(image,0,0)
+    ctx.imageSmoothingEnabled=true
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(sheet,h.x-reach,h.y-reach,reach*2,reach*2)
+  }
+  return {draw}
 })();const fluxoDraw=(function fluxoRender(){
   const styles={
-    m:['silverHair','lateral','cortina','penteado','repartido','selvagem','trancado','dreads','leao','auroraM'],
+    m:['silverHair','lateral','cortina','penteado','repartido','selvagem','trancado','dreads','leao','auroraM','baixo','raspado','moicano'],
     f:['longo','franja','ondulado','chanel','rabo','luna','ametista','solar','jade','cometa']
   }
+  // A conta guarda a posição na lista, então corte novo entra no fim. De 5 a 9 são
+  // os da loja. 2, 3 e 4 masculinos saíram da criação e ficam só para quem já usa.
+  const retired=(body,i)=>body==='m'&&i>1&&i<5
   const valid=(v,otherwise)=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)?v.toLowerCase():otherwise
   const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
   const mix=(c,k)=>rgb(c).map(x=>Math.round(k<0?x*(1+k):x+(255-x)*k))
@@ -32348,7 +32553,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   function profile(v){
     const owned=new Set(Array.isArray(v.owned)?v.owned:[])
     const body=v.body==='f'?'f':'m',list=styles[body]
-    const allowed=i=>i<5||owned.has('hair:'+i)
+    const allowed=i=>i<5||i>9||owned.has('hair:'+i)
     const style=Number.isInteger(v.style)&&list[v.style]&&allowed(v.style)?v.style:0
     const hair=valid(v.hair,'#e4e8f7'),eyes=valid(v.eyes,'#8553b5'),skin=valid(v.skin,'#ffdbb5')
     const tint='avatar'+hair.slice(1)
@@ -32362,7 +32567,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const ramp=[-.56,-.31,-.11,.07].map(k=>mix(skin,k))
     // Cores da cabeça do provador.
     const look={skin,eyes,brow:tone(hair,-.62),ramp:[.50,0,-.22,-.55].map(k=>tone(hair,k))}
-    return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>allowed(i)),
+    return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>allowed(i)&&(i===style||!retired(body,i))),
       hair:$g[list[style]]+'~'+tint,skin:v.outfit==='sombrio'&&owned.has('skin:sombrio')?'sombrio':'none'}
   }
   let current
@@ -32418,67 +32623,22 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       const reach=S(shoulder,[.03,side*Math.sin(open),-Math.cos(open)],long+short-.008)
       const arm=bend('arm','forearm',reach,[-1,0,0],long,short),fist=limb('fist')
       fist.start=arm.end
-      fist.end=S(arm.end,yA(S(arm.end,arm.joint,-1)),.09)
+      const down=yA(S(arm.end,arm.joint,-1)),turn=.44
+      fist.end=S(arm.end,down,.09)
+      const square=v=>yA(S(v,down,-v.reduce((n,x,i)=>n+x*down[i],0)))
+      grips[side]={half:down.map(v=>v*.045),axes:[down,square([Math.cos(turn),-side*Math.sin(turn),0]),square([Math.sin(turn),side*Math.cos(turn),0])]}
     }
     return model
   }
-  // Punho fechado com o polegar reto sobre os dedos. O eixo X segue
-  // o antebraço e o pulso não leva traço, para não parecer luva. O polegar
-  // aponta para a frente do corpo e desliza sobre o punho conforme o giro.
-  let view=[0,1],stage=null
+  // Punho fechado: a mão segue o antebraço, com o polegar para a frente do corpo
+  // e as costas da mão para fora, um pouco viradas para quem olha.
+  let view=[0,1],stage=null,grips={}
   function closed(ctx,h){
-    const skin=current.hands,unit=h.e/1000*(current.body==='f'?.86:.98),edge=Math.max(6,.85/unit)
-    const [s,c]=view,out=-h.side,inward=c>-1e-6?h.side:-h.side,shape=d=>new Path2D(d)
-    const side=(s*.95+out*c*.3)*inward,near=c*.95-out*s*.3
-    const y=side*(near>0?27:33)
-    ctx.save()
-    ctx.translate(h.x,h.y)
-    ctx.rotate(h.ang)
-    ctx.scale(unit*(.8+.2*h.k),unit*.95*-inward)
-    ctx.lineCap=ctx.lineJoin='round'
-    const hand=shape('M-76 -24L-60 -24Q-40 -25 -20 -37Q4 -49 30 -48Q50 -46 51 -28Q66 -27 66 -9Q73 3 64 14Q66 30 50 37Q34 46 14 42Q-8 41 -22 32Q-40 25 -60 24L-76 24Z')
-    const thumb=new Path2D(`M-40 ${y*.5-14}Q-16 ${y-17} 4 ${y-16}Q14 ${y-12} 24 ${y-14}Q44 ${y-15} 53 ${y-7}Q57 ${y} 53 ${y+7}Q44 ${y+15} 24 ${y+13}Q14 ${y+12} 4 ${y+16}Q-16 ${y+17} -40 ${y*.5+14}Z`)
-    const wrist=new Path2D()
-    wrist.rect(-64,-90,260,180)
-    function finger(){
-      // O traço começa depois da base, que se funde com a palma.
-      ctx.save()
-      ctx.beginPath();ctx.rect(-16,-90,200,180);ctx.clip()
-      ctx.strokeStyle=skin.line
-      ctx.lineWidth=edge*2
-      ctx.stroke(thumb)
-      ctx.restore()
-      ctx.fillStyle=skin.open
-      ctx.fill(thumb)
-      if(near<.25)return
-      ctx.strokeStyle=skin.line
-      ctx.lineWidth=edge*.5
-      ctx.beginPath();ctx.moveTo(12,y-7);ctx.quadraticCurveTo(15,y,12,y+7);ctx.stroke()
-    }
-    ctx.save()
-    ctx.clip(wrist)
-    ctx.strokeStyle='rgb(37,24,43)'
-    ctx.lineWidth=edge*2
-    ctx.stroke(hand)
-    if(near>-.35)ctx.stroke(thumb)
-    ctx.restore()
-    if(near<=0&&near>-.35)finger()
-    ctx.fillStyle=skin.open
-    ctx.fill(hand)
-    ctx.save()
-    ctx.clip(hand)
-    ctx.globalAlpha*=.5
-    ctx.fillStyle=skin.shade
-    ctx.fill(shape('M4 50Q8 20 24 10Q46 2 80 -2V56H4Z'))
-    ctx.globalAlpha/=.5
-    ctx.strokeStyle=skin.line
-    ctx.lineWidth=edge*.7
-    // Dedos dobrados e, do lado da palma, a prega onde as pontas encostam.
-    for(const d of ['M51 -28Q36 -28 18 -22','M66 -9Q44 -8 20 -3','M64 14Q44 14 22 17'])ctx.stroke(shape(d))
-    if(c>=0&&out*s>-.3)ctx.stroke(shape('M8 40Q20 33 19 20Q27 10 21 -3'))
-    ctx.restore()
-    if(near>0)finger()
-    ctx.restore()
+    const grip=grips[h.side]
+    if(!grip)return
+    const {axes,half}=grip,[s,c]=view
+    fluxoMao.draw(ctx,h,{axes,view,origin:[(half[1]*c-half[0]*s)*h.e,half[2]*h.e],female:current.body==='f',
+      ramp:current.ramp,line:current.hands.seam,ink:[37,24,43],tone:fluxoCorpo.tone})
   }
   // Contorno único da silhueta: nanquim por dentro e um fio claro por fora.
   let layer,stencil,spare
@@ -32531,7 +32691,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     ctx.save()
     // A pele do corpo clareia um passo para casar com a do rosto.
     current={...p,ramp:[[1.33,.94,.64],[1.02,.79,.56],[1,.97,.96],[1.02,1.02,1.02]].map(k=>rgb(p.look.skin).map((v,i)=>Math.min(255,Math.round(v*k[i]))))}
-    current.hands={...p.hands,open:tone(p.look.skin,-.02),shade:'rgb('+current.ramp[1]+')'}
+    current.hands={...p.hands,seam:rgb(p.look.skin).map((v,i)=>Math.round(v*[.43,.25,.22][i]))}
     stage=null
     globalThis.fluxoHead=(target,c,s,key,glow,female)=>{
       const shape=globalThis.fluxoBody

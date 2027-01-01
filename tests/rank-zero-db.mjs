@@ -12,6 +12,15 @@ const a={name:'Kira',body:'f',skin:'#ffccaa',hair:'#ededed',eyes:'#8553b5',style
 await login(1)
 assert.equal((await rpc('save',a)).crystal,0)
 await assert.rejects(rpc('save',{...a,style:8}))
+// Os cortes livres novos (10 a 12) só existem no corpo masculino.
+for(const style of [10,11,12]){
+  assert.equal((await rpc('save',{...a,body:'m',style})).avatar.style,style)
+  await assert.rejects(rpc('save',{...a,style}))
+}
+for(const style of [13,99,-1])await assert.rejects(rpc('save',{...a,body:'m',style}))
+await assert.rejects(rpc('save',{...a,body:'m',style:9}))
+await assert.rejects(rpc('buy',{item:'hair:10'}))
+await rpc('save',a)
 await assert.rejects(rpc('buy',{item:'hair:8'}))
 await assert.rejects(db.exec('update public.rank_zero_players set crystal=1000'))
 await db.exec('reset role;update public.rank_zero_players set crystal=320;set role authenticated;')
