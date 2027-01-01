@@ -28,6 +28,24 @@ create table if not exists public.rank_zero_receipts (
 alter table public.rank_zero_ledger enable row level security;
 alter table public.rank_zero_receipts enable row level security;
 revoke all on public.rank_zero_ledger,public.rank_zero_receipts from public,anon,authenticated;
+create or replace function public.rank_zero_expand_vault(kind text,stage integer)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ p public.rank_zero_players;
+ prefix text:='vault:'||kind||':';
+begin
+ select * into strict p from public.rank_zero_players where player_id=auth.uid() for update;
+ if kind is null or kind not in ('items','gold') or stage is distinct from
+   (select 1+count(*) from unnest(p.owned) t where starts_with(t,prefix))
+   or p.crystal<50 or (prefix||stage::text)=any(p.owned)
+ then raise exception 'Expansão indisponível';end if;
+ update public.rank_zero_players set crystal=crystal-50,
+   owned=array_append(owned,prefix||stage::text),updated_at=now()
+ where player_id=p.player_id returning * into p;
+ return jsonb_build_object('owned',p.owned,'crystal',p.crystal);
+end $$;
+revoke all on function public.rank_zero_expand_vault(text,integer) from public,anon;
+grant execute on function public.rank_zero_expand_vault(text,integer) to authenticated;
 create or replace function public.rank_zero_validate(uid uuid,before_doc jsonb,doc jsonb)
 returns void language plpgsql set search_path='' as $$
 declare
@@ -36,6 +54,8 @@ declare
  hero jsonb:=(doc->>slot)::jsonb;
  events jsonb:=coalesce((doc->>'rank-zero:events')::jsonb,'[]');
  farm constant jsonb:='[[2,2,6,3,3,2],[3,2,7,4,4,2],[4,3,8,4,4,3],[5,3,9,4,4,3],[3,2,7,4,4,2],[4,3,8,4,4,3],[6,3,9,4,4,3],[2,2,7,3,3,2],[5,3,8,4,4,3],[6,3,9,4,4,3],[5,3,8,4,4,3],[5,3,9,4,4,3],[1,1,4,2,2,1],[1,2,5,2,2,2],[1,1,4,2,2,1],[1,2,5,2,2,2],[1,1,4,2,2,1],[1,2,5,2,2,2],[2,2,6,3,3,2],[2,2,6,3,3,2],[2,2,6,3,3,2],[3,2,7,4,4,2],[4,2,7,4,4,2],[5,3,8,4,4,3],[6,3,9,5,5,3],[6,3,9,4,4,3],[6,3,9,5,5,3],[1,2,5,2,2,2],[1,2,5,3,3,2],[1,2,5,2,2,2],[1,2,5,2,2,2],[7,3,10,5,5,3],[8,3,10,5,5,3],[9,4,11,6,6,4],[9,4,12,6,6,4],[11,4,12,6,6,4],[12,4,13,7,7,4],[13,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[12,5,14,7,7,5],[15,5,14,7,7,5],[7,3,10,5,5,3],[7,3,10,5,5,3],[8,4,11,5,5,4],[9,4,12,6,6,4],[10,4,12,6,6,4],[11,4,13,6,6,4],[12,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[12,4,13,7,7,4],[14,5,14,7,7,5],[7,3,10,5,5,3],[8,4,11,5,5,4],[9,4,11,6,6,4],[10,4,12,6,6,4],[11,4,13,6,6,4],[12,5,14,7,7,5],[13,5,14,7,7,5],[14,5,14,7,7,5],[14,5,14,7,7,5],[8,3,10,5,5,3],[10,4,12,6,6,4],[10,4,12,6,6,4],[13,5,14,7,7,5],[7,3,10,5,5,3],[10,4,12,6,6,4],[10,4,12,6,6,4],[13,5,14,7,7,5],[11,4,13,6,6,4],[14,5,14,7,7,5],[11,4,13,7,7,4],[15,5,14,7,7,5]]';
+ vault jsonb:=coalesce(prior->'vault','{}');
+ amount int; stored int; slots bigint; ceiling_gold bigint;
  money bigint:=coalesce((prior->>'gold')::bigint,0);
  xp bigint:=coalesce((prior->>'xp')::bigint,0);
  lvl int:=coalesce((prior->>'level')::int,1);
@@ -147,6 +167,26 @@ begin
      money:=money+reward;
      xp:=xp+case when kind='rift' then (array[240,2640,6480,10920,15960,21600])[idx]
        else floor((array[150,1650,4050,6825,9975,13500])[idx]*(1+least(.5::float8,greatest(0::float8,(reward-base)::float8/base)*.5))+.5)::int end;
+   when 'vault' then
+     if slots is null then
+       select 10*(1+count(*) filter(where starts_with(t,'vault:items:'))),
+              1000*(1+count(*) filter(where starts_with(t,'vault:gold:')))
+         into slots,ceiling_gold from public.rank_zero_players p cross join lateral unnest(p.owned) t where p.player_id=uid;
+     end if;
+     if tag is null or tag !~ '^[a-zA-Z][a-zA-Z0-9]*$|^relic_[[:alpha:] -]+$'
+       or tag in ('constructor','prototype') or length(tag)>64
+       or jsonb_typeof(ev->3) is distinct from 'number' or ev->>3 !~ '^-?[0-9]{1,9}$'
+     then raise exception 'RZ_ECONOMY';end if;
+     amount:=(ev->>3)::int;
+     stored:=coalesce((vault->>tag)::int,0)+amount;
+     if amount=0 or stored<0 then raise exception 'RZ_ECONOMY';end if;
+     vault:=case when stored=0 then vault-tag else jsonb_set(vault,array[tag],to_jsonb(stored)) end;
+     if tag='gold' then
+       money:=money-amount;
+       if stored>ceiling_gold or money<0 then raise exception 'RZ_ECONOMY';end if;
+     elsif (select sum(value::int) from jsonb_each_text(vault-'gold'))>slots then
+       raise exception 'RZ_ECONOMY';
+     end if;
    when 'death' then
      -- O valor perdido precisa coincidir com o saldo calculado no servidor.
      if tag is distinct from money::text then raise exception 'RZ_ECONOMY';end if;
@@ -175,6 +215,7 @@ begin
  if prior is not null and prior->'rzMundo' is null and wins>0 and hero->'completed' ? 'portal1' and not (completed ? 'portal1') then
    completed:=completed||'["portal1"]'::jsonb;
  end if;
+ if vault is distinct from coalesce(hero->'vault','{}') then raise exception 'RZ_ECONOMY';end if;
  if hero->>'portalRank' is not null and coalesce(array_position(array['E','D','C','B','A','S'],hero->>'portalRank'),99)>
     (select count(*) from unnest(array[0,2,5,9,14,21]) threshold where threshold<=wins)
  then raise exception 'RZ_ECONOMY';end if;

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {commit,local,withJourney,cloud} from './profile';
+import {commit,local,withJourney,cloud,expandVault} from './profile';
 
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
 function bridge(config) {
@@ -19,6 +19,17 @@ function bridge(config) {
   });
   Object.defineProperty(window,'localStorage',{value:storage});
   window.fluxoAvatar=config.avatar;
+  if(!config.preview)window.rzVaultBuy=(kind,level)=>new Promise((resolve,reject)=>{
+    const token=config.boot+'-'+Date.now()+'-'+Math.random();
+    const done=e=>{
+      if(e.source!==parent||e.data?.type!=='vault-result'||e.data.token!==token)return;
+      clearTimeout(timer);window.removeEventListener('message',done);
+      e.data.result?resolve(e.data.result):reject();
+    };
+    const timer=setTimeout(()=>{window.removeEventListener('message',done);reject()},30000);
+    window.addEventListener('message',done);
+    send('rz-vault',{kind,level,token});
+  });
   if(!config.preview)window.rzSession=reason=>{
     if(window.rzJ?.ready())window.rzJ.save();
     sync();queueMicrotask(()=>send(reason==='bed'?'rz-bed':'rz-exited','exit'));
@@ -53,7 +64,7 @@ function bridge(config) {
   });
 }
 
-export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit}){
+export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit,onVault}){
   const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
   const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[error,fail]=useState('');
@@ -98,6 +109,14 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         if(q.next)ask(q.next);
       }
       if(type==='rz-heads'&&preview)onHeads?.(data);
+      if(type==='rz-vault'&&!preview&&!leaving&&data){
+        const reply=result=>e.source.postMessage({type:'vault-result',token:data.token,result},'*');
+        if(!saved||!['gold','items'].includes(data.kind)||!Number.isSafeInteger(data.level))return reply(null);
+        expandVault(id,data.kind,data.level).then(result=>{
+          initial.current={...initial.current,crystal:result.crystal,owned:[...new Set([...initial.current.owned,...result.owned])]};
+          onVault?.(result);reply(result);
+        }).catch(()=>reply(null));
+      }
       if(type==='rz-save'&&!preview){
         if(leaving)return;
         try{if(session)session.write(data);else commit(id,{...local(id),storage:data});saved=true;fail('')}

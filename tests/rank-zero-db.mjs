@@ -121,6 +121,17 @@ assert.match((await claim(['death',47],{gold:1},weapon.data)).error.message,/RZ_
 const down=await claim(['death',47],{gold:0,potions:0,tonics:0,elixirs:0,backToBed:true},weapon.data)
 assert.equal(balance(down.data),0)
 assert.deepEqual(JSON.parse(down.data.storage[key]).weapons,['bow'])
+const expand=async(k,n)=>(await db.query('select public.rank_zero_expand_vault($1,$2) as r',[k,n])).rows[0].r
+assert.match((await claim(['vault','gold',-1],{gold:1},down.data)).error.message,/RZ_ECONOMY/)
+assert.match((await claim(['vault','potions',11],{vault:{potions:11}},down.data)).error.message,/RZ_ECONOMY/)
+assert.equal((await expand('items',1)).crystal,190)
+await assert.rejects(expand('items',1))
+await assert.rejects(expand('gold',2))
+assert.equal((await expand('gold',1)).crystal,140)
+const bagged=await claim(['vault','potions',11],{vault:{potions:11}},down.data)
+assert.equal(balance(bagged.data),0)
+const returned=await claim(['vault','potions',-11],{vault:{},potions:11},bagged.data)
+assert.equal(JSON.parse(returned.data.storage[key]).potions,11)
 await login(2)
 await assert.rejects(first.download(id))
 assert.deepEqual((await third.download(uid(2))).storage,{})
@@ -143,6 +154,15 @@ await db.exec('reset role')
 await db.exec(readFileSync('supabase/migrate_rank_zero_levels.sql','utf8'))
 const validate=(old,next,events)=>db.query('select public.rank_zero_validate($1,$2,$3)',[uid(2),JSON.stringify({[key]:JSON.stringify(old)}),JSON.stringify({[key]:JSON.stringify(next),'rank-zero:events':JSON.stringify(events)})])
 let n=4
+const pack={level:3,xp:0,gold:1400,potions:5,materials:{wolfFang:5},victories:0,completed:['couro']}
+const safe={...pack,gold:400,potions:0,materials:{wolfFang:0},vault:{gold:1000,potions:5,wolfFang:5}}
+await assert.rejects(validate(pack,{...pack,gold:399,vault:{gold:1001}},[[5,'vault','gold',1001]]),/RZ_ECONOMY/)
+await assert.rejects(validate(pack,{...safe,gold:1400},[[5,'vault','gold',1000],[6,'vault','potions',5],[7,'vault','wolfFang',5]]),/RZ_ECONOMY/)
+await validate(pack,safe,[[++n,'vault','gold',1000],[++n,'vault','potions',5],[++n,'vault','wolfFang',5]])
+const home={...safe,gold:0,backToBed:true}
+await validate(safe,home,[[++n,'death',400]])
+await validate(home,{...pack,gold:1000,vault:{}},[[++n,'vault','gold',-1000],[++n,'vault','potions',-5],[++n,'vault','wolfFang',-5]])
+console.log('Cofre OK · lotação, morte e retirada')
 for(const [level,cost] of [[3,1000],[4,2000],[5,3500],[6,5500],[7,8000],[8,11000],[9,14000],[10,17100]]){
   const prev={level,xp:cost-4,gold:51,victories:0,completed:['couro']}
   const event=[[++n,'crab']]

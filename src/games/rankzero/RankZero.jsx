@@ -88,7 +88,7 @@ function Hub({id,page}){
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} players={players} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k);
  const view=!!station;
  const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};

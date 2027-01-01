@@ -82,3 +82,17 @@ export const cloud=supabase?progressClient({rpc:async(name,args)=>{
   const {data,error}=await supabase.rpc(name,args);
   return {data,error};
 },local,commit}):null;
+
+export async function expandVault(id,kind,level){
+  if(!id||!['gold','items'].includes(kind)||!Number.isSafeInteger(level)||level<1)throw Error('Expansão inválida');
+  if(supabase){
+    const {data,error}=await supabase.rpc('rank_zero_expand_vault',{kind,stage:level});
+    if(error)throw error;
+    return data;
+  }
+  const s=local(id),p=s.demo,prefix='vault:'+kind+':';
+  if(!p||p.crystal<50||p.owned.filter(v=>v.startsWith(prefix)).length!==level-1)throw Error('Compra indisponível');
+  p.crystal-=50;p.owned.push(prefix+level);
+  commit(id,s);
+  return {owned:p.owned,crystal:p.crystal};
+}
