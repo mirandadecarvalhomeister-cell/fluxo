@@ -36,6 +36,11 @@ function bridge(config) {
       if(window.rzJ?.ready())window.rzJ.save();
       sync();queueMicrotask(()=>send('rz-exited'));
     }
+    if(config.preview&&e.data?.type==='heads'){
+      const c=document.createElement('canvas');
+      c.width=c.height=144;
+      send('rz-heads',e.data.heads.map(head=>{window.fluxoPreview(c,head,.35,true);return c.toDataURL()}));
+    }
     if(config.preview&&e.data?.type==='preview'){
       if(!sheet){sheet=document.createElement('canvas');sheet.width=720;sheet.height=840}
       window.fluxoPreview(sheet,e.data.avatar,e.data.dir,e.data.close);
@@ -44,7 +49,7 @@ function bridge(config) {
   });
 }
 
-export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,onTurn,onExit}){
+export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit}){
   const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
   const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[error,fail]=useState('');
@@ -88,6 +93,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         q.busy=false;
         if(q.next)ask(q.next);
       }
+      if(type==='rz-heads'&&preview)onHeads?.(data);
       if(type==='rz-save'&&!preview){
         if(leaving)return;
         try{if(session)session.write(data);else commit(id,{...local(id),storage:data});saved=true;fail('')}
@@ -124,6 +130,10 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
   useEffect(()=>{
     if(ready&&preview)ask({avatar,dir,close});
   },[avatar,dir,ready,close,preview]);
+  const faces=JSON.stringify(heads||[]);
+  useEffect(()=>{
+    if(ready&&preview)ref.current.contentWindow.postMessage({type:'heads',heads:JSON.parse(faces)},'*');
+  },[faces,ready,preview]);
   return <div className={preview?'rz-preview':'rz-play'}>
     {source&&<iframe ref={ref} title={preview?'Motor de prévia':'Rank Zero'} sandbox="allow-scripts allow-pointer-lock" srcDoc={source} tabIndex={preview?-1:0}/>}
     {preview&&<canvas ref={board} width="720" height="840" hidden={!drawn} tabIndex={0} role="img" aria-label="Prévia do seu personagem. Arraste ou use as setas para girar." {...turn}/>}

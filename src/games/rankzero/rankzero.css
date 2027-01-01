@@ -127,3 +127,88 @@
 .rz-story h2{text-wrap:balance}
 .rz-story blockquote{margin:18px 0 30px;padding:22px 5%;border-block:1px solid #956e4266;text-align:center;color:var(--gold);font:italic clamp(20px,2vw,26px)/1.5 Georgia,serif;text-wrap:balance}
 .rz-story>div p:last-child{margin-bottom:0}
+
+/* Criação de personagem: bronze envelhecido, jade e recorte da Bússola do Eclipse. */
+.rz-atelier{--bronze:linear-gradient(140deg,#ae6942,#ffd89e 28%,#955533 48%,#efaf72 81%,#654028);--cut:polygon(24px 0,calc(100% - 24px) 0,100% 24px,100% calc(100% - 24px),calc(100% - 24px) 100%,24px 100%,0 calc(100% - 24px),0 24px);background:radial-gradient(ellipse at 30% 40%,#0c2c32b8,#061319ed 72%),url(/rank-zero/vale.png) center/cover fixed #061319}
+.rz-atelier .rz-station{padding:22px 0 18px;position:relative;border-bottom:1px solid #c99a5f66}
+.rz-atelier .rz-station:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;transform:rotate(45deg);background:#8df2de;border:2px solid #b9834f;box-shadow:0 0 12px #7bf7e1}
+.rz-atelier .rz-station strong{font:600 21px/1.2 Georgia,serif;color:#fff3d5}
+.rz-atelier .rz-station small{display:block;font:600 11px/1.5 system-ui;letter-spacing:.26em;text-transform:uppercase;color:var(--aqua)}
+.rz-atelier .rz-editor{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:30px;margin-top:30px;align-items:start}
+.rz-stage,.rz-page.rz-atelier .rz-editor>:is(form,article){position:relative;isolation:isolate;background:none;border:0;border-radius:0}
+.rz-stage:before,.rz-stage:after,.rz-atelier .rz-editor>:is(form,article):before,.rz-atelier .rz-editor>:is(form,article):after{content:"";position:absolute;inset:0;z-index:-2;clip-path:var(--cut);background:var(--bronze)}
+.rz-stage:after,.rz-atelier .rz-editor>:is(form,article):after{inset:2px;z-index:-1;background:linear-gradient(155deg,#17363af7,#0b1b21fa 46%,#102a2ffa)}
+.rz-stage:after{background:radial-gradient(ellipse at 50% 42%,#1d5356,#0c2228 58%,#081519)}
+.rz-stage{height:min(68vh,620px);min-height:430px}
+.rz-stage .rz-preview{position:absolute;inset:14px 14px 50px;height:auto;background:none;border:0;border-radius:0;z-index:1}
+.rz-stage .rz-preview canvas{height:100%;object-position:bottom}
+.rz-corners svg{position:absolute;width:58px;height:58px;top:5px;left:5px;fill:none;pointer-events:none;z-index:2}
+.rz-corners svg:nth-child(2){left:auto;right:5px;transform:scaleX(-1)}
+.rz-corners svg:nth-child(3){top:auto;bottom:5px;transform:scaleY(-1)}
+.rz-corners svg:nth-child(4){top:auto;left:auto;right:5px;bottom:5px;transform:scale(-1)}
+.rz-corners .metal{stroke:#dba867;stroke-width:1.6}
+.rz-corners .thin,.rz-corners .leaf{stroke:#b5804d;stroke-width:1.1}
+.rz-corners .gem{fill:#1c7f78;stroke:#ffdf9f;stroke-width:1.4}
+.rz-portal{overflow:hidden;position:absolute;left:50%;top:44%;height:82%;max-width:94%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center}
+.rz-portal svg{grid-area:1/1;width:100%;height:100%;min-height:0}
+.rz-portal .ring{fill:none;stroke:url(#rz-bronze);stroke-width:1.8}
+.rz-portal .outer{stroke-width:2.6}
+.rz-portal .ticks{fill:none;stroke:#7fe8d28c;stroke-width:12;stroke-dasharray:1.4 7.134}
+.rz-portal .ray{fill:#7fe8d238;stroke:#7fe8d266;stroke-width:.7}
+.rz-portal text{fill:#ffe0a0;font:700 17px Georgia,serif;text-anchor:middle}
+.rz-portal .star{fill:#d49f60}
+.rz-portal .rz-orbit{will-change:transform;animation:rz-orbit 120s linear infinite}
+@keyframes rz-orbit{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.rz-portal .rz-orbit{animation:none}}
+.rz-dais{position:absolute;left:50%;bottom:45px;width:min(62%,330px);height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#071a1f 30%,#14484b 64%,#0c2429);border:2px solid #c9935b;box-shadow:0 0 0 5px #0b2026,0 0 0 6px #8f6039,0 7px 20px 5px #03090ccc,0 0 34px #4be0ca55}
+.rz-plate{position:absolute;z-index:3;left:50%;bottom:-15px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;min-width:min(260px,78%);max-width:90%;padding:8px 26px 9px;text-align:center;background:var(--bronze);clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,15px 100%,0 50%)}
+.rz-plate:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#173f43,#08191e);clip-path:inherit}
+.rz-plate strong{display:block;font:600 19px/1.2 Georgia,serif;color:#fff4dc;overflow-wrap:anywhere}
+.rz-page .rz-plate small{display:block;font-size:11px;line-height:1.4;letter-spacing:.07em;color:var(--aqua)}
+.rz-plate i{font-style:normal;font-size:10px;color:#ffd58e}
+.rz-turn{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:32px}
+.rz-atelier .rz-turn button,.rz-atelier .rz-gold{display:flex;align-items:center;justify-content:center;text-align:center}
+.rz-atelier .rz-turn button{color:#ffdfa5;border:1px solid #e7bc73;background:linear-gradient(#26474a,#10252b);box-shadow:0 0 0 2px #39271c,inset 0 0 0 3px #ffffff0a;border-radius:3px;min-height:42px;padding:8px 20px}
+.rz-atelier .rz-turn button[aria-label]{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;background:radial-gradient(circle at 42% 21%,#3e5650,#142c30 64%,#0d181b)}
+.rz-atelier .rz-turn button:hover{background:#216257;color:#fff5b8}
+.rz-page.rz-atelier .rz-editor>:is(form,article){padding:34px 38px 36px}
+.rz-atelier .rz-editor :is(form,article)>small{color:var(--aqua);font-size:11px;letter-spacing:.2em}
+.rz-atelier .rz-editor h2{margin:6px 0 20px;font-size:clamp(29px,3vw,40px);line-height:1.1;color:#ffe9bd}
+.rz-atelier .rz-editor form>label{font:600 16px Georgia,serif;color:#ffdfa5}
+.rz-atelier .rz-editor form>label input{margin-top:8px;height:48px;padding:0 16px;font:17px system-ui;color:#fff6e0;background:#07171ccc;border:1px solid #a87b4b;border-radius:3px;box-shadow:inset 0 2px 8px #0007}
+.rz-atelier .rz-editor form>label input::placeholder{color:#9db5b2}
+.rz-atelier :is(button,input):focus-visible{outline:2px solid #8df2de;outline-offset:3px}
+.rz-atelier fieldset{margin:20px 0 0}
+.rz-atelier legend{display:flex;align-items:center;gap:10px;width:100%;padding:0;margin-bottom:12px;font:600 16px Georgia,serif;color:#ffdfa5}
+.rz-atelier legend:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:#5fd8c4;outline:1px solid #e0ac6b;outline-offset:2px;margin-left:4px}
+.rz-atelier legend:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c08e5a99,transparent)}
+.rz-gems{display:flex;flex-wrap:wrap;gap:16px;padding:4px}
+.rz-page.rz-atelier .rz-gems button{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffffff8c,transparent 38%),radial-gradient(circle,transparent 52%,#0000003d),var(--gem);box-shadow:0 0 0 2px #0a1c21,0 0 0 3px #9b6f45;outline-offset:6px;transition:transform .15s}
+.rz-page.rz-atelier .rz-gems button:hover{transform:scale(1.08)}
+.rz-page.rz-atelier .rz-gems button[aria-pressed=true]{outline:0;box-shadow:0 0 0 3px #0a1c21,0 0 0 5px #ffdb93,0 0 16px 5px #6ff0da70}
+.rz-page.rz-atelier .rz-gems button[aria-pressed=true]:focus-visible{outline:2px solid #8df2de}
+.rz-bodies{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rz-cuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px}
+.rz-page.rz-atelier .rz-portrait{display:grid;justify-items:center;align-content:start;text-align:center;line-height:1.25;gap:4px;padding:8px 4px;font-size:13px;color:#dfe9e2;background:linear-gradient(#173237,#0b1e23);border:1px solid #6f5b43;border-radius:3px}
+.rz-portrait span{display:block;width:66px;height:66px}
+.rz-portrait img{display:block;width:100%;height:100%;object-fit:contain}
+.rz-page.rz-atelier .rz-bodies .rz-portrait{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:12px;font-size:15px}
+.rz-page.rz-atelier .rz-bodies .rz-portrait span{width:54px;height:54px}
+.rz-page.rz-atelier .rz-portrait:hover{border-color:#e0ac6b}
+.rz-page.rz-atelier .rz-portrait[aria-pressed=true]{color:#fff0c8;border-color:#ffdb93;background:linear-gradient(#25585a,#103036);box-shadow:inset 0 0 0 2px #0a1c21,inset 0 0 0 3px #c9935b,0 0 14px #58dfca40}
+.rz-page.rz-atelier .rz-editor .rz-gold{width:100%;margin-top:4px;padding:15px 24px;border:0;border-radius:0;font-size:17px;color:#182125;background:linear-gradient(165deg,#fff0bb,#e5b563);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.rz-page.rz-atelier .rz-editor .rz-gold:hover:enabled{background:#ffedb7}
+.rz-page.rz-atelier .rz-editor .rz-gold:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #14564f}
+.rz-page.rz-atelier .rz-item{border-color:#6f5b43;border-radius:3px;background:linear-gradient(#173237,#0b1e23)}
+.rz-page.rz-atelier .rz-item[aria-pressed=true]{border-color:#ffdb93;background:linear-gradient(#25585a,#103036)}
+.rz-item span{display:flex;align-items:center;gap:10px}
+.rz-page.rz-atelier .rz-item img{width:48px;height:48px;background:none}
+@media(max-width:860px){
+.rz-atelier{background-attachment:scroll}
+.rz-atelier .rz-editor{grid-template-columns:minmax(0,1fr);gap:26px;margin-top:20px}
+.rz-stage{height:clamp(370px,54vh,460px)}
+.rz-page.rz-atelier .rz-bodies .rz-portrait{gap:4px;font-size:14px}
+.rz-atelier .rz-editor aside{position:static}
+.rz-page.rz-atelier .rz-editor>:is(form,article){padding:30px 20px 28px}
+.rz-corners svg{width:44px;height:44px}
+}
