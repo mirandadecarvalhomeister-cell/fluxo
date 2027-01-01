@@ -13,7 +13,7 @@ const root='#jogos/rank-zero';
 const tabs=[['','O jogo'],['historias','História'],['bestiario','Bestiário'],['dev','Diário dev'],['apoio','Apoiador']];
 const skins=[['ffe0c8','Porcelana'],['ffccaa','Pêssego'],['e8a97b','Mel'],['c88257','Âmbar'],['955838','Canela'],['613720','Café']];
 const irises=[['8553b5','Violeta'],['27749e','Azul'],['339677','Jade'],['7c4838','Castanho'],['e8af40','Dourado'],['b83149','Rubi']];
-const dyes=[['e4e8f7','Prata'],['272734','Ônix'],['774334','Castanho'],['b88149','Cobre'],['e8c371','Loiro'],['b34453','Carmim'],['46898c','Petróleo']];
+const dyes=[['e4e8f7','Prata'],['272734','Ônix'],['774334','Castanho'],['b88149','Cobre'],['e8c371','Loiro'],['b34453','Carmim'],['46898c','Petróleo'],['b3a1cd','Lilás']];
 const names=['Força','Agilidade','Resistência','Tática','Magia','Técnica'];
 function Guide(){
  const [rank,set]=useState('E'),[term,search]=useState('');

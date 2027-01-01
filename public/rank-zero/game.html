@@ -31363,7 +31363,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   function skull(female){
     if(meshes[female])return meshes[female]
     const m=builder(),rows=92,cols=97
-    const wide=[[-119,0],[-112,27],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,female?62:64],[50,female?53:58],[66,female?40:49],[80,female?25:34],[90,female?12:20],[97,0]]
+    const wide=[[-119,0],[-112,27],[-98,47],[-76,63],[-45,72],[-15,72],[10,69],[30,62],[50,53],[66,female?40:42],[80,female?25:28],[90,female?12:15],[97,0]]
     const front=[[-119,0],[-110,30],[-92,54],[-66,70],[-35,77],[-8,79],[4,80],[16,74],[30,75],[46,76],[56,77],[70,74],[84,76],[92,69],[97,52]]
     const back=[[-119,0],[-110,-34],[-90,-58],[-60,-76],[-22,-82],[15,-77],[38,-62],[52,-36],[66,-6],[80,22],[97,50]]
     const mid=[[-119,0],[40,0],[60,12],[78,32],[97,51]]
@@ -31426,22 +31426,43 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     g.lineCap=g.lineJoin='round'
     // Nariz: um plano de sombra à direita, a base e a narina.
     g.fillStyle=css(pink)
-    g.fill(shape('M3 17Q5 31 9 43Q9 49 2 51L-4 50Q3 47 3 42Q1 30 3 17Z'))
+    g.fill(shape(female?'M3 17Q5 31 9 43Q9 49 2 51L-4 50Q3 47 3 42Q1 30 3 17Z':'M1.6 26Q3 38 7.5 46Q5 50 0 50.6Q3.4 46 2.4 41Q1 34 1.6 26Z'))
     g.fillStyle=css(deep)
     g.fill(shape('M-6 49Q-1 52.5 7 48.5Q3 54 -2 52.5Q-5 52 -6 49Z'))
     // Boca séria, reta, com o lábio de baixo em sombra.
     const lip=female?times(skin,[.84,.52,.52]):times(skin,[.84,.62,.58])
     g.fillStyle=css(lip)
-    g.fill(shape(female?'M-12 63.5Q-5 60 0 61.4Q5 60 12 63.5Q6 69.5 0 69.5Q-6 69.5 -12 63.5Z':'M-11 64Q0 62.4 11 64Q5 68.4 0 68.4Q-5 68.4 -11 64Z'))
+    if(female)g.fill(shape('M-12 63.5Q-5 60 0 61.4Q5 60 12 63.5Q6 69.5 0 69.5Q-6 69.5 -12 63.5Z'))
     g.strokeStyle=css(times(skin,[.42,.25,.27]))
     g.lineWidth=1.5
-    g.stroke(shape(female?'M-12 64Q-5 63.4 0 64.4Q5 63.4 12 64':'M-13 64.6Q-5 63.6 0 64.2Q5 63.6 13 64.6'))
+    g.stroke(shape(female?'M-12 64Q-5 63.4 0 64.4Q5 63.4 12 64':'M-16 65.6Q-8 63.8 0 64.4Q8 63.8 16 65.6'))
     g.fillStyle=css(pink)
     g.fill(shape('M-7 73Q0 75.5 7 73Q3 77 -7 73Z'))
     for(const side of [-1,1]){
       g.save()
-      g.translate(side*27,16)
-      g.scale(side,1)
+      g.translate(side*(female?27:29),16)
+      g.scale(side,female?1:.92)
+      if(!female){
+        // Olho largo e estreito, pálpebra pesada e sobrancelha grossa caindo para o nariz.
+        const white=shape('M-16.5 5.4Q-8 -5 4 -6.6Q14 -7 18.5 -3.4Q14 6.6 3 7.6Q-8 8 -16.5 5.4Z'),eye=rgb(look.eyes)
+        g.save()
+        g.clip(white)
+        g.fillStyle=glow?'#f1e5ff':'#f6f2f4';g.fillRect(-24,-15,48,30)
+        g.fillStyle=css(mix(eye,[16,10,24],.62));g.beginPath();g.ellipse(.6,-.4,7.6,8.4,0,0,7);g.fill()
+        g.fillStyle=css(eye);g.beginPath();g.ellipse(.6,.8,6.3,7,0,0,7);g.fill()
+        g.fillStyle=css(mix(eye,[255,255,255],.34));g.beginPath();g.ellipse(.6,4.4,4.6,2.8,0,0,7);g.fill()
+        g.fillStyle=css(mix(eye,[16,10,24],.78));g.beginPath();g.ellipse(.6,-.2,2.7,3.3,0,0,7);g.fill()
+        g.fillStyle='rgba(40,24,44,.36)';g.fill(shape('M-24 -12H24V-2Q10 -5.4 -2 -3.6Q-11 -.6 -17 7Z'))
+        g.fillStyle='#fff';g.beginPath();g.ellipse(.6-side*2.4,-2,1.4,1.5,0,0,7);g.fill()
+        g.restore()
+        g.fillStyle=ink
+        g.fill(shape('M-18.5 7Q-9 -7.2 4 -9Q15 -9.8 23 -7.4L18.4 -2.6Q13 -6 4 -5.6Q-7 -4 -18.5 7Z'))
+        g.strokeStyle=css(deep);g.lineWidth=1.2;g.stroke(shape('M-11 8.6Q3 9.6 13 4.4'))
+        g.fillStyle=css(rgb(look.brow).map(v=>v*.8))
+        g.fill(shape('M-23 .2L-21.5 -6.6Q-2 -14.6 23 -19.6Q6 -8.4 -23 .2Z'))
+        g.restore()
+        continue
+      }
       // Órbita em sombra entre a sobrancelha e o olho.
       g.fillStyle=css(pink)
       g.fill(shape('M-18 -5Q-2 -12 17 -8L16 -3Q0 -9 -15 3Z'))
@@ -31482,26 +31503,59 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     return out
   }
 
-  // O corte Mechas era um desenho plano. Aqui ele ganha mechas de verdade, em
-  // quatro camadas que nascem no alto e terminam em pontas soltas.
-  function spikes(){
+  // O corte Mechas era um desenho plano. Aqui ele ganha volume: risca no meio,
+  // ondas largas para trás com a ponta virada, franja central e nuca em camadas.
+  // Cada ponto é [ângulo a partir da testa, altura] sobre a casca da cabeça.
+  function waves(){
     const out=[]
-    const at=(th,ph,r)=>[91*r*Math.sin(ph)*Math.sin(th),-22-102*r*Math.cos(ph),91*r*Math.sin(ph)*Math.cos(th)]
-    // Cada camada: início e fim a partir do alto, quantidade, largura e abertura.
-    const rings=[[.55,1.95,22,13,1.2],[.3,1.62,19,14,1.36],[.16,1.24,15,16,1.46],[.08,.92,11,17,1.5],[.03,.62,7,16,1.4]]
-    rings.forEach(([from,to,n,hw,flare],ring)=>{
-      for(let i=0;i<n;i++){
-        const seed=ring*31+i,th=(i+.5*(ring%2)+.7*(hash(seed)-.5))/n*2*Math.PI
-        const lead=smooth((Math.cos(th)-.15)/.5)
-        const end=Math.min(to*(.84+.34*hash(seed,2)),lerp(2.25,1.72,lead)-.16*hash(seed,5))
-        const bend=(hash(seed,3)-.5)*.5+.16*Math.sin(th+.6),open=lerp(flare,1.12+.07*ring,lead)+.22*(hash(seed,4)-.5)
-        const path=Array.from({length:17},(_,k)=>{
-          const t=k/16
-          return at(th+bend*t*t,lerp(from,end,t),lerp(1+.02*ring,Math.max(1.05,open),t*t)+.07*Math.sin(Math.PI*t))
-        })
-        out.push({path,hw:hw*(.8+.45*hash(seed,6)),prof:'spike',layer:ring*.1})
-      }
-    })
+    const dir=([az,y])=>{
+      const a=az*Math.PI/180,d=clamp((y+28)/95,-.995,.97),h=Math.sqrt(1-d*d)
+      return [Math.sin(a)*h,d,Math.cos(a)*h]
+    }
+    const shell=(v,r)=>{
+      const [x,d,z]=unit(v),q=Math.hypot(x,z)||1,h=d<0?q:1-(.12+.42*clamp(-z/q))*d*d
+      return [x/q*h*83*r,-28+d*(d<0?100*r:95),-3+z/q*h*(z<0?89:80)*r]
+    }
+    const lock=(pts,hw,layer,r0,r1,thick)=>{
+      const v=pts.map(dir),n=v.length-1,seed=out.length,twist=(hash(seed,3)-.5)*.05
+      const path=Array.from({length:23},(_,k)=>{
+        const t=k/22,f=Math.min(n-1e-6,t*n),i=Math.floor(f),u=f-i
+        const a=v[Math.max(0,i-1)],b=v[i],c=v[i+1],d=v[Math.min(n,i+2)]
+        const q=b.map((m,j)=>.5*(2*m+(c[j]-a[j])*u+(2*a[j]-5*m+4*c[j]-d[j])*u*u+(3*m-a[j]-3*c[j]+d[j])*u**3))
+        q[1]+=twist*Math.sin(Math.PI*t)
+        // A mecha sobe na raiz, assenta no meio e solta a ponta.
+        return shell(q,r0+.05*Math.sin(Math.PI*Math.min(1,t*1.3))+(r1-r0)*t**3)
+      })
+      out.push({path,hw,prof:'wave',layer,raw:true,thick})
+    }
+    for(const s of [-1,1]){
+      const side=(pts,...rest)=>lock(pts.map(([a,y])=>[a*s,y]),...rest)
+      for(let i=0;i<8;i++){const a=98+i*11.5;side([[a,-22],[a+1,14],[a+2,42],[a+3,55+2.2*i+6*(i%2)]],9.5,i%2*.3,1.1,1.1)}
+      side([[84,-34],[80,2],[78,24],[75,45]],8,0,1.05,1.03)
+      side([[70,-50],[86,-6],[98,24],[108,36],[116,28]],13,.5,1.04,1.36)
+      side([[100,-64],[120,-14],[136,20],[148,30],[157,22]],15,.6,1.04,1.34)
+      side([[178,-70],[174,-24],[171,14],[172,40]],16,.5,1.05,1.1)
+      side([[2,-104],[56,-90],[80,-38],[94,8],[104,22],[112,12]],17,1,1.03,1.42)
+      side([[2,-112],[84,-96],[110,-50],[124,-16],[136,-6],[146,-17]],19,1.1,1.03,1.42)
+      side([[180,-78],[168,-36],[158,2],[148,22],[138,16]],17,1.1,1.04,1.34)
+      side([[180,-100],[164,-66],[152,-22],[140,-2],[128,-9]],18,1.4,.98,1.38)
+      side([[10,-120],[150,-119],[168,-104],[172,-76],[174,-40]],24,.9,.97,1.08)
+      side([[120,-119],[104,-98],[104,-62],[112,-24],[120,0]],23,.9,.95,1.1)
+      side([[176,-119],[134,-104],[130,-66],[134,-28],[138,0]],23,.9,.95,1.1)
+      side([[2,-92],[36,-94],[64,-52],[84,-12],[98,5],[109,-3]],19,1.8,1.03,1.42)
+      side([[180,-112],[154,-90],[140,-52],[130,-28],[120,-30]],18,1.5,.98,1.3)
+      side([[2,-106],[56,-102],[80,-68],[98,-38],[112,-26],[124,-34]],20,2,1.04,1.42)
+      side([[30,-118],[66,-100],[84,-76],[98,-62],[113,-62]],15,1.5,.94,1.44,.85)
+      side([[40,-108],[72,-76],[86,-46],[97,-22],[106,-25]],17,1.5,.94,1.55,.85)
+      side([[50,-90],[76,-46],[87,-12],[98,12],[106,8]],16,1.5,.94,1.56,.85)
+      side([[2,-118],[72,-109],[96,-82],[114,-62],[128,-54],[140,-61]],19,2.2,1.04,1.42)
+    }
+    lock([[-3,-92],[-34,-86],[-58,-42],[-70,2],[-80,22],[-90,26]],17,1.3,1.06,1.22)
+    lock([[3,-92],[36,-88],[60,-44],[72,2],[82,22],[92,26]],17,1.3,1.06,1.22)
+    lock([[-3,-91],[-22,-76],[-40,-38],[-50,-4],[-60,17]],17,2,1.07,1.14)
+    lock([[3,-91],[28,-82],[46,-44],[57,-8],[70,13]],18,2,1.07,1.16)
+    lock([[2,-88],[5,-58],[7,-22],[3,12]],10,1,1.02,1.02)
+    lock([[2,-90],[-3,-66],[-8,-28],[-7,6],[-14,29]],16,1.6,1.03,1.05)
     return out
   }
 
@@ -31511,6 +31565,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       case 'lock':return t<.3?.5+.5*Math.sin(t/.3*Math.PI/2):Math.max(0,Math.cos((t-.3)/.7*Math.PI/2))**.9
       case 'wrap':return Math.max(0,Math.sin(Math.PI*t))**.5
       case 'spike':return t<.35?.3+.7*Math.sin(t/.35*Math.PI/2):Math.max(0,Math.cos((t-.35)/.65*Math.PI/2))**.85
+      case 'wave':return t<.42?.2+.8*Math.sin(t/.42*Math.PI/2):Math.max(0,Math.cos((t-.42)/.58*Math.PI/2))**.8
       case 'band':return Math.max(.35,Math.min(1,t/.06,(1-t)/.06))
       default:return t<.35?.25+.75*Math.sin(t/.35*Math.PI/2):Math.max(0,Math.cos((t-.35)/.65*Math.PI/2))**1.15
     }
@@ -31520,7 +31575,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     if(hairs.has(key))return hairs.get(key)
     const def=l1(key),m=builder(),parts=[]
     const tint=def?.pal
-    const list=def?.locks?.length?[...def.locks]:spikes()
+    const list=def?.locks?.length?[...def.locks]:waves()
     for(const tail of def?.tails??[])for(const lock of tail.locks(0,0))list.push({...lock,pal:lock.pal??tail.pal})
     list.forEach((lock,index)=>{
       const id=index+10,pal=lock.pal??tint
@@ -31535,8 +31590,8 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         return
       }
       if(!lock.path)return
-      const path=lock.path.map(fit),last=path.length-1
-      const hw=(lock.hw??lock.len*.26*lock.width)*.92,flat=lock.prof==='strand'||lock.prof==='band'||lock.prof==='wrap'
+      const path=lock.raw?lock.path:lock.path.map(fit),last=path.length-1
+      const hw=(lock.hw??lock.len*.26*lock.width)*(lock.raw?1:.92),flat=lock.prof==='strand'||lock.prof==='band'||lock.prof==='wrap'||lock.raw
       const ring=flat?7:11,start=m.v.length/9
       const core=lock.occ?fit(lock.occ.c):null
       let side=[1,0,0],length=0
@@ -31557,19 +31612,19 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         const lift=(lock.layer??0)*2
         for(let k=0;k<ring;k++){
           const q=k/(ring-1),angle=flat?Math.PI*(q*.86+.07):2*Math.PI*q
-          const u=-Math.cos(angle),h=Math.sin(angle)*(flat?.34:.46)
+          const u=-Math.cos(angle),h=Math.sin(angle)*(lock.thick??(flat?.34:.46))
           const pos=p.map((v,c)=>v+s[c]*u*w+n[c]*(h*w+lift))
           const normal=unit(n.map((v,c)=>v*(flat?1:Math.sin(angle)*1.05)+s[c]*u*.72))
           m.point(pos,normal,u,length,p[1])
         }
       })
       m.grid(start,path.length,ring,id)
-      parts[id]={pal,hw,length:length||1,seed:index*7.31+3,prof:lock.prof}
+      parts[id]={pal,hw,length:length||1,seed:index*7.31+3,prof:lock.prof,wave:!!lock.raw}
     })
     // Embaixo das mechas fica o couro cabeludo pintado, com a linha do corte.
     const cap=def?def.cap:{}
-    const line=(cap?.hairline??mc).map(([a,y])=>[a,fit([40,y,0])[1]])
-    const out={m,parts,cap:!!cap,line,capTint:cap?.tint,pal:tint}
+    const line=(cap?.hairline??mc).map(([a,y])=>[a,fit([40,y,0])[1]-(def?.locks?.length?0:24*clamp(1.5-a*1.6))])
+    const out={m,parts,wave:!def?.locks?.length,cap:!!cap,line,capTint:cap?.tint,pal:tint}
     if(hairs.size>40)hairs.clear()
     hairs.set(key,out)
     return out
@@ -31643,6 +31698,11 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     if(!body)raster(neck,c,s,k,ox,oy,W,H)
     raster(cut.m,c,s,k,ox,oy,W,H)
     const main=ramp(cut.pal?.stops??look.ramp)
+    if(cut.wave)for(const part of cut.parts)if(part){
+      part.turn=part.seed%2<1?1:-1
+      part.glint=mix(main[0],[255,255,255],.14+.28*main[0][1]/255)
+      part.tones=[mix(main[0],main[1],.55),mix(main[1],main[2],.55),mix(main[2],main[3],.25),main[3]]
+    }
     const skin=rgb(look.skin),skins=[times(skin,[.97,.955,.95]),times(skin,[.865,.775,.755]),times(skin,[.71,.57,.56])]
     const art=face(look,female,glow)
     if(!sheet)sheet=document.createElement('canvas')
@@ -31664,9 +31724,9 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         const X=A1[o],Y=A2[o],Q=A3[o],turn=Math.abs(Math.atan2(X,Q))
         if(cut.cap&&Y<table(cut.line,turn)+2.6*(hash(Math.round((turn*70+Y*.1)))-.5)){
           const grain=hash(Math.round(turn*90),Math.round(Y/16))-.5,v=light*.8+grain*.3
-          col=main[v>.62?1:v>.3?2:3]
+          col=cut.wave?main[3]:main[v>.62?1:v>.3?2:3]
         }else{
-          let tone=light>.4?0:light>-.06?1:2
+          let tone=light>.03?0:light>-.32?1:2
           const up=o-drop*W-slip
           if(up>=0&&ID[up]>=10&&Z[up]>Z[o]-4)tone=Math.max(tone,1)+(light<.3?1:0)
           col=skins[Math.min(2,tone)]
@@ -31688,6 +31748,17 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
         const part=cut.parts[id],set=part.pal?ramp(part.pal.stops):main
         if(part.ball)col=set[light>.72?0:light>.25?1:light>-.1?2:3]
         else{
+          if(part.wave){
+            // Mecha larga: cor cheia, sombra na raiz, na borda e na ponta, e um
+            // brilho em ziguezague na parte mais alta da onda.
+            const t=A2[o]/part.length,u=A1[o],cell=Math.floor((u*.5+.5)*part.hw*1.1),g=hash(cell,part.seed),g2=hash(cell,part.seed+5)
+            let v=light*.62+.3-.26*smooth((A3[o]+40)/95)
+            if(t<.1+.24*g*g)v-=.26
+            if(t>.6+.5*g2)v-=.2
+            if(u*part.turn>.45+.25*Math.sin(t*9))v-=.24
+            if(light>.34&&Math.abs(u)<.72&&Math.abs(t-.36-.05*(g-.5))<.012+.055*g2*g2)col=part.glint
+            else col=part.tones[v>.34?0:v>.1?1:v>-.14?2:3]
+          }else{
           // Cada fio tem um valor próprio; o degrau de tom acompanha os fios.
           const cell=Math.floor((A1[o]*.5+.5)*Math.max(3,part.hw/1.15)),run=A2[o]/17+hash(cell,part.seed)*5
           const i=Math.floor(run),grain=lerp(hash(cell+i*17,part.seed),hash(cell+(i+1)*17,part.seed),smooth(run-i))-.5
@@ -31696,6 +31767,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
           col=set[v>.5?0:v>.24?1:v>-.02?2:3]
           // Riscos finos, também nas partes claras, dão a textura de fio.
           if(hash(cell+Math.floor(run*.6)*29,part.seed+9)>.8)col=set[v>.5?1:v>.24?2:3]
+          }
         }
       }
       out[q]=col[0];out[q+1]=col[1];out[q+2]=col[2];out[q+3]=255
@@ -31717,11 +31789,11 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
           const gap=Z[p]-Z[o]
           if((id<10)!==(other<10)){if(gap>1.5){edge=2;break}}
           else if(gap>7){edge=2;break}
-          else if(r<=thin&&gap>1.7)edge=1
+          else if(cut.wave?gap>1.3:r<=thin&&gap>1.7)edge=1
         }
       }
       if(!edge)continue
-      const ink=id<10&&edge===2?inkSkin:inkHair,a=edge===2?1:.62,q=o*4
+      const ink=id<10&&edge===2?inkSkin:inkHair,a=edge===2?1:cut.wave?.85:.62,q=o*4
       for(let j=0;j<3;j++)out[q+j]=lerp(out[q+j],ink[j],a)
     }
     // O queixo escurece o pescoço logo abaixo dele.

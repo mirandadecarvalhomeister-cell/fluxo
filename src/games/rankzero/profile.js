@@ -7,7 +7,7 @@ export const cuts = {
 };
 export const prices={'hair:5':250,'hair:6':500,'hair:7':900,'hair:8':80,'hair:9':120,'skin:sombrio':200};
 export const rare=id=>['hair:8','hair:9','skin:sombrio'].includes(id);
-export const base={name:'',body:'m',skin:'#ffccaa',hair:'#e4e8f7',eyes:'#8553b5',style:0,outfit:'none'};
+export const base={name:'',body:'m',skin:'#ffccaa',hair:'#b3a1cd',eyes:'#8553b5',style:0,outfit:'none'};
 export const journey='rank-zero:journey:v1';
 const key=id=>'fluxo.rz.v1.'+id;
 export function local(id){
