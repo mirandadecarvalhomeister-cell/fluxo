@@ -22,6 +22,30 @@ create table if not exists public.rank_zero_support_testers (
 alter table public.rank_zero_support_testers enable row level security;
 revoke all on table public.rank_zero_support_testers from public, anon, authenticated, service_role;
 
+-- Segredo do webhook criado por rank-zero-preparar. Só o servidor lê ou grava.
+create table if not exists public.rank_zero_stripe_secrets (
+  livemode boolean primary key,
+  secret text not null
+);
+alter table public.rank_zero_stripe_secrets enable row level security;
+revoke all on table public.rank_zero_stripe_secrets from public, anon, authenticated, service_role;
+
+create or replace function public.rank_zero_stripe_secret(p_livemode boolean, p_secret text)
+returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if p_secret is not null then
+    insert into public.rank_zero_stripe_secrets values (p_livemode, p_secret)
+    on conflict (livemode) do update set secret = excluded.secret;
+  end if;
+  return (select secret from public.rank_zero_stripe_secrets where livemode = p_livemode);
+end;
+$$;
+revoke all on function public.rank_zero_stripe_secret(boolean, text) from public, anon, authenticated, service_role;
+grant execute on function public.rank_zero_stripe_secret(boolean, text) to service_role;
+
 create or replace function public.rank_zero_support_read(p_player uuid, p_livemode boolean)
 returns jsonb
 language sql stable security definer

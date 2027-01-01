@@ -18,7 +18,56 @@ export function config(env) {
 // O preço das novas assinaturas é o que tiver esta chave de consulta no Stripe.
 const offer = async stripe => (await stripe.prices.list({ lookup_keys: [kind], active: true, limit: 1 })).data[0];
 
-export async function support({ stripe, db, cfg, user, action }) {
+// A configuração do portal criada para o apoio; sem ela, vale a padrão da conta.
+const menu = async stripe =>
+  (await stripe.billingPortal.configurations.list({ active: true, limit: 100 })).data.find(c => c.metadata?.kind === kind);
+
+// Cria na área de testes o que ainda não existir: plano, portal e webhook. Repetir não duplica.
+export async function prepare({ stripe, db, cfg, hook }) {
+  if (!cfg.ready || cfg.live) return { ready: false };
+  const made = [];
+  if (!(await offer(stripe))) {
+    await stripe.prices.create({
+      currency: 'brl', unit_amount: 1990, recurring: { interval: 'month' }, lookup_key: kind,
+      product_data: { name: 'Apoiador de Rank Zero' },
+    });
+    made.push('plano');
+  }
+  if (!(await menu(stripe))) {
+    await stripe.billingPortal.configurations.create({
+      metadata: { kind },
+      features: {
+        invoice_history: { enabled: true },
+        payment_method_update: { enabled: true },
+        subscription_cancel: { enabled: true, mode: 'at_period_end' },
+      },
+    });
+    made.push('portal');
+  }
+  const { data: hooks } = await stripe.webhookEndpoints.list({ limit: 100 });
+  const mine = hooks.filter(h => h.url === hook);
+  const saved = await db('rank_zero_stripe_secret', { p_livemode: false, p_secret: null });
+  if (!mine.length || !saved) {
+    // O segredo só aparece na criação; sem ele guardado, o webhook antigo não serve mais.
+    for (const h of mine) await stripe.webhookEndpoints.del(h.id);
+    const fresh = await stripe.webhookEndpoints.create({
+      url: hook,
+      enabled_events: [
+        'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted',
+        'invoice.paid', 'invoice.upcoming',
+      ],
+    });
+    await db('rank_zero_stripe_secret', { p_livemode: false, p_secret: fresh.secret });
+    made.push('webhook');
+  }
+  return { ready: true, made };
+}
+
+// Volta para o mesmo endereço, com ou sem www: a sessão do navegador não passa de um para o outro.
+const home = (site, origin) =>
+  [site, site.replace('://', '://www.')].includes(origin) ? origin : site;
+
+export async function support({ stripe, db, cfg, user, action, origin }) {
   const row = cfg.ready && user
     ? await db('rank_zero_support_read', { p_player: user.id, p_livemode: cfg.live })
     : {};
@@ -32,9 +81,14 @@ export async function support({ stripe, db, cfg, user, action }) {
   }
   if (!open || !user) throw Error('Assinaturas indisponíveis no momento.');
 
-  const page = `${cfg.site}/`, hash = '#jogos/rank-zero/apoio';
-  const portal = async customer =>
-    ({ url: (await stripe.billingPortal.sessions.create({ customer, return_url: page + hash })).url });
+  const page = `${home(cfg.site, origin)}/`, hash = '#jogos/rank-zero/apoio';
+  const portal = async customer => {
+    const configuration = (await menu(stripe))?.id;
+    const made = await stripe.billingPortal.sessions.create({
+      customer, return_url: page + hash, ...(configuration && { configuration }),
+    });
+    return { url: made.url };
+  };
   let { customer } = row;
   if (action === 'portal') {
     if (!customer) throw Error('Nenhuma assinatura encontrada nesta conta.');

@@ -14,16 +14,10 @@ Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas
 
 ## Configurar o modo de teste
 
-1. No Stripe, em uma área de testes, crie um produto com preço mensal recorrente de R$ 19,90 e chave de consulta `rank-zero-apoio`, e ative o portal do cliente com cancelamento ao fim do período.
-2. No Supabase, execute `migrate_rank_zero_support.sql` e `migrate_rank_zero_subscriptions.sql`, nessa ordem.
-3. Publique as duas funções. `rank-zero-stripe` precisa de `verify_jwt` desligado, porque o Stripe não envia sessão; a assinatura do aviso é conferida no código.
-4. No Stripe, crie um webhook para `https://<PROJETO>.supabase.co/functions/v1/rank-zero-stripe` com `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` e `invoice.upcoming`.
-5. Em **Edge Functions → Secrets**, cadastre os segredos abaixo. Nunca os coloque no repositório.
-
-| Segredo | Valor |
-| --- | --- |
-| `STRIPE_SECRET_KEY` | Chave secreta de teste (`sk_test_…`) |
-| `STRIPE_WEBHOOK_SECRET` | Segredo do webhook (`whsec_…`) |
+1. No Supabase, execute `migrate_rank_zero_support.sql` e `migrate_rank_zero_subscriptions.sql`, nessa ordem.
+2. Em **Edge Functions → Secrets**, cadastre `STRIPE_SECRET_KEY` com a chave secreta de teste (`sk_test_…`). Nunca coloque chaves no repositório.
+3. Publique `rank-zero-apoio`, `rank-zero-stripe` e `rank-zero-preparar`. `rank-zero-stripe` precisa de `verify_jwt` desligado, porque o Stripe não envia sessão; a assinatura do aviso é conferida no código.
+4. Chame `rank-zero-preparar` com POST e a chave pública do site. Ela cria na área de testes o plano de R$ 19,90 com a chave de consulta `rank-zero-apoio`, o portal com cancelamento ao fim do período e o webhook, cujo segredo fica em `rank_zero_stripe_secrets`. Pode ser repetida sem duplicar nada e não age com chave real.
 
 No modo de teste só as contas em `rank_zero_support_testers` veem o botão, já que um cartão fictício liberaria a moldura de graça. Para incluir uma:
 
@@ -41,7 +35,7 @@ delete from public.rank_zero_subscriptions where not livemode;
 
 ## Passar para cobrança real
 
-Repita produto, portal e webhook no modo real, troque os dois segredos e cadastre `RANK_ZERO_APOIO_LIVE` com `true`. Sem essa liberação, uma chave real é recusada. Antes, confira no Stripe o nome que aparece na fatura do cartão.
+No modo real, crie o preço mensal com a chave de consulta `rank-zero-apoio`, ative o portal do cliente com cancelamento e crie um webhook para `https://<PROJETO>.supabase.co/functions/v1/rank-zero-stripe` com `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` e `invoice.upcoming`. Troque `STRIPE_SECRET_KEY`, cadastre `STRIPE_WEBHOOK_SECRET` com o segredo desse webhook e cadastre `RANK_ZERO_APOIO_LIVE` com `true`. Sem essa liberação, uma chave real é recusada. Antes, confira no Stripe o nome que aparece na fatura do cartão.
 
 ## Conceder e revogar manualmente
 

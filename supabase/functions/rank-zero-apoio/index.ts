@@ -28,7 +28,7 @@ Deno.serve(async (request) => {
     const { data } = await admin.auth.getUser(jwt);
     const { action } = await request.json().catch(() => ({}));
     const stripe = cfg.key ? new Stripe(cfg.key) : null;
-    return json(await support({ stripe, db, cfg, user: data?.user || null, action }));
+    return json(await support({ stripe, db, cfg, user: data?.user || null, action, origin: request.headers.get('Origin') }));
   } catch (error) {
     console.error(error);
     return json({ error: 'Não foi possível abrir a assinatura. Tente de novo em instantes.' }, 400);
