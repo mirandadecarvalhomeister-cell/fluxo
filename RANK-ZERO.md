@@ -21,7 +21,7 @@ As escritas usam revisão, identificador da conta e identificador idempotente de
 
 ## Prévia do personagem
 
-A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. As cores vêm só das amostras; uma cor personalizada salva antes continua valendo até o jogador escolher outra.
+A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O contorno e os traços do rosto vêm prontos do pacote. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. As cores vêm só das amostras; uma cor personalizada salva antes continua valendo até o jogador escolher outra.
 
 ## Distribuição
 
