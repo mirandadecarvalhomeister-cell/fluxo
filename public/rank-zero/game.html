@@ -32739,7 +32739,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     fluxoMao.draw(ctx,h,{axes,view,origin:[(half[1]*c-half[0]*s)*h.e,half[2]*h.e],female:current.body==='f',
       ramp:current.ramp,line:current.hands.seam,ink:[37,24,43],tone:fluxoCorpo.tone})
   }
-  // Contorno único da silhueta: nanquim por dentro e um fio claro por fora.
+  // Contorno único da silhueta, em nanquim.
   let layer,stencil,spare
   function outlined(ctx,W,H,x,paint){
     layer??=document.createElement('canvas')
@@ -32759,19 +32759,14 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
       edge.clearRect(0,0,W,H)
       for(let i=0;i<8;i++)edge.drawImage(from,x,0,W-2*x,H,x+radius*Math.cos(i*Math.PI/4),radius*Math.sin(i*Math.PI/4),W-2*x,H)
     }
-    function tint(c,color){
-      const edge=c.getContext('2d')
-      edge.globalCompositeOperation='source-in'
-      edge.fillStyle=color
-      edge.fillRect(0,0,W,H)
-      ctx.drawImage(c,0,0)
-    }
     grow(layer,stencil,unit*.25)
     grow(stencil,spare,unit*.5)
     grow(spare,stencil,unit*.7)
-    grow(stencil,spare,unit*.65)
-    tint(spare,'#c9f6e8')
-    tint(stencil,'#15121d')
+    const edge=stencil.getContext('2d')
+    edge.globalCompositeOperation='source-in'
+    edge.fillStyle='#15121d'
+    edge.fillRect(0,0,W,H)
+    ctx.drawImage(stencil,0,0)
     ctx.drawImage(layer,0,0)
   }
   // dir conta oitavos de volta e aceita frações, para o giro com o mouse.
