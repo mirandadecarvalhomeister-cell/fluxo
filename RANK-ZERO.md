@@ -48,7 +48,7 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 
 ## Ladeiras de terra
 
-As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
+As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
 
 ## Vigor das esquivas
 
