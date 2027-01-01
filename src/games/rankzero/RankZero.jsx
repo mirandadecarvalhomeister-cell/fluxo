@@ -103,7 +103,7 @@ function Hub({id,page}){
    {!view&&!main&&<main className="rz-inside">
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
-   {page==='apoio'&&<Support profile={profile}/>}
+   {page==='apoio'&&<Support key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={()=>load(p=>p&&{...p,supporter:true})}/>}
    {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>

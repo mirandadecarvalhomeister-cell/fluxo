@@ -87,7 +87,7 @@
 .rz-story i{font:italic 30px Georgia;color:var(--gold);padding-top:6px}
 .rz-story p,.rz-support p{font:19px/1.7 Georgia;color:#d0ded8}
 .rz-support{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw}
-.rz-support strong{display:inline-block}
+.rz-support strong{display:inline-block;margin-top:16px}
 .rz-support figure{margin:0;background:linear-gradient(#05181f88,#041116ee),url(/rank-zero/vale.png) 74% center/cover;padding:90px 12px;border:1px solid #b49158;text-align:center}
 .rz-support figure span{display:block;width:fit-content;max-width:100%;margin:6px auto 24px;padding:10px 26px;border-block:1px solid #edca84;background:#03151abc;color:#fff0bd;font:600 clamp(16px,2vw,29px) Georgia;box-shadow:0 0 26px #39dac555;text-shadow:0 0 10px #74f5dc;overflow-wrap:anywhere}
 .rz-support figcaption{color:var(--aqua);letter-spacing:.18em;font-size:12px}
