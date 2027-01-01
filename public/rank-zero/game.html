@@ -9346,8 +9346,9 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     function trilha(color, breadth, far22 = 0) {
       const side22 = (s2) => {
         const list2 = [];
-        for (let x = -l - far22; x <= l + far22; x += 6) {
-          const h = offset2(x);
+        const over = main ? 3 : 0, n = ceil2((l + far22 + over) / 3);
+        for (let i = 0; i <= n; i++) {
+          const x = (l + far22 + over) * (2 * i / n - 1), h = offset2(x);
           list2.push([x - h, h + track(x) + s2 * breadth(x, s2)]);
         }
         return list2;
@@ -9409,7 +9410,8 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     barrancoPath(c2, layer2(() => 0), layer2(drape).reverse());
     c2.closePath();
     cobreGrama(c2, "#15240f4d");
-    const tones2 = main ? ["#53402a88", "#8e6440b0", "#bd9057ad", "#e0ba7830"] : ["#4a3a2780", "#7f6040b8", "#a98559b0", "#cfab7638"];
+    const woods = b.u < -1550 && abs2(b.u) > abs2(b.v) + 100, hills = b.u > 1550 && b.u > abs2(b.v) + 100;
+    const tones2 = main ? ["#53402a88", "#8e6440b0", "#bd9057ad", "#e0ba7830"] : woods ? ["#231f2080", "#503e32b0", "#76563dad", "#a27a4e38"] : hills ? ["#302c3980", "#57505ab0", "#817679ad", "#b7a69b38"] : ["#4a3a2780", "#7f6040b8", "#a98559b0", "#cfab7638"];
     const far2 = main ? 34 : 120;
     const swamp = abs2(b.u) > 1550 && b.v < -2650;
     const thin = (x) => main ? 1 : 1 - 0.45 * max2(0, (abs2(x) - l * 0.7) / (far2 + l * 0.3));
@@ -9431,6 +9433,17 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       c2.ellipse(0, 0, r, r * 0.31, 0, 0, 6.283);
       c2.fill();
       c2.restore();
+      if (hills && i % 4 === 0) {
+        const k2 = 4 + rand() * 7;
+        c2.save();
+        c2.translate(x - h, y + h);
+        c2.rotate(rand() * 2 - 1);
+        c2.scale(k2, k2 * (0.4 + rand() * 0.4));
+        poly$3(c2, "#403b4799", -1, -0.1, -0.4, -1, 0.8, -0.75, 1, 0.3, 0.2, 0.78, -0.8, 0.6);
+        c2.translate(0, -0.22);
+        poly$3(c2, rand() < 0.5 ? "#aaa09b" : "#8b868c", -1, 0, -0.4, -1, 0.8, -0.75, 1, 0.3, 0, 0.44);
+        c2.restore();
+      }
     }
     for (let q = Math.floor((-l - 44) / 70); q * 70 < l + 44; q++) for (let j = 0; j < 5; j++) {
       const x = q * 70 + j * 14;
@@ -9438,7 +9451,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       const h = offset2(x);
       c2.save();
       c2.translate(x - h, h);
-      roadRuts(c2, 0, 14, (k2) => track(x + k2), (k2) => road(x + k2), false, x + b.u + b.v);
+      roadRuts(c2, 0, 14, (k2) => track(x + k2), (k2) => road(x + k2), hills, x + b.u + b.v);
       c2.restore();
     }
     for (let x = -Math.floor((l + 44) / 10) * 10; x < l + 44; x += 10) {
