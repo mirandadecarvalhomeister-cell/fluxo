@@ -49,3 +49,7 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 ## Ladeiras de terra
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
+
+## Vigor das esquivas
+
+Cada Dash (Shift) gasta uma das 3 barrinhas de vigor abaixo do HP. Cada uma volta em 2,5 segundos, uma por vez. O vigor não entra no save: preços, recompensas, XP e o validador do Supabase não mudam, e nenhuma migração é necessária.
