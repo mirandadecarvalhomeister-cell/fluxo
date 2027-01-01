@@ -9346,8 +9346,9 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     function trilha(color, breadth, far22 = 0) {
       const side22 = (s2) => {
         const list2 = [];
-        for (let x = -l - far22; x <= l + far22; x += 6) {
-          const h = offset2(x);
+        const over = main ? 3 : 0, n = ceil2((l + far22 + over) / 3);
+        for (let i = 0; i <= n; i++) {
+          const x = (l + far22 + over) * (2 * i / n - 1), h = offset2(x);
           list2.push([x - h, h + track(x) + s2 * breadth(x, s2)]);
         }
         return list2;
