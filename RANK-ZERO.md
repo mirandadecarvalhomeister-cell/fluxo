@@ -113,6 +113,10 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
+## Ritmo dos lobos
+
+Nos campos, os lobos atacam um de cada vez, com 2,2 segundos entre o começo de um ataque e o do próximo, e o aviso antes do bote ficou mais longo. Dano, vida, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
 ## Tela de carregamento
 
 Carregamento.jsx cobre a página do clique em Jogar até o primeiro quadro do vale, e volta quando a cena é recriada depois de uma derrota. A barra mostra o avanço real: a jornada da conta, os bytes de game.html e a montagem da cena. A resposta chega comprimida e sem o total, então vite.config.js grava o tamanho do arquivo no build. Gere o site de novo sempre que trocar game.html. Cada losango da barra é um Rank, de E a S.
