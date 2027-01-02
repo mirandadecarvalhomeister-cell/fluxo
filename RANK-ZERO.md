@@ -50,6 +50,10 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
 
+## Vigor das esquivas
+
+Cada Dash (Shift) gasta uma das 3 barrinhas de vigor abaixo do HP. Cada uma volta em 2,5 segundos, uma por vez. O vigor não entra no save: preços, recompensas, XP e o validador do Supabase não mudam, e nenhuma migração é necessária.
+
 ## Medalhas dos apoiadores
 
 As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
