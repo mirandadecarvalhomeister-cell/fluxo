@@ -1,0 +1,10 @@
+.rz-seal{display:inline-flex;align-items:center;gap:.3em;margin-left:.35em;vertical-align:-.16em;white-space:nowrap}
+.rz-seal svg{height:1.15em;width:auto;flex:none}
+.rz-seal i{width:7px;height:7px;flex:none;border-radius:50%;background:#35ee7d;animation:rz-live 1.6s ease-out infinite}
+@keyframes rz-live{from{box-shadow:0 0 0 0 #3dff8bbf}to{box-shadow:0 0 0 6px #3dff8b00}}
+.rz-page .rz-live{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;width:min(1160px,88%);margin:28px auto 0;padding:16px 20px;box-sizing:border-box;background:#14252fe6;border:1px solid #a872ff66}
+.rz-live .rz-seal{font-size:30px;margin:0;vertical-align:0}
+.rz-live>div{flex:1 1 260px}
+.rz-page .rz-live p{margin:4px 0 0;font-size:14px;color:#c9dad5}
+.rz-page .rz-live button[aria-pressed=true]{background:#1d6b43;border-color:#35ee7d;color:#fff}
+@media(prefers-reduced-motion:reduce){.rz-seal i{animation:none}}

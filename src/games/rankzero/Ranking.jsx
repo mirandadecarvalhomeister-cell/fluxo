@@ -3,6 +3,7 @@ import GameFrame from './GameFrame';
 import {base} from './profile';
 import {photoSrc} from './social';
 import {boards,board,honors,gap,month,number,remaining,scoring} from './ranking';
+import {useSeals} from './Selo';
 import './ranking.css';
 
 const root='#jogos/rank-zero';
@@ -13,7 +14,8 @@ const Laurel=()=><svg className="rz-laurel" viewBox="-50 -42 100 72" aria-hidden
   {[1,-1].map(s=><g key={s} transform={'scale('+s+' 1)'}>{leaves.map(([x,y,a])=><path key={a} d="M0 0C5-4 12-4 17 0 12 4 5 4 0 0Z" transform={'translate('+x+' '+y+') rotate('+a+')'}/>)}</g>)}</svg>;
 const Gem=({rank})=><span className={'rz-rank rz-rank-'+rank} role="img" aria-label={'Rank '+rank}>{rank}</span>;
 const Face=({row,faces})=>{const src=row.hidden?'':photoSrc(row.photo)||faces[row.name];return <span className="rz-rank-face">{src&&<img src={src} alt=""/>}</span>};
-const Name=({row})=>row.hidden?<em>Caçador reservado</em>:<a href={root+'/perfil'+(row.me?'':'/'+encodeURIComponent(row.name))}>{row.name}</a>;
+const Name=({row,seal})=>row.hidden?<em>Caçador reservado</em>:<><a href={root+'/perfil'+(row.me?'':'/'+encodeURIComponent(row.name))}>{row.name}</a>{seal(row.name)}</>;
+const shownNames=rows=>rows.filter(r=>!r.hidden).map(r=>r.name);
 
 // Chamada da página inicial: os três primeiros de cada lista. Sem conta ou sem resposta, ficam só os títulos.
 export function RankingHome({id}){
@@ -24,9 +26,10 @@ export function RankingHome({id}){
     for(const b of boards)board(b.id).then(d=>active&&set(t=>({...t,[b.id]:d.rows.slice(0,3)}))).catch(()=>{});
     return ()=>{active=false};
   },[id]);
+  const seal=useSeals(shownNames(Object.values(tops).flat()));
   return <section className="rz-rank-home" aria-labelledby="rz-rank-home"><header><h2 id="rz-rank-home">Ranking de caçadores</h2><a href={root+'/ranking'}>Ver os 100 primeiros →</a></header>
     <div>{boards.map(b=><a key={b.id} href={root+'/ranking/'+b.id}><h3>{b.tab}</h3><p>{b.brief}</p>
-      {tops[b.id]&&(tops[b.id].length?<ol>{tops[b.id].map(r=><li key={r.pos}><b>{r.pos}º</b><span>{r.hidden?'Caçador reservado':r.name}</span><em>{b.id==='geral'?'Nível '+r.level:number(r.value)+' '+b.short}</em></li>)}</ol>:<p>O primeiro lugar está livre.</p>)}</a>)}</div></section>
+      {tops[b.id]&&(tops[b.id].length?<ol>{tops[b.id].map(r=><li key={r.pos}><b>{r.pos}º</b><span>{r.hidden?'Caçador reservado':<>{r.name}{seal(r.name)}</>}</span><em>{b.id==='geral'?'Nível '+r.level:number(r.value)+' '+b.short}</em></li>)}</ol>:<p>O primeiro lugar está livre.</p>)}</a>)}</div></section>
 }
 
 export default function Ranking({id,made,part,onSign,onPlay}){
@@ -48,6 +51,7 @@ export default function Ranking({id,made,part,onSign,onPlay}){
     return ()=>{active=false};
   },[id,period]);
   const rows=data?.rows??[],rest=rows.slice(3,all?100:10),me=data?.me;
+  const seal=useSeals(shownNames(rows));
   // Só desenha o rosto de quem está na tela e não escolheu um retrato. Dez por vez, para não travar a página.
   const wanted=[...rows.slice(0,3),...rest,...(me?[me]:[])].filter((r,i,list)=>!r.hidden&&!photoSrc(r.photo)&&!faces[r.name]&&list.findIndex(x=>x.name===r.name)===i).slice(0,10);
   const heads=wanted.map(headOf);
@@ -63,11 +67,11 @@ export default function Ranking({id,made,part,onSign,onPlay}){
       {!rows.length?<section className="rz-rank-empty"><p>{period==='geral'?'Ninguém entrou no ranking ainda.':'Ninguém pontuou ainda. O primeiro lugar está livre.'}</p>{made&&<button className="rz-gold" onClick={onPlay}>Jogar</button>}</section>:<>
         <ol className="rz-podium">{rows.slice(0,3).map(r=><li key={r.pos} className={'rz-place-'+r.pos}>
           <div><Face row={r} faces={faces}/><Laurel/></div>
-          <section><b>{r.pos}º</b><strong><Name row={r}/></strong><p><Gem rank={r.rank}/>Nível {r.level}</p><p><em>{number(r.value)}</em> {info.short}</p></section></li>)}</ol>
+          <section><b>{r.pos}º</b><strong><Name row={r} seal={seal}/></strong><p><Gem rank={r.rank}/>Nível {r.level}</p><p><em>{number(r.value)}</em> {info.short}</p></section></li>)}</ol>
         {info.prize&&<p className="rz-rank-prize">{info.prize}</p>}
         {line}
         {rest.length>0&&<div className="rz-rank-list"><table><thead><tr><th scope="col">Lugar</th><th scope="col">Caçador</th><th scope="col">Rank</th><th scope="col">Nível</th><th scope="col">{info.unit}</th></tr></thead>
-          <tbody>{rest.map(r=><tr key={r.pos} className={r.me?'rz-rank-mine':undefined}><td>{r.pos}º</td><th scope="row"><div><Face row={r} faces={faces}/><Name row={r}/></div></th><td><Gem rank={r.rank}/></td><td>{r.level}</td><td>{number(r.value)}</td></tr>)}</tbody></table></div>}
+          <tbody>{rest.map(r=><tr key={r.pos} className={r.me?'rz-rank-mine':undefined}><td>{r.pos}º</td><th scope="row"><div><Face row={r} faces={faces}/><Name row={r} seal={seal}/></div></th><td><Gem rank={r.rank}/></td><td>{r.level}</td><td>{number(r.value)}</td></tr>)}</tbody></table></div>}
         {!all&&rows.length>10&&<p className="rz-rank-more"><button type="button" onClick={()=>open(true)}>Ver até o {rows.length}º</button></p>}
       </>}
       {prize?.medals?.length>0&&<section className="rz-rank-medals"><h3>Suas medalhas do mês</h3><ul>{prize.medals.map(m=><li key={m.month}><span className={'rz-place-'+m.pos}><Laurel/><b>{m.pos}º</b></span>{month(m.month)}</li>)}</ul></section>}
