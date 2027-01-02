@@ -17349,9 +17349,9 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         const fora = unit(mais(mais([0, 0, 0], cinto, side2), ax, -dot$1(cinto, ax) * side2)), lado0 = unit(cross$1(ax, fora));
         const lado2 = dot$1(lado0, eixos(0).D) < 0 ? lado0 : neg(lado0);
         const largo2 = female ? 0.93 : 1;
-        const r0 = tabela([[0, 0.1], [0.1, 0.108], [0.25, 0.102], [0.38, 0.092], [lenC, 0.092], [lenC + 0.03, 0.088], [lenC + 0.09, 0.064], [lenC + 0.2, 0.07], [1, 0.062]], d) * largo2;
+        const r0 = tabela([[0, 0.094], [0.1, 0.098], [0.25, 0.085], [0.38, 0.072], [lenC, 0.069], [lenC + 0.03, 0.068], [lenC + 0.09, 0.06], [lenC + 0.2, 0.063], [1, 0.056]], d) * largo2;
         const sobra2 = smooth$1(lenC - 0.2, lenC - 0.02, d) * (on2("botas") ? 1 : 0.5);
-        const ruga = sobra2 * (0.021 * Math.abs(Math.sin(d * 27 + 1.1 * Math.sin(a * 2 + side2) + 0.8 * Math.cos(a - side2))) ** 0.7 - 8e-3 + 5e-3 * Math.sin(d * 46 - 3 * a * side2 + 1));
+        const ruga = sobra2 * (0.011 * Math.abs(Math.sin(d * 27 + 1.1 * Math.sin(a * 2 + side2) + 0.8 * Math.cos(a - side2))) ** 0.7 - 4e-3 + 3e-3 * Math.sin(d * 46 - 3 * a * side2 + 1));
         const r = (r0 + ruga) * e;
         return { p: mais(mais(centro, fora, Math.cos(a) * r), lado2, Math.sin(a) * r * 1.04), u: a, v: d, w: ruga };
       });
@@ -17363,7 +17363,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         if (Math.abs(a - Math.PI / 2) < 0.03 && d < lenC - 0.1) return G$2.calcaFundo;
         return G$2.calca;
       });
-      bola2(B, 0.08 * larguraF, G$2.calca);
+      bola2(B, 0.068 * larguraF, G$2.calca);
     }
     if (on2("botas")) for (const side2 of [-1, 1]) {
       const k2 = osso("shin", side2), A = P(k2.a), B = P(k2.b), ax = unit(mais(B, A, -1)), lon = tam(mais(B, A, -1)) / e;
