@@ -42,6 +42,6 @@ export function Palette({label,value,colors,change}){
 }
 
 // O retrato vem do próprio jogo, com as cores que o jogador está usando.
-export function Portrait({src,label,pressed,onClick}){
-  return <button type="button" className="rz-portrait" aria-pressed={pressed} onClick={onClick}><span>{src&&<img alt="" src={src}/>}</span>{label}</button>
+export function Portrait({src,label,plan,pressed,onClick}){
+  return <button type="button" className="rz-portrait" aria-pressed={pressed} onClick={onClick}><span>{src&&<img alt="" src={src}/>}</span>{label}{plan&&<small>{plan}</small>}</button>
 }

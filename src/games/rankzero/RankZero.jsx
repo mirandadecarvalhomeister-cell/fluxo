@@ -6,7 +6,7 @@ import {Story,Support,Landing,Crest} from './Vale';
 import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
-import {base,cuts,glasses,prices,rare,choices,swap,wearable,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
+import {base,cuts,glasses,prices,rare,choices,swap,wearable,planOf,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -36,8 +36,9 @@ function Hub({id,page}){
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
- const clean=a=>wearable(a.style,owned)?a:{...a,style:0};
- const shown=body=>choices(body,owned,profile?.avatar);
+ const tier=profile?.supportTier||0;
+ const clean=a=>wearable(a.body,a.style,owned,tier)?a:{...a,style:0};
+ const shown=body=>choices(body,owned,profile?.avatar,tier);
  useEffect(()=>{
    let active=true;
    if(id)account(id).then(async p=>{
@@ -74,7 +75,7 @@ function Hub({id,page}){
    e.preventDefault();
    submit(async()=>{
      const a={...base,...draft,name:draft.name.trim()};
-     if(!wearable(a.style,owned))throw Error('Escolha um corte desbloqueado antes de entrar.');
+     if(!wearable(a.body,a.style,owned,tier))throw Error('Escolha um corte desbloqueado antes de entrar.');
      if(!/^[\p{L}0-9_]{3,16}$/u.test(a.name))throw Error('Use de 3 a 16 letras, números ou sublinhados.');
      const p=await account(id,'save',a);
      if(!p.avatar||Object.keys(base).some(k=>p.avatar[k]!==a[k]))throw Error('O visual salvo diverge da prévia. Confira as opções antes de entrar.')
@@ -93,12 +94,12 @@ function Hub({id,page}){
  if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k);
  const view=!!station;
- const preview={...draft,crystal:profile?.crystal,owned:tryOn?[...owned,tryOn]:owned};
+ const preview={...draft,crystal:profile?.crystal,supporter:tier>0,supportTier:tier,owned:tryOn?[...owned,tryOn]:owned};
  if(tryOn.startsWith('hair:'))preview.style=Number(tryOn.slice(5));
  if(tryOn==='skin:sombrio')preview.outfit='sombrio';
  // Retratos: os dois corpos, os óculos, os cortes da lista e, na loja, os cortes à venda.
  const sale=Object.keys(prices).filter(k=>k.startsWith('hair:'));
- const all={crystal:0,owned:sale};
+ const all={crystal:0,owned:sale,supporter:tier>0,supportTier:tier};
  const drawn=[...new Set([...shown(draft.body),...sale.map(k=>Number(k.slice(5)))])];
  const heads=[...['m','f'].map(body=>({body,style:swap(draft.style,draft.body,body,shown(body))})),...glasses.map((_,i)=>({glasses:i})),...drawn.map(style=>({style}))].map(part=>{const {name,outfit,...h}={...draft,glasses:0,...all,...part};return h});
  const face=style=>faces[2+glasses.length+drawn.indexOf(style)];
@@ -117,7 +118,7 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
@@ -140,7 +141,7 @@ function Hub({id,page}){
         <fieldset><legend>Corpo</legend><div className="rz-bodies">{['m','f'].map((b,i)=><Portrait key={b} src={faces[i]} label={b==='m'?'Masculino':'Feminino'} pressed={draft.body===b} onClick={()=>change({body:b,style:swap(draft.style,draft.body,b,shown(b))})}/>)}</div></fieldset>
         <Palette label="Pele" value={draft.skin} colors={skins} change={skin=>change({skin})}/>
         <Palette label="Olhos" value={draft.eyes} colors={irises} change={eyes=>change({eyes})}/>
-        <fieldset><legend>Corte de cabelo</legend><div className="rz-cuts">{shown(draft.body).map(i=><Portrait key={i} src={face(i)} label={cuts[draft.body][i]} pressed={draft.style===i} onClick={()=>change({style:i})}/>)}</div></fieldset>
+        <fieldset><legend>Corte de cabelo</legend><div className="rz-cuts">{shown(draft.body).map(i=><Portrait key={i} src={face(i)} label={cuts[draft.body][i]} plan={plans[planOf(draft.body,i)-1]} pressed={draft.style===i} onClick={()=>change({style:i})}/>)}</div></fieldset>
         <Palette label="Cor do cabelo" value={draft.hair} colors={dyes} change={hair=>change({hair})}/>
         <fieldset><legend>Óculos</legend><div className="rz-cuts rz-specs">{glasses.map((name,i)=><Portrait key={name} src={faces[2+i]} label={name} pressed={(draft.glasses||0)===i} onClick={()=>change({glasses:i})}/>)}</div></fieldset>
         {owned.includes('skin:sombrio')&&<button type="button" aria-pressed={draft.outfit==='sombrio'} onClick={()=>change({outfit:draft.outfit==='sombrio'?'none':'sombrio'})}>Caçador das Sombras</button>}
