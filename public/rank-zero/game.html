@@ -28470,6 +28470,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       c2.globalAlpha = alfa;
       c2.translate(round2(prende2(c2, x, (w / 2 + 14) * k2 * d, d)), py);
       c2.scale(d * k2 * (0.8 + 0.2 * s2), d * k2 * (0.8 + 0.2 * s2));
+      if (/^Portal \S+ surgiu/.test(a.texto)) capsula(c2, w + 26, h, min2(14, h / 2));
       let y = -h / 2 + 4.5;
       if (a.titulo) {
         c2.textAlign = "center";

@@ -76,4 +76,4 @@ Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos doi
 
 ## Avisos acima do jogador
 
-Mensagens como "Portal B surgiu", missões, recompensas e saque aparecem só como texto com contorno, mais longe do nome do jogador e sem caixa de fundo. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque são só texto com contorno; "Portal B surgiu", em qualquer Rank, é a única com caixa de fundo. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
