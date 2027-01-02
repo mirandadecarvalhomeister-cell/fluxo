@@ -6,7 +6,7 @@ import {Story,Support,Landing,Crest} from './Vale';
 import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
-import {base,cuts,glasses,prices,rare,choices,swap,wearable,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
+import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -101,7 +101,7 @@ function Hub({id,page}){
  if(trying)preview.style=planCut(draft.body,trying);
  if(tryOn==='skin:sombrio')preview.outfit='sombrio';
  // Retratos: os dois corpos, os óculos, os cortes da lista e, na loja, os cortes à venda.
- const sale=Object.keys(prices).filter(k=>k.startsWith('hair:'));
+ const sale=sold(draft.body).filter(k=>k.startsWith('hair:'));
  const all={crystal:0,owned:sale,supporter:true,supportTier:3};
  const drawn=[...new Set([...shown(draft.body),...plans.map((_,i)=>planCut(draft.body,i+1)),...sale.map(k=>Number(k.slice(5)))])];
  const heads=[...['m','f'].map(body=>({body,style:swap(draft.style,draft.body,body,shown(body))})),...glasses.map((_,i)=>({glasses:i})),...drawn.map(style=>({style}))].map(part=>{const {name,outfit,...h}={...draft,glasses:0,...all,...part};return h});
@@ -121,7 +121,7 @@ function Hub({id,page}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Traje de verão</h3><p>Todo pacote de apoiador libera o traje de verão, masculino e feminino, com chapéu e óculos escuros. Ele é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Traje de verão</h3><p>Todo pacote de apoiador libera o traje de verão, masculino e feminino, com chapéu e óculos escuros. Ele é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
@@ -154,10 +154,10 @@ function Hub({id,page}){
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
       </form>:<article><Corners/><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Aparências</h2>
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; <span className="rz-currency"><Crest/>{profile.crystal} Crystal</span> {mode==='demo'?'· saldo de teste':''}</p>
-      {Object.keys(prices).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
+      {sold(draft.body).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <h3>Cabelos de apoiador</h3>
       {plans.map((name,i)=>{const item='plan:'+(i+1),cut=planCut(draft.body,i+1);return <button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{face(cut)&&<img alt="" src={face(cut)}/>}{cuts[draft.body][cut]}</span><b>{tier>i?'Liberado':'Pacote '+name}</b></button>})}
-      <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes incluem as duas versões.</p>
+      <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes comprados valem nos dois corpos, menos Jade, que é só feminino.</p>
       {trying>tier?<button className="rz-gold" onClick={()=>{location.hash=root+'/apoio'}}>Ver pacote {plans[trying-1]} →</button>:tryOn&&!trying&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{if(tryOn)change(trying||tryOn.startsWith("hair:")?{style:preview.style}:{outfit:preview.outfit});inspect("");enter("edit")}}>Equipar no personagem →</button>}
       </article>}
     </div>)}
