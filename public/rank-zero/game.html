@@ -28200,10 +28200,6 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         c2.globalAlpha = alfa;
         c2.translate(round2(min2(c2.canvas.width - (w / 2 + 16) * d * k2, max2((w / 2 + 16) * d * k2, x))), py);
         c2.scale(d * k2 * (0.72 + 0.28 * s2), d * k2 * (0.72 + 0.28 * s2));
-        c2.beginPath();
-        c2.roundRect(-w / 2 - 9, -12.5, w + 18, 25, 12.5);
-        c2.fillStyle = "#0f1020a6";
-        c2.fill();
         let px = -w / 2;
         if (arte) {
           const lado2 = 28 * (1 + 0.35 * pisca);
@@ -28213,7 +28209,10 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         const escreve2 = (s22, larga, fonte2, cor) => {
           if (!s22) return;
           c2.font = fonte2;
-          c2.lineWidth = 3.5;
+          c2.lineWidth = 8;
+          c2.strokeStyle = "#12102059";
+          c2.strokeText(s22, px, 1);
+          c2.lineWidth = 4;
           c2.strokeStyle = "#121020ed";
           c2.strokeText(s22, px, 1);
           c2.fillStyle = cor;
@@ -28234,6 +28233,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     const { min: min2, max: max2, exp: exp2, round: round2 } = Math;
     const calmo = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const MAXIMO = 3, LARGURA = 400;
+    const RESPIRO = 40;
     const PASSAGEIRA = 6;
     const creme = "#fff6dc", ouro = "#ffd45e", azul = "#91fcff", verde = "#9ff0c4";
     function avisoPartes2(texto) {
@@ -28308,7 +28308,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       avisos.push({ texto, ...forma2, vida: min2(6.5, max2(1.7, 1.3 + 0.055 * tamanho2)), t: 0, pulo: 0 });
       for (let i = 0; i < avisos.length - (larguraCss < 760 ? 2 : MAXIMO); i++) avisos[i].t = max2(avisos[i].t, avisos[i].vida - 0.2);
     }
-    let calado = false, altura = 0, quer = 0, sobe = 0, querSobe = 0, alto = 0, xp = 0, xpHa = 9;
+    let calado = false, folga2 = 0, altura = 0, quer = 0, sobe = 0, querSobe = 0, alto = 0, xp = 0, xpHa = 9;
     function avisoPasso2(dt, espera2 = false) {
       xpHa += dt;
       calado = espera2;
@@ -28361,17 +28361,22 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       return min2(1.9, max2(1, 11 / (15 * larguraCss / 1456)));
     }
     const fonte2 = "600 15px system-ui", forte = "bold 15px system-ui", miuda = "800 11px system-ui", pe = "600 12px system-ui";
-    function escreve2(c2, s2, x, y, cor, grosso = 3.5) {
+    function escreve2(c2, s2, x, y, cor, grosso = 3.5, halo2 = false) {
+      if (halo2) {
+        c2.lineWidth = grosso + 4;
+        c2.strokeStyle = "#12102059";
+        c2.strokeText(s2, x, y);
+      }
       c2.lineWidth = grosso;
       c2.strokeStyle = "#121020ed";
       c2.strokeText(s2, x, y);
       c2.fillStyle = cor;
       c2.fillText(s2, x, y);
     }
-    function capsula(c2, w, h, r, fundo = "#0f1020b0") {
+    function capsula(c2, w, h, r) {
       c2.beginPath();
       c2.roundRect(-w / 2, -h / 2, w, h, r);
-      c2.fillStyle = fundo;
+      c2.fillStyle = "#0f1020b0";
       c2.fill();
     }
     function tecla(c2, letra, x, y, lado2 = 20) {
@@ -28465,13 +28470,12 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       c2.globalAlpha = alfa;
       c2.translate(round2(prende2(c2, x, (w / 2 + 14) * k2 * d, d)), py);
       c2.scale(d * k2 * (0.8 + 0.2 * s2), d * k2 * (0.8 + 0.2 * s2));
-      capsula(c2, w + 26, h, min2(14, h / 2), a.titulo ? "#0f1020cc" : "#0f1020b0");
       let y = -h / 2 + 4.5;
       if (a.titulo) {
         c2.textAlign = "center";
         c2.font = miuda;
         c2.letterSpacing = "1px";
-        escreve2(c2, a.titulo.toUpperCase(), 0, y + 8, "#f4c977", 3);
+        escreve2(c2, a.titulo.toUpperCase(), 0, y + 8, "#f4c977", 3.5, true);
         c2.letterSpacing = "0px";
         c2.textAlign = "left";
         y += 15;
@@ -28483,7 +28487,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
           if (p.tecla) tecla(c2, p.texto, px, y + 9.5, 17);
           else {
             c2.font = p.cor ? forte : fonte2;
-            escreve2(c2, p.texto, px, y + 10.5, p.cor ?? creme);
+            escreve2(c2, p.texto, px, y + 10.5, p.cor ?? creme, 4, true);
           }
           px += q + (j < l.length - 1 ? vao : 0);
         });
@@ -28503,7 +28507,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
         c2.arc(px + 4, y + 5.6, 1.3, 0, 7);
         c2.fillStyle = "#10202a";
         c2.fill();
-        escreve2(c2, a.rodape, px + 12, y + 8, "#8af5e0", 3);
+        escreve2(c2, a.rodape, px + 12, y + 8, "#8af5e0", 3.5, true);
         tecla(c2, "M", px + larg - 15, y + 7.5, 14);
       }
       c2.restore();
@@ -28527,8 +28531,6 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
       c2.lineJoin = "round";
       if (vista && clara > 0 && partes.length) desenhaDica(c2, k2, abaixo ? pes + 32 * k2 * d : max2(topo + 14 * k2 * d, pe2 - (2 + 13.5 * k2) * d), x, d);
       const base2 = pe2 - dicaH - 2 * d;
-      querSobe = xpHa < 0.1 && avisos.length ? max2(0, base2 - xp + 8 * d) : 0;
-      let soma2 = 0;
       const largo = min2(LARGURA, 1400 / k2);
       for (const a of avisos) {
         if (a.feito !== k2) {
@@ -28536,16 +28538,21 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
           a.feito = k2;
         }
       }
+      const pilha = avisos.reduce((s2, a) => s2 + (alturaDe(a) + 4) * k2 * d, 0);
+      const querFolga = avisos.length ? max2(0, min2(RESPIRO * k2 * d, base2 - pilha - topo)) : 0;
+      folga2 = avisos.length && !quer ? querFolga : folga2 + (querFolga - folga2) * 0.3;
+      querSobe = xpHa < 0.1 && avisos.length ? max2(0, base2 - folga2 - xp + 8 * d) : 0;
+      let soma2 = 0;
       for (let i = avisos.length - 1; i >= 0; i--) {
         const a = avisos[i], h = alturaDe(a) * k2 * d, sai = min2(1, (a.vida - a.t) / 0.3), alvo = soma2 + h / 2;
         a.y = a.y === void 0 ? alvo : a.y + (alvo - a.y) * 0.3;
         soma2 += (h + 4 * k2 * d) * min2(1, max2(0, sai));
         const pula = (1 - salto2(a.t)) * 14 * d;
-        let py = base2 - sobe - a.y + pula;
+        let py = base2 - folga2 - sobe - a.y + pula;
         if (base2 - sobe - soma2 - h < topo && base2 < 150 * k2 * d) py = max2(y, 0) + 140 * d + a.y;
         desenhaAviso(c2, a, k2, x, max2(topo + h / 2, py), d, min2(1, a.t / 0.09, sai));
       }
-      quer = soma2 ? soma2 + sobe : 0;
+      quer = soma2 ? soma2 + sobe + folga2 : 0;
       c2.restore();
       coletaDesenha(c2, x, y, barra, dicaH + altura, k2);
     }
