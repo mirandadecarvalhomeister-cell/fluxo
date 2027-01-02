@@ -189,7 +189,7 @@ begin
      if tag is distinct from money::text then raise exception 'RZ_ECONOMY';end if;
      money:=0;
    when 'spend' then
-     cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20}'::jsonb->>tag)::int;
+     cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20,"guardiao:torso":120,"guardiao:capa":70,"guardiao:ombros":90,"guardiao:bracos":90,"guardiao:cintura":60,"guardiao:pernas":50,"guardiao:botas":60,"guardiao:espada":60}'::jsonb->>tag)::int;
      if cost is null or money<cost then raise exception 'RZ_ECONOMY';end if;
      money:=money-cost;
    else raise exception 'RZ_ECONOMY';
