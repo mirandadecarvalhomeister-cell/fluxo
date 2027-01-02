@@ -152,4 +152,4 @@ Esta versão também corrige a mensagem "O servidor recusou uma recompensa" ao r
 
 ## Desenhos dos cards
 
-Cada janela do jogo tem um emblema e um ramo próprios, no traço dourado do correio. Os desenhos vêm prontos no pacote (`web/desenhos.mjs` e `web/src/desenhos.css`, no projeto do jogo). É só visual: banco, preços, recompensas, XP e saves não mudam. Esta versão inclui o correio, então publique-a depois dele ou junto com ele.
+Cada janela do jogo tem um emblema, um ramo e um desenho de fundo próprios, no traço dourado do correio. Os desenhos vêm prontos no pacote (`web/desenhos.mjs` e `web/src/desenhos.css`, no projeto do jogo). É só visual: banco, preços, recompensas, XP e saves não mudam. Esta versão inclui o correio, então publique-a depois dele ou junto com ele.
