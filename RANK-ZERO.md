@@ -15,7 +15,7 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 
 Use a mesma conta do Fluxo. Uma conta nova começa sem saldo. Dados locais sem histórico verificado ficam arquivados neste dispositivo e não são importados como ganhos oficiais.
 
-O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
+O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, clique na foto do jogador, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
 
 As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.
 
@@ -85,3 +85,7 @@ Sem arma, os três golpes são soco de direita, chute tornado com a perna direit
 ## Hora do dia nas lojas
 
 Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Saída do jogo e aviso de salvamento
+
+Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
