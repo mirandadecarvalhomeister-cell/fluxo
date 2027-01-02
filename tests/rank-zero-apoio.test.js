@@ -151,3 +151,15 @@ test('cortes exclusivos somam por plano e acompanham a troca de corpo', async ()
   assert.equal(p.cuts.m.length, 17);
   assert.equal(p.cuts.f.length, 14);
 });
+
+test('Leão sai da loja, Jade continua e quem usa Leão não o perde', async () => {
+  const source = (await import('node:fs')).readFileSync(new URL('../src/games/rankzero/profile.js', import.meta.url), 'utf8');
+  const plain = source.replace(/^import.*$/gm, '').split('export const rare')[0];
+  const p = await import('data:text/javascript,' + encodeURIComponent(plain));
+  const { sold, choices, wearable, swap } = p;
+  assert.ok(!sold('m').includes('hair:8'));
+  assert.ok(sold('f').includes('hair:8')&&sold('m').includes('skin:sombrio'));
+  assert.ok(!choices('m',['hair:8']).includes(8)&&choices('f',['hair:8']).includes(8));
+  assert.ok(choices('m',['hair:8'],{body:'m',style:8}).includes(8)&&wearable('m',8,['hair:8']));
+  assert.equal(swap(8,'f','m',choices('m',['hair:8'])),0);
+});
