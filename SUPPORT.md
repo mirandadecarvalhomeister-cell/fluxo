@@ -1,6 +1,6 @@
 # Apoiador de Rank Zero
 
-Os planos mensais Bronze (R$ 19,90), Prata (R$ 29,90) e Ouro (R$ 49,90) dão uma medalha permanente, moldura de nome e cortes exclusivos nos dois corpos. O maior nível pago fica registrado na conta e reserva também um traje de verão quando a coleção for lançada. A assinatura pode ser cancelada a qualquer momento.
+Os planos mensais Bronze (R$ 19,90), Prata (R$ 29,90) e Ouro (R$ 49,90) dão uma medalha permanente, moldura de nome e cortes exclusivos nos dois corpos. O maior nível pago fica registrado na conta. Os três planos também liberam o traje de verão. A assinatura pode ser cancelada a qualquer momento.
 
 Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas em breve" e não cobra ninguém.
 
@@ -15,6 +15,10 @@ Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas
 Os cortes somam e continuam na conta depois do cancelamento. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
 
 Os planos se chamavam Brasa, Maré e Eclipse. As chaves de consulta do Stripe mantêm os nomes antigos para não afetar preços nem assinaturas.
+
+## Traje de verão
+
+Os três planos liberam o mesmo traje, masculino e feminino (outfit verao). Ele é só visual e continua na conta depois do cancelamento. `rank_zero_account` recusa salvar o traje sem a titularidade, e a mesma execução de migrate_rank_zero.sql dos cortes já inclui essa regra.
 
 ## Como funciona
 

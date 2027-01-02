@@ -165,11 +165,12 @@ export function Support({profile,signed,onSign,onActive,level=1}){
     <p>Medalha de nível e nome personalizado</p>
     <div className="rz-locks"><small>{tier===1?'1 CABELO EXCLUSIVO':tier+' CABELOS EXCLUSIVOS'} POR CORPO</small>
      {['m','f'].map(body=><ul key={body} aria-label={body==='m'?'Masculino':'Feminino'}>{Array.from({length:tier},(_,n)=>{const cut=planCut(body,n+1);return <li key={cut}><img src={'/rank-zero/cortes/'+body+cut+'.webp'} alt="" width="84" height="84" loading="lazy"/>{cuts[body][cut]}</li>})}</ul>)}</div>
-    <div className="rz-coming"><small>EM BREVE</small><br/>Traje de verão</div>
+    <div className="rz-locks rz-summer"><small>TRAJE DE VERÃO NOS DOIS CORPOS</small>
+     <ul>{['m','f'].map(body=><li key={body}><img src={'/rank-zero/cortes/verao-'+body+'.webp'} alt="" width="120" height="180" loading="lazy"/>{body==='m'?'Masculino':'Feminino'}</li>)}</ul></div>
     {current?<strong>{owned===tier?'Sua medalha':'Prévia'}</strong>:available?<button disabled={busy} onClick={()=>signed?go('checkout',tier):onSign()}>{busy?'Abrindo…':signed?'Assinar '+name:'Entrar para assinar'}</button>:<strong>Em breve</strong>}
    </article>
  })}</div>
- <p>Assinatura com cobrança mensal. Cancele quando quiser. Os cabelos ficam em Criar personagem assim que o pagamento é confirmado, e continuam seus depois do cancelamento. O traje será entregue quando a coleção for lançada. Os benefícios seguem o maior plano pago e não se acumulam a cada mês.</p>
+ <p>Assinatura com cobrança mensal. Cancele quando quiser. Os cabelos e o traje de verão ficam em Criar personagem assim que o pagamento é confirmado, e continuam seus depois do cancelamento. Os benefícios seguem o maior plano pago e não se acumulam a cada mês.</p>
  {owned>0&&<strong>Medalha {medals[owned-1]?.name} desbloqueada</strong>}
  {plan?.test&&<p>Modo de teste · Nenhum valor real será cobrado.</p>}
  {current&&<p>{['past_due','unpaid'].includes(plan.status)?'Atualize sua forma de pagamento.':plan.ending?'Cancelada. Válida até '+day(plan.until):'Próxima cobrança em '+day(plan.until)}</p>}

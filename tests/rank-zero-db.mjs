@@ -37,7 +37,12 @@ for(const tier of [0,1,2,3]){
     else await assert.rejects(save,/Cosmético bloqueado/)
   }
 }
+// Traje de verão: qualquer pacote salva, nos dois corpos. Sem pacote, o servidor recusa.
+await db.exec(`reset role;update public.rank_zero_supporters set tier=1;set role authenticated;`)
+for(const body of ['m','f'])assert.equal((await rpc('save',{...a,body,outfit:'verao'})).avatar.outfit,'verao')
+await assert.rejects(rpc('save',{...a,outfit:'sombrio'}),/Cosmético bloqueado/)
 await db.exec('reset role;delete from public.rank_zero_supporters;set role authenticated;')
+await assert.rejects(rpc('save',{...a,outfit:'verao'}),/Cosmético bloqueado/)
 await assert.rejects(rpc('save',{...a,style:11}),/Cosmético bloqueado/)
 // Óculos são livres. Perfil salvo sem o campo fica sem óculos.
 assert.equal((await rpc('save',a)).avatar.glasses,0)
