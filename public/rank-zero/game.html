@@ -38133,7 +38133,7 @@ function U(R,AA){
   tray.append(button)
   const panel=document.createElement('section')
   panel.className='rz-options'
-  panel.innerHTML='<section><h3>Som</h3><div class="rz-levels"></div></section><section><h3>Imagem e controles</h3><label>Resolução de renderização<select name="quality"><option value="auto">Automática</option><option value="media">Nativa</option><option value="alta">Alta</option></select></label><label>Movimentação<select name="control"><option value="keys">Teclado · WASD</option><option value="mouse">Mouse · botão direito</option></select></label><p class="rz-tip"></p><h3>Sessão</h3><div class="rz-session"></div></section>'
+  panel.innerHTML='<section><h3>Som</h3><div class="rz-levels"></div></section><section><h3>Imagem e controles</h3><label>Resolução de renderização<select name="quality"><option value="auto">Automática</option><option value="media">Nativa</option><option value="alta">Alta</option></select></label><label>Movimentação<select name="control"><option value="keys">Teclado · WASD</option><option value="mouse">Mouse · botão direito</option></select></label><p class="rz-tip"></p></section>'
   sheet.append(panel)
   const slider=(k,name)=>{
     const label=document.createElement('label')
@@ -38164,23 +38164,25 @@ function U(R,AA){
     sheet.classList.toggle('rz-editing',name==='Configurações')
     sheet.classList.toggle('rz-learning',skills)
     if(skills)globalThis.rzShowSkills()
-    const tabs=tray.querySelectorAll('button')
+    const tabs=tray.querySelectorAll('button:not(.rz-exit)')
     tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.textContent===name)))
     sheet.scrollTop=0
   }
   button.onclick=()=>switchPage('Configurações')
-  sheet.addEventListener('close',()=>switchPage('Personagem'))
-  switchPage('Personagem')
-  const session=panel.querySelector('.rz-session')
-  function action(label,doIt){
-    const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=doIt;session.append(btn)
-  }
-
-  action('Sair do jogo',()=>{
-    if(globalThis.rzSession)return globalThis.rzSession('exit')
+  // A saída fica só aqui, na área aberta pela foto do jogador.
+  const exit=document.createElement('button')
+  exit.type='button';exit.className='rz-exit'
+  exit.title='Salvar e sair do jogo';exit.setAttribute('aria-label','Sair do jogo')
+  exit.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11m-4-4 4 4-4 4"/></svg><span>Sair<em> do jogo</em></span>'
+  exit.onclick=()=>{
+    if(globalThis.rzSession){exit.disabled=true;return globalThis.rzSession('exit')}
     if(globalThis.rzJ?.ready())rzJ.save()
     location.reload()
-  })
+  }
+  tray.append(exit)
+  // Se o envio falhar, o Fluxo mantém a partida aberta. Fechar a ficha libera o botão de novo.
+  sheet.addEventListener('close',()=>{exit.disabled=false;switchPage('Personagem')})
+  switchPage('Personagem')
   ms.addEventListener('mousedown',ev=>{
     if(ev.button!==2||!mix.mouse||!ro||ro.dead||document.querySelector('dialog[open]')||rankVisual.travessia.on||rankVisual.sea.sailing)return
     const box=ms.getBoundingClientRect(),v=Xg.viewport
@@ -38770,7 +38772,10 @@ dialog#conversation.rz-speech.answer .dismiss{right:auto;left:17px}
 .rz-compass:after{inset:10%;border:4px dotted #79cfc780;box-shadow:inset 0 0 25px #48ebcf55}
 .ficha-vitrine .rz-compass{width:clamp(130px,calc(100% - 160px),290px)}
 #hero-sheet.rz-editing .ficha-controles{display:none}
-#hero-sheet .rz-session button{padding:11px 22px;color:#ffe6bd;background:linear-gradient(#294343,#182c30);border-color:#c29459}
+#hero-sheet .rz-tabs .rz-exit{display:flex;align-items:center;gap:7px;color:#f2b9a0}
+#hero-sheet .rz-exit:hover{color:#ffd9c6}
+#hero-sheet .rz-exit:disabled{opacity:.55;cursor:wait}
+.rz-exit em{font-style:normal}
 #hero-sheet .rz-options h3:before{content:"✦";color:#77e3ce;font-size:14px;margin-right:10px}
 #hero-sheet .rz-options h3{display:block}
 .rz-compass span{position:absolute;transform:translate(-50%,-50%);color:#eac786;font:bold 12px Georgia}
@@ -38785,8 +38790,7 @@ dialog#conversation.rz-speech.answer .dismiss{right:auto;left:17px}
 .rz-options select{padding:10px;color:#fff4db;background:#163438;border:1px solid #977f58;border-radius:5px}
 .rz-options output{color:#80e7d4;font-variant-numeric:tabular-nums}
 #hero-sheet .rz-options .rz-tip{color:#b7d4cc;margin:0 0 26px;line-height:1.6}
-.rz-session{display:flex;gap:10px;padding-top:16px}
-@media(max-width:720px){#hero-sheet.rz-editing .rz-options{grid-template-columns:1fr}#hero-sheet .rz-settings span{display:none}#hero-sheet header{gap:6px;padding:9px}#hero-sheet h2{font-size:18px}#hero-sheet .ficha-bolsa{gap:6px}}
+@media(max-width:720px){#hero-sheet.rz-editing .rz-options{grid-template-columns:1fr}#hero-sheet .rz-settings span,.rz-exit em{display:none}#hero-sheet header{gap:6px;padding:9px}#hero-sheet h2{font-size:18px}#hero-sheet .ficha-bolsa{gap:6px}}
 
 
 .stage .controls :is(.journey-open,#clothes) svg{width:32px;height:32px;filter:drop-shadow(0 2px 2px #0007)}
