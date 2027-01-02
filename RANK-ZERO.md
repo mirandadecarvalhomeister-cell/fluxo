@@ -72,7 +72,7 @@ As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas`
 
 ## Cabelos dos apoiadores
 
-Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
+Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles são exclusivos da assinatura e não são vendidos na loja do Caio. Aparências mostra, no bloco Da sua assinatura, só os que o pacote da conta já liberou, junto com a skin Clima de Verão. Quem não assina não vê esse bloco e conhece os itens na página Apoiador. Eles nunca entram na lista de Criar personagem. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
 
 ## Skin Clima de Verão dos apoiadores
 
@@ -87,6 +87,14 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 ## Combo sem arma
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Tela de carregamento
+
+Carregamento.jsx cobre a página do clique em Jogar até o primeiro quadro do vale, e volta quando a cena é recriada depois de uma derrota. A barra mostra o avanço real: a jornada da conta, os bytes de game.html e a montagem da cena. A resposta chega comprimida e sem o total, então vite.config.js grava o tamanho do arquivo no build. Gere o site de novo sempre que trocar game.html. Cada losango da barra é um Rank, de E a S.
+
+O fundo é public/rank-zero/carregamento.webp, a arte enviada pelo responsável com os quatro heróis e o título. Ela foi entregue com um CARREGANDO desenhado, apagado por tools/rank-zero/carregamento.py (`python3 tools/rank-zero/carregamento.py original.png public/rank-zero/carregamento.webp`, com Pillow, numpy e scipy), porque a página põe a barra real e as dicas nesse lugar. Em telas em pé, o título da arte não cabe: a página cobre essa parte e escreve o título. As animações usam só transform e opacity, para não travar enquanto o jogo abre, e param quando o sistema pede menos movimento.
+
+A mudança é exclusiva do site: game.html, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
 ## Hora do dia nas lojas
 
