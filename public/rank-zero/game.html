@@ -32943,7 +32943,7 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
     }else bar.textContent='Ampliações disponíveis pelo Fluxo.'
   }
   render();dialog.showModal()
-};const correioLista={"skin:verao":{"nome":"Skin Clima de Verão","skin":"verao"},"skin:sombrio":{"nome":"Skin Caçador das Sombras","skin":"sombrio"},"hair:8":{"nome":"Corte Leão","f":"Corte Jade","corte":8},"hair:9":{"nome":"Corte Aurora","f":"Corte Cometa","corte":9},"crystal":{"nome":"Crystal","icone":"✦"},"potions":{"nome":"Poção de Vida","bolsa":"jogador"},"tonics":{"nome":"Poção de Vigor","bolsa":"jogador"},"elixirs":{"nome":"Poção de Defesa","bolsa":"jogador"},"ration":{"nome":"Pão de viagem","icone":"🥖","bolsa":"jogador"},"crystals":{"nome":"Cristal dimensional","icone":"💎","bolsa":"jogador"},"iron":{"nome":"Minério de ferro","bolsa":"material"},"manaCrystal":{"nome":"Cristal de mana","bolsa":"material"},"silk":{"nome":"Seda de aranha","bolsa":"material"},"horn":{"nome":"Chifre de minotauro","bolsa":"material"},"emberCore":{"nome":"Núcleo de brasa","bolsa":"material"},"eagleFeather":{"nome":"Pena de águia","bolsa":"material"},"obsidian":{"nome":"Obsidiana","bolsa":"material"},"ogreBone":{"nome":"Osso de ogro","bolsa":"material"},"bearHide":{"nome":"Couro de urso","bolsa":"material"},"wolfFang":{"nome":"Presa de lobo","bolsa":"material"},"boarTusk":{"nome":"Presa de javali","bolsa":"material"},"snakeScale":{"nome":"Escama de serpente","bolsa":"material"},"solarGold":{"nome":"Ouro solar","bolsa":"material"},"voidEye":{"nome":"Olho do vazio","bolsa":"material"},"batWing":{"nome":"Asa de morcego","bolsa":"material"},"crabShell":{"nome":"Casco de caranguejo","bolsa":"material"}},correioEntregar=function entregar(player,mail,lista){
+};const correioLista={"skin:verao":{"nome":"Skin Clima de Verão","skin":"verao"},"skin:sombrio":{"nome":"Skin Caçador das Sombras","skin":"sombrio"},"hair:8":{"nome":"Corte Leão","f":"Corte Jade","corte":8},"hair:9":{"nome":"Corte Aurora","f":"Corte Cometa","corte":9},"crystal":{"nome":"Crystal","icone":"✦"},"potions":{"nome":"Poção de Vida","bolsa":"jogador"},"tonics":{"nome":"Poção de Vigor","bolsa":"jogador"},"elixirs":{"nome":"Poção de Defesa","bolsa":"jogador"},"ration":{"nome":"Pão de viagem","icone":"🥖","bolsa":"jogador"},"crystals":{"nome":"Cristal dimensional","icone":"💎","bolsa":"jogador"},"iron":{"nome":"Minério de ferro","bolsa":"material"},"manaCrystal":{"nome":"Cristal de mana","bolsa":"material"},"silk":{"nome":"Seda de aranha","bolsa":"material"},"horn":{"nome":"Chifre de minotauro","bolsa":"material"},"emberCore":{"nome":"Núcleo de brasa","bolsa":"material"},"eagleFeather":{"nome":"Pena de águia","bolsa":"material"},"obsidian":{"nome":"Obsidiana","bolsa":"material"},"ogreBone":{"nome":"Osso de ogro","bolsa":"material"},"bearHide":{"nome":"Couro de urso","bolsa":"material"},"wolfFang":{"nome":"Presa de lobo","bolsa":"material"},"boarTusk":{"nome":"Presa de javali","bolsa":"material"},"snakeScale":{"nome":"Escama de serpente","bolsa":"material"},"solarGold":{"nome":"Ouro solar","bolsa":"material"},"voidEye":{"nome":"Olho do vazio","bolsa":"material"},"batWing":{"nome":"Asa de morcego","bolsa":"material"},"crabShell":{"nome":"Casco de caranguejo","bolsa":"material"}},correioCarta="<svg class=\"carta\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"26\" height=\"19\" rx=\"3\"/><path d=\"M4 9 16 18 28 9M4 25 12.5 15.4M28 25 19.5 15.4\"/></svg>",correioEntregar=function entregar(player,mail,lista){
   const feitos=player.correio??=[],novos=[]
   for(const m of mail){
     if(!m.claimed||feitos.includes(m.id))continue
@@ -32990,21 +32990,28 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
     globalThis.fluxoGrant?.(r)
     guardar();marcar()
   }
-  function arte(i,pai){
-    const p=correioLista[i.id]
-    if(p?.skin||p?.corte!=null){
-      const c=novo('canvas',pai)
-      c.width=p.skin?180:132;c.height=p.skin?252:132
-      const extra=p.skin?{outfit:p.skin,owned:['skin:'+p.skin]}:{style:p.corte,outfit:'none',owned:['hair:'+p.corte]}
-      globalThis.fluxoPreview?.(c,{...globalThis.fluxoAvatar,...extra},p.skin?0:.35,!p.skin)
-    }else if(p?.bolsa==='material'){
+  // Os mesmos ícones da mochila. Cada item fica em um quadro, com a quantidade no canto.
+  function quadro(i,pai){
+    const p=correioLista[i.id],q=novo('span',pai,null,'quadro')
+    q.setAttribute('aria-hidden','true')
+    if(p?.skin){
+      q.classList.add('raro')
+      q.insertAdjacentHTML('beforeend','<svg viewBox="0 0 48 48" fill="none" stroke-linejoin="round">'+Da[p.skin==='verao'?'verao':'skin'][2]+'</svg>')
+    }else if(p?.corte!=null){
+      q.classList.add('raro')
+      const corte=p.corte===8?(Vt.body==='f'?'jade':'leao'):Vt.body==='f'?'cometa':'auroraM',cor=String(Vt.hair).split('~')[1]
+      const fio=Jw($g[corte]+(cor?'~'+cor:''))
+      if(fio)Object.assign(novo('img',q),{alt:'',src:fio})
+    }else if(i.id==='crystal')q.insertAdjacentHTML('beforeend',rankVisual.crystalIcon(34))
+    else if(p?.bolsa==='material'){
       const m=rankVisual.forgeMaterials.find(m=>m.key===i.id)
-      if(m)pai.append(stockIcon(m))
+      if(m)q.append(stockIcon(m))
     }else{
       const pocao=Ai.find(a=>a.id===i.id)
-      if(pocao)pai.insertAdjacentHTML('beforeend',oq(pocao))
-      else novo('span',pai,p?.icone??'🎁')
+      if(pocao)q.insertAdjacentHTML('beforeend',oq(pocao))
+      else novo('i',q,p?.icone??'🎁')
     }
+    return q
   }
   async function resgatar(id){
     if(ocupado)return
@@ -33023,61 +33030,78 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
     aberta=m.id;aviso=''
     if(!m.read&&!temPresente(m)){m.read=true;marcar();falar('read',{id:m.id}).catch(()=>{})}
     desenhar()
-    caixa.querySelector('article').scrollTop=0
+    caixa.querySelector('.leitura').scrollTop=0
   }
+  const data=(m,opcoes)=>new Date(m.sent).toLocaleDateString('pt-BR',opcoes)
   function desenhar(){
     if(!caixa)return
-    const lista=caixa.querySelector('nav'),folha=caixa.querySelector('article'),rolagem=lista.scrollTop
+    const $=q=>caixa.querySelector(q),lista=$('nav'),folha=$('.leitura'),pe=$('.acoes'),rolagem=lista.scrollTop
     const foco=caixa.contains(document.activeElement)?document.activeElement.dataset.id:null
-    lista.replaceChildren();folha.replaceChildren()
-    caixa.querySelector('output').textContent=aviso
-    const todos=caixa.querySelector('.rz-mail-all'),esperando=mail.filter(temPresente).length
+    lista.replaceChildren();folha.replaceChildren();pe.replaceChildren()
+    $('output').textContent=aviso
+    const todos=$('.todos'),esperando=mail.filter(temPresente).length
     todos.hidden=esperando<2;todos.disabled=ocupado
     todos.textContent='Resgatar tudo ('+esperando+')'
+    $('.resumo').textContent=mail.length?esperando?esperando+(esperando>1?' presentes para resgatar':' presente para resgatar'):'':''
+    caixa.classList.toggle('vazia',!mail.length)
     if(!mail.length){
-      caixa.classList.add('vazia')
-      novo('p',folha,ocupado?'Abrindo o correio…':'Nenhuma mensagem por enquanto. Presentes e compras aparecem aqui.')
+      folha.insertAdjacentHTML('beforeend',correioCarta)
+      novo('h3',folha,ocupado?'Abrindo o correio…':'Nenhuma mensagem')
+      if(!ocupado)novo('p',folha,'Presentes, skins e compras chegam aqui.')
       return
     }
-    caixa.classList.remove('vazia')
     const atual=mail.find(m=>m.id===aberta)??mail[0]
     for(const m of mail){
       const b=novo('button',lista,null,pendente(m)?'nova':'')
       b.type='button';b.dataset.id=m.id
       b.setAttribute('aria-current',String(m===atual))
-      novo('b',b,m.title)
-      novo('small',b,temPresente(m)?'Presente para resgatar':m.items.length?'Resgatado':m.read?'Lida':'Nova')
+      if(m.items.length)quadro(m.items[0],b)
+      else novo('span',b,null,'quadro').insertAdjacentHTML('beforeend',correioCarta)
+      const texto=novo('span',b,null,'texto')
+      novo('b',texto,m.title)
+      novo('small',texto,temPresente(m)?'Para resgatar':m.items.length?'Resgatado':m.read?'Lida':'Nova mensagem')
+      novo('time',b,data(m,{day:'2-digit',month:'2-digit'}))
       b.onclick=()=>escolher(m)
       if(foco===m.id)b.focus()
     }
     lista.scrollTop=rolagem
-    lista.querySelector('[aria-current=true]').scrollIntoView({block:'nearest'})
+    $('[aria-current=true]').scrollIntoView({block:'nearest'})
     novo('h3',folha,atual.title)
-    novo('small',folha,new Date(atual.sent).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}))
+    novo('small',folha,'Vale do Eclipse  ·  '+data(atual,{day:'numeric',month:'long',year:'numeric'}))
     if(atual.body)novo('p',folha,atual.body)
     if(!atual.items.length)return
-    const presentes=novo('ul',folha)
-    for(const i of atual.items){const li=novo('li',presentes);arte(i,li);novo('span',li,nome(i),'nome')}
-    const pegar=novo('button',folha,atual.claimed?'Resgatado ✓':ocupado?'Resgatando…':'Resgatar','action')
-    pegar.type='button';pegar.dataset.id='resgatar';pegar.disabled=atual.claimed||ocupado
-    pegar.onclick=()=>resgatar(atual.id)
-    const skin=atual.claimed&&atual.items.map(i=>correioLista[i.id]?.skin).find(Boolean)
-    if(skin){
-      const vestir=novo('button',folha,Vt.skin===skin?'Skin em uso':'Vestir skin','action')
-      vestir.type='button';vestir.disabled=Vt.skin===skin
-      vestir.onclick=()=>{wn({skin});aviso=Vt.skin===skin?'Skin vestida.':'';desenhar()}
-      pegar.remove()
+    novo('h4',folha,atual.items.length>1?'Itens anexados':'Item anexado')
+    const itens=novo('ul',folha,null,atual.claimed?'pego':'')
+    for(const i of atual.items){
+      const li=novo('li',itens),p=correioLista[i.id]
+      const q=quadro(i,li)
+      if(i.n>1)novo('b',q,i.n>999?i.n.toLocaleString('pt-BR'):i.n)
+      const texto=novo('span',li,null,'texto')
+      novo('strong',texto,(Vt.body==='f'&&p?.f)||p?.nome||'Presente')
+      novo('small',texto,p?.skin||p?.corte!=null?'Aparência permanente':i.id==='crystal'?'Saldo da conta':'Vai para a mochila')
+      li.setAttribute('aria-label',nome(i))
     }
-    if(foco==='resgatar'&&pegar.isConnected)(pegar.disabled?caixa.querySelector('header button'):pegar).focus()
+    const skin=atual.claimed&&atual.items.map(i=>correioLista[i.id]?.skin).find(Boolean)
+    const usar=novo('button',pe)
+    usar.type='button';usar.dataset.id='resgatar'
+    if(skin){
+      const vestida=Vt.skin===skin
+      usar.textContent=vestida?'Skin em uso':'Vestir skin';usar.disabled=vestida
+      usar.onclick=()=>{wn({skin});aviso=Vt.skin===skin?'Skin vestida.':'';desenhar()}
+    }else{
+      usar.textContent=atual.claimed?'Resgatado':ocupado?'Resgatando…':'Resgatar';usar.disabled=atual.claimed||ocupado
+      usar.onclick=()=>resgatar(atual.id)
+    }
+    if(foco==='resgatar')(usar.disabled?$('.fechar'):usar).focus()
   }
   function abrir(){
     if(caixa)return
     caixa=novo('dialog',document.querySelector('.stage'))
     caixa.id='rzCorreio'
     caixa.setAttribute('aria-labelledby','rz-mail-title')
-    caixa.innerHTML='<header><h2 id="rz-mail-title">Correio</h2><button type="button" class="rz-mail-all" hidden></button><button type="button" aria-label="Fechar">×</button></header><main><nav aria-label="Mensagens"></nav><article></article></main><output aria-live="polite"></output>'
-    caixa.querySelector('[aria-label=Fechar]').onclick=()=>caixa.close()
-    caixa.querySelector('.rz-mail-all').onclick=()=>resgatar()
+    caixa.innerHTML='<header>'+correioCarta+'<h2 id="rz-mail-title">Correio</h2><span class="resumo"></span><button type="button" class="fechar" aria-label="Fechar correio">×</button></header><main><section><nav aria-label="Mensagens"></nav><button type="button" class="todos" hidden></button></section><article><div class="leitura"></div><footer><output aria-live="polite"></output><div class="acoes"></div></footer></article></main>'
+    caixa.querySelector('.fechar').onclick=()=>caixa.close()
+    caixa.querySelector('.todos').onclick=()=>resgatar()
     caixa.onclose=()=>{caixa.remove();caixa=null;aviso=''}
     caixa.onkeydown=e=>e.stopPropagation()
     aberta=(mail.find(pendente)??mail[0])?.id
@@ -39333,39 +39357,62 @@ body .stage{width:100vw;height:100dvh;aspect-ratio:auto}
 #rzVault .action{background:#f3cd87;color:#112a31}#rzVault button:disabled{opacity:.63;cursor:default}
 </style><style>.controls .rz-mail[hidden]{display:none!important}
 .stage .controls .rz-mail svg{width:32px;height:32px;filter:drop-shadow(0 2px 2px #0007)}
-#rzCorreio{width:min(760px,94vw);box-sizing:border-box;max-height:min(620px,92dvh);margin:auto;border:1px solid #ceaa68;border-radius:16px;padding:clamp(12px,2.4vw,24px);background:radial-gradient(ellipse at 18% 0,#195558,transparent 55%),#091c26;color:#ede6cf;font:15px/1.45 system-ui;box-shadow:inset 0 0 0 4px #0c2227,inset 0 0 0 5px #b2935944,0 16px 60px #0009}
-#rzCorreio[open]{display:flex;flex-direction:column}
-#rzCorreio::backdrop{background:#03142096}
-#rzCorreio header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-#rzCorreio h2{flex:1;margin:0;color:#ffdfa4;font:700 28px Georgia}
-#rzCorreio h3{margin:0;color:#ffdfa4;font:700 20px/1.25 Georgia}
-#rzCorreio button{cursor:pointer;color:#e2f5ef;background:linear-gradient(#24454b,#132a34);border:1px solid #688485;padding:9px 13px;border-radius:7px;font:600 14px system-ui}
-#rzCorreio button:enabled:hover,#rzCorreio button:focus-visible{border-color:#ffdc91;outline:none;box-shadow:inset 0 0 12px #efbc6144}
-#rzCorreio :is(.action,.rz-mail-all):enabled{background:#f3cd87;border-color:#ffe6b4;color:#112a31}
-#rzCorreio button:disabled{opacity:.63;cursor:default}
-#rzCorreio main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;min-height:0;flex:1;height:420px}
-#rzCorreio :is(nav,article){min-height:0;overflow:auto;background:#04161d85;border:1px solid #c6ae7244;border-radius:10px;padding:10px;box-sizing:border-box}
-#rzCorreio nav{display:flex;flex-direction:column;gap:6px}
-#rzCorreio nav button{text-align:left;display:grid;gap:2px;position:relative;flex:none;font-weight:400;color:#b9cfcc}
-#rzCorreio nav button.nova{color:#fff3d8;padding-right:28px}
-#rzCorreio nav button.nova::after{content:"";position:absolute;right:11px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#ffcf70}
-#rzCorreio nav button[aria-current=true]{border-color:#e7bd72;background:#20464b}
-#rzCorreio nav b{overflow-wrap:anywhere}
-#rzCorreio small{color:#90e8d0;font-size:13px}
-#rzCorreio article{padding:16px}
-#rzCorreio article p{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
-#rzCorreio ul{list-style:none;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-#rzCorreio li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;width:104px;padding:8px;box-sizing:border-box;border:1px solid #c6ae7266;border-radius:9px;background:#0c2a33;text-align:center;font-size:13px}
-#rzCorreio li canvas{width:72px!important;height:auto!important}
-#rzCorreio li:has(canvas[height="252"]){width:132px}
-#rzCorreio li canvas[height="252"]{width:110px!important}
-#rzCorreio li svg{width:52px;height:56px}
-#rzCorreio li>span:not(.nome){font-size:40px;line-height:56px;color:#8feaf2}
-#rzCorreio article .action{width:100%;padding:12px}
-#rzCorreio output{display:block;min-height:21px;margin-top:10px;color:#90e8d0}
-#rzCorreio.vazia nav{display:none}#rzCorreio.vazia main{grid-template-columns:1fr;height:160px}
-#rzCorreio.vazia article{display:grid;place-items:center;text-align:center}
-@media(max-width:600px){#rzCorreio main{grid-template-columns:1fr;grid-template-rows:minmax(74px,34%) 1fr;height:70dvh}#rzCorreio h2{font-size:23px}}
+#rzCorreio{--ouro:#efd09a;--fio:#c9a96f55;--texto:#a9c3c0;width:min(900px,96vw);padding:0;box-sizing:border-box;margin:auto;color:#f3efe2;background:linear-gradient(115deg,#1a3a3f,#0d1f25 68%);border:1px solid #bea67d99;border-radius:18px;box-shadow:0 24px 100px #050511ac;overflow:hidden;font:500 14px/1.4 system-ui}
+#rzCorreio *{box-sizing:border-box}
+#rzCorreio::backdrop{background:#04101699;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#rzCorreio button{cursor:pointer;color:inherit;font:inherit}
+#rzCorreio button:disabled{cursor:default}
+#rzCorreio button:focus-visible{outline:2px solid #dbc186;outline-offset:-2px}
+#rzCorreio header{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--fio);background:#ffffff05}
+#rzCorreio .carta{width:28px;color:var(--ouro);flex:none}
+#rzCorreio h2{margin:0;font:600 27px/1.2 Georgia;color:#fff2d7}
+#rzCorreio .resumo{margin-left:auto;color:var(--texto);font-size:13px}
+#rzCorreio .fechar{width:32px;height:32px;padding:0;border-radius:9px;background:#14282d;border:1px solid var(--fio);font:22px/1 Georgia}
+#rzCorreio .fechar:hover{border-color:var(--ouro)}
+#rzCorreio main{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:14px;padding:14px;height:min(540px,calc(92dvh - 64px))}
+#rzCorreio :is(section,article){display:flex;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--fio);border-radius:14px;background:#08171c99;overflow:hidden;box-shadow:inset 0 1px #ffe8b51a}
+#rzCorreio nav{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a6a69 transparent}
+#rzCorreio nav button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:11px 14px 11px 12px;text-align:left;background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid #c9a96f26;color:var(--texto)}
+#rzCorreio nav button:hover{background:#ffffff08}
+#rzCorreio nav button[aria-current=true]{background:linear-gradient(90deg,#2c5352,#1b383b);border-left-color:var(--ouro)}
+#rzCorreio nav b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rzCorreio nav .nova b{color:#fff2d7}
+#rzCorreio nav small{font-size:12.5px}
+#rzCorreio nav .nova small{color:var(--ouro)}
+#rzCorreio time{align-self:start;padding-top:2px;font-size:12px;font-variant-numeric:tabular-nums}
+#rzCorreio .texto{display:block;min-width:0}
+#rzCorreio .quadro{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:9px;background:linear-gradient(145deg,#24454a,#102429);border:1px solid #55767566;box-shadow:inset 0 1px 3px #ffffff12}
+#rzCorreio .quadro.raro{border-color:#d8b879aa;background:radial-gradient(circle at 50% 35%,#4b5a4a,#14292d 75%)}
+#rzCorreio .quadro :is(svg,canvas,img){display:block;width:74%!important;height:74%!important;object-fit:contain}
+#rzCorreio .quadro .carta{width:56%!important;color:#8fb0ad}
+#rzCorreio .quadro i{font:normal 22px/1 system-ui}
+#rzCorreio .quadro b{position:absolute;right:5px;bottom:2px;font:700 13px system-ui;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}
+#rzCorreio nav button:not(.nova) .quadro{opacity:.6}
+#rzCorreio .todos{flex:none;padding:13px;border:0;border-top:1px solid var(--fio);background:#14292d;color:var(--ouro);font-weight:600}
+#rzCorreio .todos:enabled:hover{background:#1d3a3d}
+#rzCorreio .leitura{flex:1;min-height:0;overflow-y:auto;padding:22px 24px;scrollbar-width:thin;scrollbar-color:#4a6a69 transparent}
+#rzCorreio h3{margin:0 0 4px;font:600 22px/1.25 Georgia;color:#fff2d7;overflow-wrap:anywhere}
+#rzCorreio .leitura small{color:var(--texto);font-size:13px}
+#rzCorreio .leitura p{margin:16px 0 0;padding-top:16px;border-top:1px solid #c9a96f33;font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#rzCorreio h4{margin:22px 0 10px;font:600 13px system-ui;color:var(--ouro)}
+#rzCorreio ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#rzCorreio li{display:flex;align-items:center;gap:12px;min-width:0;padding:6px 8px;border:1px solid #55767544;border-radius:11px;background:#0d2228}
+#rzCorreio li .quadro{width:54px;height:54px}#rzCorreio li .raro :is(svg,img){width:84%!important;height:84%!important}
+#rzCorreio li .quadro i{font-size:30px}
+#rzCorreio li strong{display:block;font-weight:600;line-height:1.3}
+#rzCorreio ul.pego .quadro{opacity:.65}
+#rzCorreio footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px 12px 24px;border-top:1px solid var(--fio);background:#0b1c21}
+#rzCorreio footer:not(:has(button)):has(output:empty){display:none}
+#rzCorreio output{min-width:0;color:#9fe3d2;font-size:13px}
+#rzCorreio .acoes button{min-width:170px;padding:11px 20px;border-radius:9px;border:1px solid #ffe6b4;background:linear-gradient(#ffe1ae,#dcb77c);color:#241a28;font-weight:700}
+#rzCorreio .acoes button:enabled:hover{filter:brightness(1.06)}
+#rzCorreio .acoes button:disabled{background:#14292d;border-color:#55767566;color:var(--texto)}
+#rzCorreio.vazia section{display:none}
+#rzCorreio.vazia main{grid-template-columns:1fr;height:280px}
+#rzCorreio.vazia .leitura{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#rzCorreio.vazia .leitura .carta{width:54px;margin-bottom:12px;opacity:.75}
+#rzCorreio.vazia .leitura p{margin:4px 0 0;padding:0;border:0;color:var(--texto)}
+@media(max-width:680px){#rzCorreio main{grid-template-columns:1fr;grid-template-rows:minmax(0,38fr) minmax(0,62fr);height:calc(88dvh - 64px);gap:10px;padding:10px}#rzCorreio header{padding:11px 14px}#rzCorreio h2{font-size:23px}#rzCorreio .leitura{padding:16px}#rzCorreio footer{flex-direction:column;align-items:stretch;padding:10px;gap:8px}#rzCorreio output:empty{display:none}#rzCorreio .acoes button{width:100%}#rzCorreio.vazia main{grid-template-rows:1fr}}
 </style></head>
   <body>
     <main class="stage opening">
