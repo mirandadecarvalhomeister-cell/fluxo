@@ -7,10 +7,12 @@ import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
 import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
+import Social,{socialPages} from './Social';
+import {social} from './social';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
-const tabs=[['','O jogo'],['historias','História'],['bestiario','Bestiário'],['dev','Diário dev'],['apoio','Apoiador']];
+const tabs=[['','O jogo'],['historias','História'],['bestiario','Bestiário'],['perfil','Perfil'],['amigos','Amigos'],['dev','Diário dev'],['apoio','Apoiador']];
 const skins=[['ffe0c8','Porcelana'],['ffccaa','Pêssego'],['e8a97b','Mel'],['c88257','Âmbar'],['955838','Canela'],['613720','Café']];
 const irises=[['8553b5','Violeta'],['27749e','Azul'],['339677','Jade'],['7c4838','Castanho'],['e8af40','Dourado'],['b83149','Rubi']];
 const dyes=[['e4e8f7','Prata'],['272734','Ônix'],['774334','Castanho'],['b88149','Cobre'],['e8c371','Loiro'],['b34453','Carmim'],['46898c','Petróleo'],['b3a1cd','Lilás']];
@@ -24,15 +26,17 @@ function Guide(){
 export default function RankZero({hash}){
  const {session,guest}=useApp();
  const id=guest?null:session?.id||session?.email;
- return <Hub key={id||'guest'} id={id} page={hash.split('/')[2]||''}/>
+ return <Hub key={id||'guest'} id={id} page={hash.split('/')[2]||''} name={plainName(hash.split('/')[3])}/>
 }
-function Hub({id,page}){
+const plainName=part=>{try{return decodeURIComponent(part||'')}catch{return ''}};
+function Hub({id,page,name}){
  const {guest,actions,mode}=useApp();
  const [profile,load]=useState(null),[draft,set]=useState(base),[dir,turn]=useState(0),[close,zoom]=useState(false);
  const [state,update]=useState(null),[notice,tell]=useState(''),[busy,lock]=useState(false),[tryOn,inspect]=useState('');
  const [playing,play]=useState(false),[auth,login]=useState(false);
  const [station,enter]=useState('');
  const [players,crowd]=useState(null),[faces,portray]=useState([]);
+ const [requests,count]=useState(0);
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
@@ -60,6 +64,13 @@ function Hub({id,page}){
    return ()=>{active=false};
  },[id]);
  useEffect(()=>{document.querySelector('.rz-page')?.scrollTo(0,0);inspect('');turn(0);zoom(false);enter('');play(false);if(profile)tell('')},[page]);
+ // Só o número de pedidos, para o aviso na aba. Sem resposta, a aba fica sem número.
+ useEffect(()=>{
+   if(!cloud||!profile?.avatar)return;
+   let active=true;
+   social('me').then(c=>active&&count(c.requests)).catch(()=>{});
+   return ()=>{active=false};
+ },[!!profile?.avatar]);
  function sign(tab){actions.setAuthTab(tab);if(guest)actions.exitGuest();login(true)}
  function start(){
    if(!id)return sign('in');
@@ -92,7 +103,7 @@ function Hub({id,page}){
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
  if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
- const main=!tabs.some(([k])=>page===k&&k);
+ const main=!tabs.some(([k])=>page===k&&k)&&page!=='conquistas';
  const view=!!station;
  // Cortes de apoiador ficam só em Aparências. Quem não tem o pacote pode experimentar, sem equipar.
  const trying=tryOn.startsWith('plan:')?Number(tryOn.slice(5)):0;
@@ -110,7 +121,7 @@ function Hub({id,page}){
  const cost=item=>prices[item]+(rare(item)?' Crystal':' ouro');
  return <div className={"rz-page rz-vale"+(view?" rz-atelier":"")}><div className="rz-wrap">
    {!view&&<header className="rz-mast"><a aria-label="Jogos do Fluxo" href="#jogos"><Crest/>Fluxo <em>/ Jogos</em></a>
-   <nav>{tabs.map(([k,label])=><a key={k} href={root+(k?'/'+k:'')} aria-current={(main?'':page)===k?'page':undefined}>{label}</a>)}</nav>
+   <nav>{tabs.map(([k,label])=><a key={k} href={root+(k?'/'+k:'')} aria-current={(main?'':page==='conquistas'?'perfil':page)===k?'page':undefined}>{label}{k==='amigos'&&requests>0?' ('+requests+')':''}</a>)}</nav>
    {id?<button className="rz-account" onClick={start} disabled={!profile}>{profile?.avatar?.name||'Jogar'}　→</button>:<button className="rz-account" onClick={()=>sign('in')}>Entrar</button>}</header>}
    {view&&<div className="rz-line rz-station"><Crest/><strong><small>Rank Zero</small>{profile?.avatar?'Loja do Caio':'Primeiro acesso'}</strong>
      {profile?.avatar&&<button disabled={busy} onClick={()=>{inspect('');enter(station==='caio'?'edit':'caio')}}>{station==='caio'?'Personalizar':'Aparências'}</button>}
@@ -118,10 +129,11 @@ function Hub({id,page}){
    {notice&&<p role="alert">{notice}</p>}
    {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar}/>}
    {!view&&!main&&<main className="rz-inside">
+   {socialPages.includes(page)&&(id&&!profile?<p role="status">{!notice&&'Carregando perfil…'}</p>:<Social id={id} page={page} name={name} made={!!profile?.avatar} onSign={()=>sign('in')} onCreate={()=>enter('new')} onCount={count}/>)}
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil. São 18 conquistas para ganhar agora e três que chegam depois.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
