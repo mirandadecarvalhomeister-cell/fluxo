@@ -52,7 +52,6 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
       if(JSON.stringify(storage)===JSON.stringify(state.storage))return;
       state={...state,storage,pending:state.pending||uuid()};
       commit(id,state);
-      notify('Salvando…');
       schedule(2500);
     }
     async function drain(){
@@ -68,7 +67,7 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
           commit(id,state);
         }
       }
-      notify('Salvo no Fluxo');
+      notify('');
     }
     function flush(){
       if(conflict)return Promise.reject(conflict);

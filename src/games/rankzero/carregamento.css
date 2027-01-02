@@ -1,0 +1,56 @@
+/* Tela de carregamento. Só transform e opacity são animados: o navegador segue
+   animando os dois enquanto o jogo ocupa a página para montar o vale. */
+.rz-loading{position:absolute;inset:0;z-index:1200;overflow:hidden;background:#050a16;color:#fcf3dc;--gold:#f2cf8e;--aqua:#90e6d5;font:16px/1.5 system-ui;transition:opacity .7s ease,visibility 0s .7s}
+.rz-loading.leaving{opacity:0;visibility:hidden;pointer-events:none}
+/* O título já vem desenhado na arte. --foot é a faixa da barra e das dicas: a arte sobe o
+   necessário para o título ficar sempre acima dela. */
+.rz-loading{--foot:clamp(84px,13.4vh,156px);--h:max(100dvh,min(100vw*941/1672,112dvh))}
+.rz-loading-back{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(22px) brightness(.45)}
+.rz-loading-art{position:absolute;height:var(--h);aspect-ratio:1672/941;left:50%;top:min(0px,100dvh - var(--foot) - var(--h)*.872);translate:-50%;opacity:0;transition:opacity .6s;transform-origin:50% 90%;animation:rz-loading-drift 14s ease-out both}
+.rz-loading-art.on{opacity:1}
+.rz-loading-art img{display:block;width:100%;height:100%}
+.rz-loading-art i{position:absolute;aspect-ratio:1;border-radius:50%;translate:-50% -50%;mix-blend-mode:screen;animation:rz-loading-pulse 4.5s ease-in-out infinite}
+.rz-loading-art .portal{left:54.5%;top:8%;width:30%;background:radial-gradient(circle,#3dffab55,#16b87a2b 40%,transparent 68%)}
+.rz-loading-art .staff{left:85.2%;top:6.4%;width:13%;background:radial-gradient(circle,#7cc4ff88,#3a86ff33 40%,transparent 68%);animation-duration:3s}
+.rz-loading-embers i{position:absolute;bottom:-12px;width:var(--size);height:var(--size);border-radius:50%;background:#ffd38a;box-shadow:0 0 8px 2px #ff9a4480;opacity:0;animation:rz-loading-rise linear infinite}
+.rz-loading-shade{position:absolute;inset:0;background:linear-gradient(0deg,#020b15 calc(var(--foot)*.5),#020b15b0 calc(var(--foot)*.8),transparent calc(var(--foot)*1.08))}
+/* Lido pelo leitor de tela. Só aparece em pé, onde o título da arte não cabe. */
+.rz-loading-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rz-loading-foot{position:absolute;left:50%;translate:-50%;width:min(1180px,100vw - 2*clamp(24px,6vw,120px));bottom:max(clamp(6px,1.6vh,20px),env(safe-area-inset-bottom))}
+.rz-loading-tip{display:flex;align-items:baseline;justify-content:center;gap:14px;margin-bottom:clamp(2px,.8vh,10px);font-size:clamp(14px,1.9vh,20px);color:#eef3ea;text-shadow:0 2px 5px #02060f;animation:rz-loading-tip 6s both}
+.rz-loading-tip b{flex:none;color:var(--gold);font-size:12px;letter-spacing:.2em;text-transform:uppercase;border-right:1px solid #e7c58680;padding-right:14px}
+.rz-loading-line{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:clamp(5px,.9vh,10px)}
+.rz-play .rz-loading-line [role=status]{background:none;padding:0;max-width:none;color:var(--gold);font-size:clamp(13px,1.7vh,17px)}
+.rz-loading-line strong{font:normal clamp(20px,3.2vh,36px)/1 Georgia,serif;color:#fff3ce;font-variant-numeric:tabular-nums lining-nums}
+.rz-loading-line small{font-size:.5em;color:var(--gold);margin-left:3px}
+.rz-loading-bar{position:relative;height:6px;background:#0c2130e0;box-shadow:0 0 0 1px #d7b06f80;margin-bottom:24px}
+.rz-loading-bar>i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(90deg,#1f8f92,#62f0d8 70%,#f5fff9);box-shadow:0 0 16px #55f0d690;transition:transform .35s ease-out}
+.rz-loading-bar ol{list-style:none;margin:0;padding:0}
+.rz-loading-bar li{position:absolute;top:-3px;width:12px;margin-left:-6px;text-align:center;font:600 12px Georgia,serif;color:#8fa6ae;transition:color .3s}
+.rz-loading-bar li em{display:block;width:10px;height:10px;margin:0 1px 4px;transform:rotate(45deg);background:#0b2030;border:1px solid #b18d55;box-sizing:border-box;transition:background .3s}
+.rz-loading-bar li.on{color:var(--gold)}
+.rz-loading-bar li.on em{background:#a8fff0;border-color:#ffe3a2;box-shadow:0 0 10px #5df5dc}
+.rz-loading-bar li:nth-child(2){left:20%}.rz-loading-bar li:nth-child(3){left:40%}.rz-loading-bar li:nth-child(4){left:60%}.rz-loading-bar li:nth-child(5){left:80%}.rz-loading-bar li:nth-child(6){left:100%}.rz-loading-bar li:first-child{left:0}
+.rz-loading .rz-loading-error p{position:static;margin:0;font-size:18px;color:#ffd9b0}
+.rz-play .rz-loading-exit{position:absolute;left:auto;bottom:auto;right:clamp(16px,3vw,44px);top:max(18px,env(safe-area-inset-top));z-index:1;min-height:40px;padding:8px 18px;font-size:14px;color:#f6e6c4;background:#07131fb8;border:1px solid #bd995d99;border-radius:3px}
+.rz-play .rz-loading-exit:is(:hover,:focus-visible){background:#173d45;border-color:#ffe0a0}
+@keyframes rz-loading-drift{from{transform:scale(1.05)}to{transform:none}}
+@keyframes rz-loading-pulse{0%,to{opacity:.3}50%{opacity:1}}
+@keyframes rz-loading-tip{0%,to{opacity:0}8%,92%{opacity:1}}
+@keyframes rz-loading-rise{0%{opacity:0;transform:none}15%{opacity:.9}70%{opacity:.6}to{opacity:0;transform:translate(var(--drift),-72vh)}}
+/* Telas muito largas: a arte fica inteira no centro e some nas laterais, sobre ela mesma desfocada. */
+@media(min-aspect-ratio:199/100){.rz-loading{--h:calc((100dvh - var(--foot))/.872)}.rz-loading-art{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}}
+/* Em pé: aproxima os heróis, cobre o título da arte e escreve o título na largura da tela. */
+@media(max-aspect-ratio:19/20){
+  .rz-loading{--h:84dvh}
+  .rz-loading-art{top:0;left:54%}
+  .rz-loading-shade{background:linear-gradient(0deg,#020b15 41%,#020b15b0 48%,transparent 60%)}
+  .rz-loading-title{width:100%;height:auto;overflow:visible;clip-path:none;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 205px);text-align:center}
+  .rz-loading-title h1{display:inline-block;margin:0 0 6px;font:bold clamp(38px,13vw,104px)/1 Georgia,serif;letter-spacing:-.01em;text-transform:uppercase;background:linear-gradient(#fffdf0 25%,#f9e4b7 55%,#c98f45);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 5px #02060f)}
+  .rz-loading-title .rz-sub{display:flex;align-items:center;gap:14px;padding:0 10vw;font:clamp(16px,4.6vw,34px) Georgia,serif;letter-spacing:.42em;text-transform:uppercase;color:#fcf3dc}
+  .rz-loading-foot{bottom:max(20px,env(safe-area-inset-bottom))}
+  .rz-loading-tip{justify-content:flex-start;min-height:4.5em;margin-bottom:12px;font-size:clamp(15px,2.2vw,20px)}
+  .rz-loading-line{margin-bottom:10px}.rz-loading-line strong{font-size:30px}
+}
+@media(max-height:520px){.rz-loading-tip{font-size:13px;line-height:1.3}.rz-loading-bar li{font-size:10px}.rz-loading-bar{margin-bottom:20px;height:5px}}
+@media(prefers-reduced-motion:reduce){.rz-loading-art,.rz-loading-art i,.rz-loading-tip{animation:none}.rz-loading-embers{display:none}}

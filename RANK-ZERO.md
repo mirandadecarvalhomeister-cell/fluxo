@@ -15,14 +15,14 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 
 Use a mesma conta do Fluxo. Uma conta nova começa sem saldo. Dados locais sem histórico verificado ficam arquivados neste dispositivo e não são importados como ganhos oficiais.
 
-O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
+O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, clique na foto do jogador, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
 
 As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.
 
 
 ## Prévia do personagem
 
-A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O contorno, o rosto e o acabamento dos cabelos vêm prontos do pacote e valem só nas prévias; o mapa mantém o traço anterior. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. Cada corpo mostra seis cortes livres (choices, em profile.js). O masculino tem Mechas, Corte baixo, Raspado, Moicano, Lateral e Careca. O feminino tem Longo, Franja, Ondulado, Chanel, Rabo de cavalo e Careca. Ao trocar de corpo, o corte de mesmo nome acompanha (swap). Mantenha a mesma quantidade nos dois corpos. Os óculos de lente transparente (Redondo grande, Redondo pequeno e Quadrado) valem na prévia, nos retratos e no mapa. Cortina, Penteado e Repartido saíram da criação e aparecem só para quem já usa. As cores vêm só das amostras, e o cabelo inicial é Lilás; uma cor personalizada salva antes continua valendo até o jogador escolher outra.
+A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O contorno, o rosto e o acabamento dos cabelos vêm prontos do pacote. O rosto, o cabelo e o corpo são os mesmos no mapa e na mochila; só o contorno único é das prévias. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. Cada corpo mostra seis cortes livres (choices, em profile.js). O masculino tem Mechas, Corte baixo, Raspado, Moicano, Lateral e Careca. O feminino tem Longo, Franja, Ondulado, Chanel, Rabo de cavalo e Careca. Ao trocar de corpo, o corte de mesmo nome acompanha (swap). Mantenha a mesma quantidade nos dois corpos. Os óculos de lente transparente (Redondo grande, Redondo pequeno e Quadrado) valem na prévia, nos retratos e no mapa. Cortina, Penteado e Repartido saíram da criação e aparecem só para quem já usa. As cores vêm só das amostras, e o cabelo inicial é Lilás; uma cor personalizada salva antes continua valendo até o jogador escolher outra. O corpo tem as mesmas medidas do personagem do mapa, com proporção de adulto (cerca de seis cabeças de altura), e o palco (.rz-stage) cresce com a janela até 720 px.
 
 ## Distribuição
 
@@ -65,6 +65,10 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
 
+## Vigor das esquivas
+
+Cada Dash (Shift) gasta uma das 3 barrinhas de vigor abaixo do HP. Cada uma volta em 2,5 segundos, uma por vez. O vigor não entra no save: preços, recompensas, XP e o validador do Supabase não mudam, e nenhuma migração é necessária.
+
 ## Medalhas dos apoiadores
 
 As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
@@ -96,3 +100,19 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 ## Combo sem arma
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Tela de carregamento
+
+Carregamento.jsx cobre a página do clique em Jogar até o primeiro quadro do vale, e volta quando a cena é recriada depois de uma derrota. A barra mostra o avanço real: a jornada da conta, os bytes de game.html e a montagem da cena. A resposta chega comprimida e sem o total, então vite.config.js grava o tamanho do arquivo no build. Gere o site de novo sempre que trocar game.html. Cada losango da barra é um Rank, de E a S.
+
+O fundo é public/rank-zero/carregamento.webp, a arte enviada pelo responsável com os quatro heróis e o título. Ela foi entregue com um CARREGANDO desenhado, apagado por tools/rank-zero/carregamento.py (`python3 tools/rank-zero/carregamento.py original.png public/rank-zero/carregamento.webp`, com Pillow, numpy e scipy), porque a página põe a barra real e as dicas nesse lugar. Em telas em pé, o título da arte não cabe: a página cobre essa parte e escreve o título. As animações usam só transform e opacity, para não travar enquanto o jogo abre, e param quando o sistema pede menos movimento.
+
+A mudança é exclusiva do site: game.html, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Hora do dia nas lojas
+
+Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Saída do jogo e aviso de salvamento
+
+Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
