@@ -143,3 +143,9 @@ select public.rank_zero_gift('natal-2026', array['NomeDoCaçador'], 'Feliz Natal
 ```
 
 `node tests/rank-zero-mail-db.mjs` testa o correio em um banco isolado. Com o caminho de `correio.mjs` no final, compara também a lista de itens com a do jogo.
+
+## Derrota e retorno para casa
+
+Ao cair em combate, o jogador perde o ouro, as poções e os itens coletados dos bichos do vale que levava e recomeça em casa. Os itens dos portais, os equipamentos e o cofre ficam. Um quadro explica o que se perdeu e o que ficou, e só fecha pelo botão Levantar da cama. O quarto tem uma janela só, que segue a hora do jogo: raio de sol de dia, só aberta à tarde e fechada à noite. O save ganha o campo `fall` até o jogador levantar, que o validador ignora.
+
+Esta versão também corrige a mensagem "O servidor recusou uma recompensa" ao reabrir o jogo. `rank_zero_validate` compara `completed` na ordem em que as missões foram entregues, e o jogo devolvia a lista na ordem do catálogo. Agora ele mantém a ordem do save. Preços, recompensas, XP e o validador não mudam, e nenhuma migração é necessária.
