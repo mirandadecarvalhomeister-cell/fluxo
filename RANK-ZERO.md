@@ -116,3 +116,9 @@ Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a 
 ## Saída do jogo e aviso de salvamento
 
 Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Derrota e retorno para casa
+
+Ao cair em combate, o jogador perde o ouro e as poções que levava e recomeça em casa. Um quadro explica o que se perdeu e o que ficou, e só fecha pelo botão Levantar da cama. O save ganha o campo `fall` até o jogador levantar, que o validador ignora.
+
+Esta versão também corrige a mensagem "O servidor recusou uma recompensa" ao reabrir o jogo. `rank_zero_validate` compara `completed` na ordem em que as missões foram entregues, e o jogo devolvia a lista na ordem do catálogo. Agora ele mantém a ordem do save. Preços, recompensas, XP e o validador não mudam, e nenhuma migração é necessária.
