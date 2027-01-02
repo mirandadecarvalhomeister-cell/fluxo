@@ -81,3 +81,11 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 ## Combo sem arma
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Tela de carregamento
+
+Carregamento.jsx cobre a página do clique em Jogar até o primeiro quadro do vale, e volta quando a cena é recriada depois de uma derrota. A barra mostra o avanço real: a jornada da conta, os bytes de game.html e a montagem da cena. A resposta chega comprimida e sem o total, então vite.config.js grava o tamanho do arquivo no build. Gere o site de novo sempre que trocar game.html. Cada losango da barra é um Rank, de E a S.
+
+O fundo é public/rank-zero/eclipse.webp, a noite do eclipse sobre a arte vale.png. Para refazer: `python3 tools/rank-zero/eclipse.py public/rank-zero/vale.png public/rank-zero/eclipse.webp` (precisa de Pillow, numpy e scipy). O brilho do portal é posicionado em porcentagem da arte, em carregamento.css. As animações usam só transform e opacity, para não travar enquanto o jogo abre, e param quando o sistema pede menos movimento.
+
+A mudança é exclusiva do site: game.html, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.

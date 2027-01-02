@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import Loading,{readGame} from './Carregamento';
 import {commit,local,withJourney,cloud,expandVault} from './profile';
 
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
@@ -43,7 +44,13 @@ function bridge(config) {
   window.addEventListener('load',()=>{
     if(!window.fluxoPreview)return send('rz-error','O jogo não iniciou.');
     window.fluxoApply(config.avatar);
-    send('rz-ready');
+    if(config.preview)return send('rz-ready');
+    // A tela de carregamento só sai depois do primeiro quadro do vale.
+    const status=document.querySelector('.status'),limit=Date.now()+10000;
+    (function wait(){
+      if(status&&!status.hidden&&Date.now()<limit)return setTimeout(wait,40);
+      send('rz-ready');
+    })();
   });
   window.addEventListener('message',e=>{
     if(e.source!==parent)return;
@@ -68,6 +75,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
   const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
   const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[error,fail]=useState('');
+  const [load,step]=useState({at:0,say:'Abrindo o portal…'}),[gone,drop]=useState(false);
   function ask(view){
     const q=queue.current;
     q.next=q.busy?view:null;
@@ -97,7 +105,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     function receive(e){
       if(e.source!==ref.current?.contentWindow||e.origin!=='null')return;
       const {type,data}=e.data||{};
-      if(type==='rz-ready'){start(true);if(!preview)ref.current.focus()}
+      if(type==='rz-ready'){start(true);step({at:100,say:'O vale espera por você.'});if(!preview)ref.current.focus()}
       if(type==='rz-error'){console.error(data);fail('Falha ao executar o jogo. Reabra esta página.')}
       if(type==='rz-frame'&&preview){
         board.current?.getContext('2d').clearRect(0,0,720,840);
@@ -125,6 +133,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       if(type==='rz-bed'&&!preview&&saved&&!leaving){
         // O salvamento já está no dispositivo. Recria a cena sem soltar a sessão.
         session?.flush().catch(()=>{});
+        start(false);drop(false);
         mount();
       }
       if(type==='rz-exited'&&saved&&!leaving){
@@ -136,10 +145,14 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     window.addEventListener('message',receive);
     let boot=0,gameSource;
     const mount=()=>{
-      gameSource??=fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error();return r.text()});
+      gameSource??=fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>readGame(r,part=>{
+        const at=Math.round(8+part*77);
+        if(!preview)step(was=>was.at===at?was:{at,say:'Carregando o Vale do Eclipse…'});
+      }));
       return gameSource.then(game=>{
       if(abort.signal.aborted)return;
       if(!game.includes('fluxoPreview'))throw Error();
+      if(!preview)step({at:90,say:'Acendendo as luzes da vila…'});
       const cfg=JSON.stringify({boot:++boot,avatar:initial.current,players,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
       html(game.replace('<head>',()=>'<head><script>('+bridge.toString()+')('+cfg+')</script>'));
     }).catch(()=>{if(!abort.signal.aborted)fail('Não foi possível carregar Rank Zero.')});
@@ -149,6 +162,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       if(abort.signal.aborted)return;
       const done=new Promise(resolve=>abort.signal.addEventListener('abort',resolve,{once:true}));
       if(cloud){
+        step({at:4,say:'Buscando a sua jornada…'});
         const latest=await cloud.download(id);
         if(abort.signal.aborted)return;
         initial.current={...avatar,owned:[...avatar.owned.filter(k=>!['hair:5','hair:6','hair:7'].includes(k)),...latest.owned]};
@@ -171,6 +185,12 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     },4700);
     return ()=>{clearInterval(interval);clearTimeout(reopen)};
   },[avatar,dir,ready,close,preview]);
+  // Depois do esmaecer, a tela sai da página e para de animar sobre o jogo.
+  useEffect(()=>{
+    if(!ready||preview)return;
+    const timer=setTimeout(()=>drop(true),800);
+    return ()=>clearTimeout(timer);
+  },[ready,preview]);
   const faces=JSON.stringify(heads||[]);
   useEffect(()=>{
     if(ready&&preview)ref.current.contentWindow.postMessage({type:'heads',heads:JSON.parse(faces)},'*');
@@ -178,8 +198,9 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
   return <div className={preview?'rz-preview':'rz-play'}>
     {source&&<iframe ref={ref} title={preview?'Motor de prévia':'Rank Zero'} sandbox="allow-scripts allow-pointer-lock" srcDoc={source} tabIndex={preview?-1:0}/>}
     {preview&&<canvas ref={board} width="720" height="840" hidden={!drawn} tabIndex={0} role="img" aria-label="Prévia do seu personagem. Arraste ou use as setas para girar." {...turn}/>}
-    {(!ready||error)&&<p role="status">{error||'Preparando o Vale…'}</p>}
+    {!preview&&!gone&&<Loading {...load} error={ready?'':error} leaving={ready} onExit={()=>onExit()}/>}
+    {(preview?!ready||error:ready&&error)&&<p role="status">{error||'Preparando o Vale…'}</p>}
     {!preview&&status&&<small className="rz-sync">{status}</small>}
-    {!preview&&<button onClick={()=>error?onExit():ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}
+    {!preview&&ready&&<button onClick={()=>error?onExit():ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}
   </div>
 }
