@@ -33015,7 +33015,6 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
       await falar('claim',id?{id}:{})
       const itens=lista.flatMap(m=>m.items)
       aviso='Resgatado: '+itens.map(nome).join(', ')+'.'
-      if(itens.some(i=>correioLista[i.id]?.skin))aviso+=' Vista a skin em Mochila, na aba Skins.'
       Ze('coin',{volume:.6})
     }catch{aviso='Não foi possível resgatar. Confira a conexão e tente de novo. O presente continua aqui.'}
     ocupado=false;desenhar()
@@ -33052,6 +33051,7 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
       if(foco===m.id)b.focus()
     }
     lista.scrollTop=rolagem
+    lista.querySelector('[aria-current=true]').scrollIntoView({block:'nearest'})
     novo('h3',folha,atual.title)
     novo('small',folha,new Date(atual.sent).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}))
     if(atual.body)novo('p',folha,atual.body)
@@ -33061,7 +33061,14 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
     const pegar=novo('button',folha,atual.claimed?'Resgatado ✓':ocupado?'Resgatando…':'Resgatar','action')
     pegar.type='button';pegar.dataset.id='resgatar';pegar.disabled=atual.claimed||ocupado
     pegar.onclick=()=>resgatar(atual.id)
-    if(foco==='resgatar')(pegar.disabled?caixa.querySelector('header button'):pegar).focus()
+    const skin=atual.claimed&&atual.items.map(i=>correioLista[i.id]?.skin).find(Boolean)
+    if(skin){
+      const vestir=novo('button',folha,Vt.skin===skin?'Skin em uso':'Vestir skin','action')
+      vestir.type='button';vestir.disabled=Vt.skin===skin
+      vestir.onclick=()=>{wn({skin});aviso=Vt.skin===skin?'Skin vestida.':'';desenhar()}
+      pegar.remove()
+    }
+    if(foco==='resgatar'&&pegar.isConnected)(pegar.disabled?caixa.querySelector('header button'):pegar).focus()
   }
   function abrir(){
     if(caixa)return
@@ -35226,7 +35233,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>allowed(i)&&(i===style||!retired(body,i))),
       hair:$g[list[style]]+'~'+tint,skin:['sombrio','verao'].includes(v.outfit)&&owned.has('skin:'+v.outfit)?v.outfit:'none'}
   }
-  let current
+  let current,worn
   function restrict(g){
     if(!current)return
     const item=Eh(g.hair)
@@ -35236,6 +35243,8 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   }
   function refresh(){
     if(!current)return
+    // A skin vestida ou tirada na mochila fica guardada na conta do Fluxo.
+    if(Vt.skin!==worn){worn=Vt.skin;globalThis.fluxoSkin?.(worn)}
     for(const el of document.querySelectorAll('.bag-body'))el.style.display='none'
     for(const el of document.querySelectorAll('.hero-hud canvas'))portrait(el)
   }
@@ -35290,6 +35299,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const player=globalThis.rzJ?.player
     if(player&&typeof v.name==='string'&&v.name.trim())player.name=Array.from(v.name.trim()).slice(0,16).join('')
     Object.assign(Vt,{body:p.body,hair:p.hair,skin:p.skin,salao:{cortes:p.items.slice(),cores:[p.tint]}})
+    worn=Vt.skin
     Yh?.()
     refresh()
   }

@@ -76,7 +76,9 @@ Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo
 
 ## Skin Clima de Verão dos apoiadores
 
-Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
+Criar personagem mostra só o básico: nome, corpo, pele, olhos, cabelo e óculos. Cada skin é um item único, que veste o personagem inteiro, e fica em Aparências e na aba Skins da mochila. Vestir ou tirar salva o campo outfit na hora; na mochila, o jogo avisa a página pela mensagem rz-skin. A lista e a posse das skins ficam em skins e hasSkin, em profile.js.
+
+Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. Ela chega pelo correio (veja Correio), e rank_zero_account recusa salvar o traje sem o resgate ou o pacote. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
 
 ## Avisos acima do jogador
 
@@ -93,3 +95,22 @@ Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a 
 ## Saída do jogo e aviso de salvamento
 
 Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Correio
+
+O ícone da carta, ao lado da mochila, abre as mensagens da conta. Uma mensagem pode levar skins, cortes, Crystal, poções, pão e materiais, e cada presente é resgatado uma vez só. Jogadores não enviam nada uns aos outros.
+
+- **Ordem de publicação:** aplique `supabase/migrate_rank_zero_mail.sql` e depois `supabase/migrate_rank_zero.sql` de novo. Só então publique a página e o jogo, juntos. A página anterior continua funcionando com os dois. Depois de publicar, repita `migrate_rank_zero_mail.sql`, para quem vestiu a skin de verão nesse intervalo.
+- **Skin Clima de Verão:** a posse agora é o item `skin:verao` em `owned`, e não mais o pacote. Um gatilho em `rank_zero_supporters` envia a mensagem a cada apoiador novo. Os apoiadores atuais recebem a mensagem na migração, e quem já veste a skin a recebe resgatada.
+- **Compras com Crystal** (Caçador das Sombras e cortes 8 e 9) chegam pelo correio. O preço continua em `rank_zero_account`. Cortes pagos com ouro são entregues na hora.
+- **Itens de mochila:** o servidor marca o resgate, e o jogo soma os itens no mesmo salvamento em que anota a mensagem (`correio`, na jornada). Se o jogo fechar antes de salvar, a próxima abertura completa a entrega. O validador da jornada não muda. Ouro não pode ser enviado, porque o validador recusaria o saldo.
+- Os itens aceitos ficam em `rank_zero_mail_valid` e em `presentes`, no `correio.mjs` do jogo. Mude os dois juntos.
+
+Para enviar um presente, execute no SQL Editor do Supabase. O primeiro valor é um código: repetir o mesmo código não entrega de novo a quem já recebeu. Use `array['*']` para todos os caçadores que já existem. O resultado é o número de contas que receberam.
+
+```sql
+select public.rank_zero_gift('natal-2026', array['NomeDoCaçador'], 'Feliz Natal', 'Um presente do vale para você.',
+  '[{"id":"potions","n":5},{"id":"crystal","n":30}]');
+```
+
+`node tests/rank-zero-mail-db.mjs` testa o correio em um banco isolado. Com o caminho de `correio.mjs` no final, compara também a lista de itens com a do jogo.

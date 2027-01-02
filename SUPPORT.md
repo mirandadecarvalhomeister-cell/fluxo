@@ -18,7 +18,7 @@ Os planos se chamavam Brasa, Maré e Eclipse. As chaves de consulta do Stripe ma
 
 ## Clima de Verão
 
-Os três planos liberam a mesma skin, masculina e feminina (outfit verao). Ela é só visual e continua na conta depois do cancelamento. `rank_zero_account` recusa salvar o traje sem a titularidade, e a mesma execução de migrate_rank_zero.sql dos cortes já inclui essa regra.
+Os três planos liberam a mesma skin, masculina e feminina (outfit verao). Ela chega pelo correio do jogo, e depois do resgate é vestida inteira em Aparências ou na mochila. Ela é só visual e continua na conta depois do cancelamento. `rank_zero_account` recusa salvar o traje sem a titularidade, e a mesma execução de migrate_rank_zero.sql dos cortes já inclui essa regra.
 
 Qualquer pacote também libera a capa Céu do portal no perfil do jogador. Ela só enfeita a página e fica descrita em RANK-ZERO.md, na seção Perfil, amigos e conquistas.
 
@@ -78,7 +78,7 @@ returning player_id, granted_at;
 
 ### Revogar
 
-Estornos não removem a moldura automaticamente. Em caso de estorno ou erro, confira novamente o UUID e execute como administrador.
+Retirar o apoio também retira a skin Clima de Verão que veio com ele. Estornos não removem a moldura automaticamente. Em caso de estorno ou erro, confira novamente o UUID e execute como administrador.
 
 ```sql
 delete from public.rank_zero_supporters

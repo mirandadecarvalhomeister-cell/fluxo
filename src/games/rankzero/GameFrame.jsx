@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {commit,local,withJourney,cloud,expandVault,mailbox} from './profile';
+import {commit,local,withJourney,cloud,expandVault,mailbox,skins} from './profile';
 
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
 function bridge(config) {
@@ -40,6 +40,7 @@ function bridge(config) {
     sync();queueMicrotask(()=>send(reason==='bed'?'rz-bed':'rz-exited','exit'));
   };
   window.fluxoJogadores=config.players;
+  if(!config.preview)window.fluxoSkin=skin=>send('rz-skin',skin);
   if(!config.preview)window.fluxoWardrobe=()=>{
     window.rzJ?.save();
     sync();queueMicrotask(()=>send('rz-exited','wardrobe'));
@@ -73,8 +74,10 @@ function bridge(config) {
   });
 }
 
-export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit,onVault}){
-  const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
+export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit,onVault,onSkin}){
+  const ref=useRef(null),initial=useRef(avatar),dress=useRef(onSkin),board=useRef(null),grip=useRef(null),queue=useRef({});
+  // A posse muda com o jogo aberto, ao resgatar uma skin. Use sempre a função mais recente.
+  dress.current=onSkin;
   const [status,notify]=useState('');
   const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[photo,reveal]=useState(false),[error,fail]=useState('');
   function ask(view){
@@ -128,6 +131,10 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
           initial.current={...initial.current,crystal,owned:[...new Set([...initial.current.owned,...owned])]};
           onVault?.({crystal,owned});reply(result);
         }).catch(()=>reply(null));
+      }
+      if(type==='rz-skin'&&!preview&&!leaving&&(data==='none'||Object.hasOwn(skins,data))){
+        initial.current={...initial.current,outfit:data};
+        dress.current?.(data);
       }
       if(type==='rz-save'&&!preview){
         if(leaving)return;
