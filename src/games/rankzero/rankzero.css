@@ -247,7 +247,6 @@
 .rz-medals p,.rz-coming{font:15px/1.55 system-ui;margin:0;color:#c2d9d6}
 .rz-locks{font:13px/1.4 system-ui;color:#c2d9d6;width:100%;text-align:center}.rz-locks ul{display:flex;justify-content:center;gap:8px;margin:10px 0 0;padding:0;list-style:none}.rz-locks li{flex:0 1 92px;min-width:0}.rz-page .rz-locks img{display:block;width:100%;max-width:84px;height:84px;object-position:bottom;margin:0 auto 4px;background:#0c2029;border-radius:12px 3px}
 .rz-locks.rz-summer{margin-bottom:auto}.rz-page .rz-summer img{width:auto;max-width:100%;height:150px;object-fit:contain}
-.rz-portrait small{display:block;color:#f5cd7e;font-size:11px}
 .rz-coming{padding:14px 0;border-top:1px solid #dcc59e38;margin-bottom:auto}
 .rz-patron .rz-medals button,.rz-medals strong{font:700 14px system-ui;padding:12px 28px;border-radius:3px 12px}
 .rz-patron .rz-medals button{background:var(--metal);color:#091720}.rz-medals strong{color:var(--metal);border:1px solid #ffffff24}

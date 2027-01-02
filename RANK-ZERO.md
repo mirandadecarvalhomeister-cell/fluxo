@@ -52,7 +52,7 @@ As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha s
 
 ## Cabelos dos apoiadores
 
-Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
+Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
 
 ## Traje de verão dos apoiadores
 
