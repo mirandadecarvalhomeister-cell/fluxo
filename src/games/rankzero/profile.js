@@ -35,6 +35,9 @@ export function swap(style,from,to,offered){
   const plan=planOf(from,style),same=plan?planCut(to,plan):cuts[to].indexOf(cuts[from][style]),next=same<0&&style<10?style:same;
   return offered.includes(next)?next:0;
 }
+// Cada skin é um item só: vestida, cobre o personagem inteiro. Óculos, cabelo e armadura ficam guardados por baixo.
+export const skins={verao:'Clima de Verão',sombrio:'Caçador das Sombras'};
+export const hasSkin=(outfit,owned,tier=0)=>outfit==='verao'?tier>0:owned.includes('skin:'+outfit);
 export const rare=id=>['hair:8','hair:9','skin:sombrio'].includes(id);
 export const base={name:'',body:'m',skin:'#ffccaa',hair:'#e4e8f7',eyes:'#8553b5',style:0,outfit:'none',glasses:0};
 export const journey='rank-zero:journey:v1';

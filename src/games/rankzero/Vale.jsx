@@ -196,7 +196,7 @@ export function Support({profile,signed,onSign,onActive,level=1}){
     {current?<strong>{owned===tier?'Sua medalha':'Prévia'}</strong>:available?<button disabled={busy} onClick={()=>signed?go('checkout',tier):onSign()}>{busy?'Abrindo…':signed?'Assinar '+name:'Entrar para assinar'}</button>:<strong>Em breve</strong>}
    </article>
  })}</div>
- <p>Assinatura com cobrança mensal. Cancele quando quiser. Assim que o pagamento é confirmado, os cabelos ficam em Aparências, na loja do Caio, e a skin Clima de Verão em Criar personagem. Eles continuam seus depois do cancelamento. Os benefícios seguem o maior plano pago e não se acumulam a cada mês.</p>
+ <p>Assinatura com cobrança mensal. Cancele quando quiser. Assim que o pagamento é confirmado, os cabelos e a skin Clima de Verão ficam em Aparências, na loja do Caio. Eles continuam seus depois do cancelamento. Os benefícios seguem o maior plano pago e não se acumulam a cada mês.</p>
  {owned>0&&<strong>Medalha {medals[owned-1]?.name} desbloqueada</strong>}
  {plan?.test&&<p>Modo de teste · Nenhum valor real será cobrado.</p>}
  {current&&<p>{['past_due','unpaid'].includes(plan.status)?'Atualize sua forma de pagamento.':plan.ending?'Cancelada. Válida até '+day(plan.until):'Próxima cobrança em '+day(plan.until)}</p>}

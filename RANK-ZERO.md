@@ -72,6 +72,8 @@ Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo
 
 ## Skin Clima de Verão dos apoiadores
 
+Criar personagem mostra só o básico: nome, corpo, pele, olhos, cabelo e óculos. Cada skin é um item único, que veste o personagem inteiro, e fica em Aparências e na aba Skins da mochila. Vestir ou tirar salva o campo outfit na hora; na mochila, o jogo avisa a página pela mensagem rz-skin. A lista e a posse das skins ficam em skins e hasSkin, em profile.js.
+
 Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
 
 ## Avisos acima do jogador

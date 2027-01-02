@@ -6,7 +6,7 @@ import {Story,Support,Landing,Crest} from './Vale';
 import {Corners,Portal,Plate,Palette,Portrait} from './Atelie';
 import {supabase} from '../../lib/supabase';
 import guide from './bestiary.json';
-import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
+import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,skins as outfits,hasSkin,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
 import Social,{socialPages} from './Social';
 import {social} from './social';
 import './rankzero.css';
@@ -37,11 +37,11 @@ function Hub({id,page,name}){
  const [station,enter]=useState('');
  const [players,crowd]=useState(null),[faces,portray]=useState([]);
  const [requests,count]=useState(0);
- const once=useRef(false);
+ const once=useRef(false),swaps=useRef(Promise.resolve());
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
  const tier=profile?.supportTier||0;
- const clean=a=>({...a,style:wearable(a.body,a.style,owned,tier)?a.style:0,outfit:a.outfit==='verao'&&!tier?'none':a.outfit});
+ const clean=a=>({...a,style:wearable(a.body,a.style,owned,tier)?a.style:0,outfit:hasSkin(a.outfit,owned,tier)?a.outfit:'none'});
  const shown=body=>choices(body,owned,profile?.avatar,tier);
  useEffect(()=>{
    let active=true;
@@ -85,12 +85,30 @@ function Hub({id,page,name}){
  function save(e){
    e.preventDefault();
    submit(async()=>{
-     const a={...base,...draft,name:draft.name.trim()};
+     const a={...base,...draft,outfit:clean(draft).outfit,name:draft.name.trim()};
      if(!wearable(a.body,a.style,owned,tier))throw Error('Escolha um corte desbloqueado antes de entrar.');
      if(!/^[\p{L}0-9_]{3,16}$/u.test(a.name))throw Error('Use de 3 a 16 letras, números ou sublinhados.');
-     const p=await account(id,'save',a);
-     if(!p.avatar||Object.keys(base).some(k=>p.avatar[k]!==a[k]))throw Error('O visual salvo diverge da prévia. Confira as opções antes de entrar.')
-     load({...p,supporter:profile.supporter,supportTier:profile.supportTier});set(p.avatar);enter("");play(true);
+     set(await keep(a));enter("");play(true);
+   });
+ }
+ async function keep(a){
+   const p=await account(id,'save',a);
+   if(!p.avatar||Object.keys(base).some(k=>p.avatar[k]!==a[k]))throw Error('O visual salvo diverge da prévia. Confira as opções antes de entrar.')
+   load({...p,supporter:profile.supporter,supportTier:profile.supportTier});
+   return p.avatar;
+ }
+ // A skin trocada na mochila também fica na conta. As trocas são salvas na ordem.
+ function bagged(outfit){
+   if(outfit!=='none'&&!hasSkin(outfit,owned,tier))return;
+   change({outfit});
+   swaps.current=swaps.current.then(()=>keep({...base,...clean(profile.avatar),outfit})).catch(()=>tell('A skin escolhida na mochila não foi salva. Escolha de novo em Aparências.'));
+ }
+ // Vestir ou tirar a skin vale na hora. O resto do visual salvo não muda.
+ function wear(outfit){
+   submit(async()=>{
+     await keep({...base,...clean(profile.avatar),outfit});
+     change({outfit});inspect('');
+     tell(outfit==='none'?'Skin guardada. Seu visual de antes voltou.':outfits[outfit]+' vestida. Ela já está no personagem quando você voltar ao jogo.');
    });
  }
  function buy(){
@@ -98,11 +116,11 @@ function Hub({id,page,name}){
    submit(async()=>{
      if(rare(item))load({...await account(id,'buy',{item}),supporter:profile.supporter,supportTier:profile.supportTier});
      else {await withJourney(id,()=>payGold(id,item));update(local(id))}
-     tell('Desbloqueado. Selecione Equipar no personagem para experimentar.');
+     tell(item.startsWith('skin:')?'Desbloqueado. Selecione Vestir skin para usar.':'Desbloqueado. Selecione Equipar no personagem para experimentar.');
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onSkin={bagged} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k)&&page!=='conquistas';
  const view=!!station;
  // Cortes de apoiador ficam só em Aparências. Quem não tem o pacote pode experimentar, sem equipar.
@@ -110,12 +128,15 @@ function Hub({id,page,name}){
  const preview={...draft,crystal:profile?.crystal,supporter:tier>0||trying>0,supportTier:Math.max(tier,trying),owned:tryOn?[...owned,tryOn]:owned};
  if(tryOn.startsWith('hair:'))preview.style=Number(tryOn.slice(5));
  if(trying)preview.style=planCut(draft.body,trying);
- if(tryOn==='skin:sombrio')preview.outfit='sombrio';
+ // A skin inteira só aparece na prévia quando é ela que está em escolha. O chapéu e o capuz esconderiam o corte.
+ const skin=tryOn.startsWith('skin:')?tryOn.slice(5):'',worn=clean(draft).outfit;
+ preview.outfit=skin||(station==='caio'&&!tryOn?worn:'none');
  // Retratos: os dois corpos, os óculos, os cortes da lista e, na loja, os cortes à venda.
  const sale=sold(draft.body).filter(k=>k.startsWith('hair:'));
- const all={crystal:0,owned:sale,supporter:true,supportTier:3};
+ const all={crystal:0,owned:[...sale,'skin:sombrio'],supporter:true,supportTier:3};
  const drawn=[...new Set([...shown(draft.body),...plans.map((_,i)=>planCut(draft.body,i+1)),...sale.map(k=>Number(k.slice(5)))])];
- const heads=[...['m','f'].map(body=>({body,style:swap(draft.style,draft.body,body,shown(body))})),...glasses.map((_,i)=>({glasses:i})),...drawn.map(style=>({style}))].map(part=>{const {name,outfit,...h}={...draft,glasses:0,...all,...part};return h});
+ const heads=[...['m','f'].map(body=>({body,style:swap(draft.style,draft.body,body,shown(body))})),...glasses.map((_,i)=>({glasses:i})),...drawn.map(style=>({style})),...Object.keys(outfits).map(outfit=>({outfit}))].map(part=>{const {name,...h}={...draft,outfit:'none',glasses:0,...all,...part};return h});
+ const poster=i=>faces[2+glasses.length+drawn.length+i];
  const face=style=>faces[2+glasses.length+drawn.indexOf(style)];
  const amount=rare(tryOn)?profile?.crystal:gold(state||{});
  const cost=item=>prices[item]+(rare(item)?' Crystal':' ouro');
@@ -133,7 +154,7 @@ function Hub({id,page,name}){
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil.</p><h3>Medalhas de caça</h3><p>Cada um dos 31 bichos do jogo tem a sua medalha, que sobe de bronze para prata e ouro conforme você abate mais. Veja quanto falta em Conquistas.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil.</p><h3>Medalhas de caça</h3><p>Cada um dos 31 bichos do jogo tem a sua medalha, que sobe de bronze para prata e ouro conforme você abate mais. Veja quanto falta em Conquistas.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e veste o personagem inteiro. Escolha em Aparências, na loja do Caio, ou na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
@@ -160,17 +181,19 @@ function Hub({id,page,name}){
           {planOf(draft.body,draft.style)>0&&<p>Cabelo de apoiador em uso: {cuts[draft.body][draft.style]}</p>}</fieldset>
         <Palette label="Cor do cabelo" value={draft.hair} colors={dyes} change={hair=>change({hair})}/>
         <fieldset><legend>Óculos</legend><div className="rz-cuts rz-specs">{glasses.map((name,i)=><Portrait key={name} src={faces[2+i]} label={name} pressed={(draft.glasses||0)===i} onClick={()=>change({glasses:i})}/>)}</div></fieldset>
-        {owned.includes('skin:sombrio')&&<button type="button" aria-pressed={draft.outfit==='sombrio'} onClick={()=>change({outfit:draft.outfit==='sombrio'?'none':'sombrio'})}>Caçador das Sombras</button>}
-        {tier>0&&<button type="button" aria-pressed={draft.outfit==='verao'} onClick={()=>change({outfit:draft.outfit==='verao'?'none':'verao'})}>Clima de Verão</button>}
         <p>{cloud?'O progresso e o ouro acompanham sua conta do Fluxo.':'O progresso da demonstração fica neste navegador.'}</p>
         <button className="rz-gold" disabled={busy}>Salvar e iniciar →</button>
       </form>:<article><Corners/><small>APARÊNCIAS &nbsp; / &nbsp; SEM BÔNUS DE COMBATE</small><h2>Aparências</h2>
       <p>{gold(state)} ouro &nbsp; ✦ &nbsp; <span className="rz-currency"><Crest/>{profile.crystal} Crystal</span> {mode==='demo'?'· saldo de teste':''}</p>
-      {sold(draft.body).map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{item.startsWith('hair:')&&face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{item.startsWith('hair:')?cuts[draft.body][Number(item.slice(5))]:'Caçador das Sombras'}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
+      <h3>Skins</h3>
+      <p>Cada skin veste o personagem inteiro. Seus equipamentos continuam valendo por baixo.</p>
+      {Object.entries(outfits).map(([key,name],i)=>{const item='skin:'+key;return <button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{poster(i)&&<img alt="" src={poster(i)}/>}{name}</span><b>{worn===key?'Em uso':hasSkin(key,owned,tier)?'Liberada':key==='verao'?'Qualquer pacote':cost(item)}</b></button>})}
+      <h3>Cabelos</h3>
+      {sale.map(item=><button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{face(Number(item.slice(5)))&&<img alt="" src={face(Number(item.slice(5)))}/>}{cuts[draft.body][Number(item.slice(5))]}</span><b>{owned.includes(item)?'Adquirido':cost(item)}</b></button>)}
       <h3>Cabelos de apoiador</h3>
       {plans.map((name,i)=>{const item='plan:'+(i+1),cut=planCut(draft.body,i+1);return <button className="rz-item" key={item} aria-pressed={item===tryOn} onClick={()=>inspect(item)}><span>{face(cut)&&<img alt="" src={face(cut)}/>}{cuts[draft.body][cut]}</span><b>{tier>i?'Liberado':'Pacote '+name}</b></button>})}
       <p>Selecione para experimentar. {cloud?'Compras vinculadas à conta.':'Compras locais na demonstração.'} Os cortes comprados valem nos dois corpos, menos Jade, que é só feminino.</p>
-      {trying>tier?<button className="rz-gold" onClick={()=>{location.hash=root+'/apoio'}}>Ver pacote {plans[trying-1]} →</button>:tryOn&&!trying&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{if(tryOn)change(trying||tryOn.startsWith("hair:")?{style:preview.style}:{outfit:preview.outfit});inspect("");enter("edit")}}>Equipar no personagem →</button>}
+      {(skin?skin===worn:!tryOn&&worn!=='none')?<button disabled={busy} onClick={()=>wear('none')}>Tirar skin</button>:skin&&hasSkin(skin,owned,tier)?<button className="rz-gold" disabled={busy} onClick={()=>wear(skin)}>Vestir skin</button>:skin==='verao'?<button className="rz-gold" onClick={()=>{location.hash=root+'/apoio'}}>Ver pacotes de apoiador →</button>:trying>tier?<button className="rz-gold" onClick={()=>{location.hash=root+'/apoio'}}>Ver pacote {plans[trying-1]} →</button>:tryOn&&!trying&&!owned.includes(tryOn)?<button className="rz-gold" disabled={busy||amount<prices[tryOn]} onClick={buy}>{amount<prices[tryOn]?'Saldo insuficiente':'Confirmar compra · '+cost(tryOn)}</button>:<button onClick={()=>{if(tryOn)change({style:preview.style});inspect("");enter("edit")}}>Equipar no personagem →</button>}
       </article>}
     </div>)}
    <footer>RANK ZERO &nbsp; ✦ &nbsp; FLUXO &nbsp; / &nbsp; {mode==='demo'?'Demonstração local · dados e moeda de teste':'Beta individual · progresso na conta do Fluxo'}</footer>

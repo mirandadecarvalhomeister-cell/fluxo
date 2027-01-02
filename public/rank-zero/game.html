@@ -35024,7 +35024,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>allowed(i)&&(i===style||!retired(body,i))),
       hair:$g[list[style]]+'~'+tint,skin:['sombrio','verao'].includes(v.outfit)&&owned.has('skin:'+v.outfit)?v.outfit:'none'}
   }
-  let current
+  let current,worn
   function restrict(g){
     if(!current)return
     const item=Eh(g.hair)
@@ -35034,6 +35034,8 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   }
   function refresh(){
     if(!current)return
+    // A skin vestida ou tirada na mochila fica guardada na conta do Fluxo.
+    if(Vt.skin!==worn){worn=Vt.skin;globalThis.fluxoSkin?.(worn)}
     for(const el of document.querySelectorAll('.bag-body'))el.style.display='none'
     for(const el of document.querySelectorAll('.hero-hud canvas'))portrait(el)
   }
@@ -35088,6 +35090,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const player=globalThis.rzJ?.player
     if(player&&typeof v.name==='string'&&v.name.trim())player.name=Array.from(v.name.trim()).slice(0,16).join('')
     Object.assign(Vt,{body:p.body,hair:p.hair,skin:p.skin,salao:{cortes:p.items.slice(),cores:[p.tint]}})
+    worn=Vt.skin
     Yh?.()
     refresh()
   }
