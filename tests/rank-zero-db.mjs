@@ -196,11 +196,25 @@ await assert.rejects(validate(hunter,{...hunter,xp:12,gold:11},bears(500,600)),/
 await validate(hunter,{...hunter,xp:12,gold:11},bears('-','-'))
 console.log('Saque de um em cada três animais OK')
 await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
-const gateHero={...veteran,rifts:{gates:[{rank:'E',book:{seed:42}}]}}
-const victory=[[++n,'portal','E','42',4,1,10,10,0]]
+const gateHero={...veteran}
+// Só vale portal aberto pelo servidor, uma vez e depois do tempo mínimo.
+const tickets=async()=>(await db.query('select public.rank_zero_open_gates($1) r',[uid(2)])).rows[0].r
+const wait=s=>db.query("update public.rank_zero_gates set opened_at=opened_at-make_interval(secs=>$2) where player_id=$1",[uid(2),s]).then(()=>db.query("update public.rank_zero_standing set bank_at=bank_at-make_interval(secs=>$2) where player_id=$1",[uid(2),s]))
+const open=await tickets()
+assert.deepEqual(Object.values(open).map(l=>l.length),[2,2,2,2,2,2])
+assert.deepEqual(await tickets(),open)
+const victory=[[++n,'portal','E',open.E[0],4,1,10,10,0]]
 const cleared={...gateHero,gold:389,victories:1}
 await assert.rejects(validate(gateHero,{...cleared,xp:675},victory),/RZ_ECONOMY/)
+await assert.rejects(validate(gateHero,{...cleared,xp:225},victory),/RZ_ECONOMY/)
+await wait(40)
+for(const fake of ['42',open.D[0]])await assert.rejects(validate(gateHero,{...cleared,xp:225},[[n,'portal','E',fake,4,1,10,10,0]]),/RZ_ECONOMY/)
 await validate(gateHero,{...cleared,xp:225},victory)
+await assert.rejects(validate({...cleared,xp:225},{...cleared,xp:450,gold:778,victories:2},[[n+1,'portal','E',open.E[0],4,1,10,10,0]]),/RZ_ECONOMY/)
+const reopened=await tickets()
+assert.ok(reopened.E.length===2&&!reopened.E.includes(open.E[0])&&reopened.E.includes(open.E[1]))
+// Uma ruptura S inventada valia 21.600 XP em segundos.
+await assert.rejects(validate({...cleared,xp:225,rifts:{gates:[{rank:'S'}]}},{...cleared,level:8,xp:0,gold:581},[[n+1,'rift','S','x1']]),/RZ_ECONOMY/)
 console.log('Masmorra E com exploração máxima OK')
 // Missões novas dos moradores, com a mesma tabela do jogo.
 await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
@@ -215,8 +229,9 @@ for(const [quest,xp,gold] of [['cartas',40,20],['bussola',40,30],['lanterna',50,
 console.log('Missões dos moradores OK')
 // Um caçador Rank E pode vencer um portal Rank D depois do aviso, mas a vitória não pula Rank.
 await db.query('update public.rank_zero_ledger set credits=90 where player_id=$1',[uid(2)])
-const brave={level:10,xp:0,gold:0,role:'Mago',completed:['couro'],victories:0,portalRank:'E',rifts:{gates:[{rank:'D',book:{seed:77}}]}}
-const upset=[[++n,'portal','D','77',4,1,0,0,0]]
+const brave={level:10,xp:0,gold:0,role:'Mago',completed:['couro'],victories:0,portalRank:'E'}
+await wait(60)
+const upset=[[++n,'portal','D',(await tickets()).D[0],4,1,0,0,0]]
 await assert.rejects(validate(brave,{...brave,xp:1882,gold:410,victories:1,portalRank:'D'},upset),/RZ_ECONOMY/)
 await validate(brave,{...brave,xp:1882,gold:410,victories:1},upset)
 console.log('Portal de Rank maior OK')
@@ -284,4 +299,85 @@ await db.exec('reset role;set role anon')
 await assert.rejects(db.query('select public.rank_zero_population()'))
 await db.exec('reset role')
 console.log('Contagem de jogadores OK')
+
+// Ranking: nível e XP total no geral, pontos de caçada na semana e no mês.
+await db.exec(`reset role;create or replace function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;`)
+for(const f of ['social','ranking','ranking'])await db.exec(readFileSync('supabase/migrate_rank_zero_'+f+'.sql','utf8'))
+await db.exec('delete from auth.users')
+const look={body:'m',skin:'#ffccaa',eyes:'#8553b5',hair:'#e4e8f7',style:0,outfit:'none',glasses:0}
+const id3=k=>'00000000-0000-0000-0000-'+String(k).padStart(12,'0')
+async function hunter2(k,total,points=[],extra={}){
+  await db.query('insert into auth.users values($1)',[id3(k)])
+  await db.query('insert into public.rank_zero_players(player_id,avatar) values($1,$2)',[id3(k),{...look,name:'Cacador'+k}])
+  await db.query('insert into public.rank_zero_standing(player_id,level,total,rank,held) values($1,$2,$3,$4,$5)',[id3(k),Math.ceil(total/100),total,extra.rank??1,extra.held??null])
+  for(const [ago,value] of points)await db.query("insert into public.rank_zero_points(player_id,day,points) values($1,(now() at time zone 'America/Sao_Paulo')::date-$2::int,$3) on conflict do nothing",[id3(k),ago,value])
+}
+const weekday=Number((await db.query("select extract(isodow from now() at time zone 'America/Sao_Paulo')::int n")).rows[0].n)
+const past=weekday+2
+await hunter2(1,500,[[0,50],[past,300]]);await hunter2(2,900,[[0,80]]);await hunter2(3,900,[[0,200]],{held:'Abates demais em um dia'})
+await hunter2(4,700,[[0,10],[past,900]]);await hunter2(5,0)
+for(let k=10;k<115;k++)await hunter2(k,1000+k)
+const see=async(k,q,v=[])=>{
+  await db.exec(`reset role;set test.uid='${k?id3(k):''}';set role authenticated`)
+  try{return (await db.query('select public.'+q+' r',v)).rows[0].r}finally{await db.exec('reset role')}
+}
+const overall=await see(1,"rank_zero_board('geral')")
+assert.equal(overall.rows.length,100);assert.equal(overall.rows[0].name,'Cacador114');assert.equal(overall.rows[0].value,1114)
+assert.equal(overall.me.pos,108);assert.equal(overall.me.need,201);assert.equal(overall.ends,null)
+const weekly=await see(1,"rank_zero_board('semana')")
+assert.deepEqual(weekly.rows.map(r=>[r.pos,r.name,r.value]),[[1,'Cacador2',80],[2,'Cacador1',50],[3,'Cacador4',10]])
+assert.deepEqual(weekly.rows.map(r=>r.laurel),[null,2,1]);assert.ok(new Date(weekly.ends)>new Date())
+assert.equal((await see(3,"rank_zero_board('semana')")).held,true);assert.equal((await see(3,"rank_zero_board('geral')")).me,null)
+assert.equal((await see(5,"rank_zero_board('geral')")).me,null)
+assert.doesNotMatch(JSON.stringify([overall,weekly]),/00000000-|@/)
+// Perfil fechado ou bloqueado continua contando, sem nome para os outros.
+await db.query("insert into public.rank_zero_cards(player_id,see) values($1,'none')",[id3(2)])
+await db.query('insert into public.rank_zero_blocks values($1,$2)',[id3(4),id3(1)])
+const shy=(await see(1,"rank_zero_board('semana')")).rows
+assert.deepEqual(shy.map(r=>r.name??'-'),['-','Cacador1','-']);assert.equal(shy[0].hidden,true);assert.ok(!('avatar' in shy[0]))
+assert.equal((await see(2,"rank_zero_board('semana')")).rows[0].name,'Cacador2')
+// Prêmios visuais e revisão.
+assert.equal((await see(4,'rank_zero_honors()')).laurel,1);assert.equal((await see(114,'rank_zero_honors()')).podium,1)
+await db.query("insert into public.rank_zero_points(player_id,day,points) values($1,'2026-11-10',40),($2,'2026-11-11',90)",[id3(1),id3(2)])
+assert.deepEqual((await see(1,'rank_zero_honors()')).medals.find(m=>m.month==='2026-11'),{month:'2026-11',pos:2})
+await assert.rejects(see(1,"rank_zero_board('ano')"));await assert.rejects(see(0,"rank_zero_board('geral')"),/Sessão/)
+for(const q of ['rank_zero_review()',`rank_zero_honors_of('${id3(1)}')`,`rank_zero_open_gates('${id3(1)}')`])await assert.rejects(see(1,q),/permission denied/)
+assert.deepEqual((await db.query('select name from public.rank_zero_review()')).rows,[{name:'Cacador3'}])
+await db.query("select * from public.rank_zero_review('cacador3',true)")
+assert.equal((await see(1,"rank_zero_board('semana')")).rows[0].value,200)
+console.log('Ranking OK · posições, privacidade, prêmios e revisão')
+
+// Jogada real pelo sincronismo: só os portais do servidor contam, e o Rank sobe como no jogo.
+const climber=id3(900)
+await db.query('insert into auth.users values($1)',[climber]);await db.query('insert into public.rank_zero_players(player_id,avatar) values($1,$2)',[climber,{...look,name:'Escalador'}])
+const call=async(op,expected,payload={})=>{
+  await db.exec(`set test.uid='${climber}';set role authenticated`)
+  try{return (await db.query('select public.rank_zero_sync($1,$2,$3,$4,$5::jsonb) r',[climber,op,expected,crypto.randomUUID(),JSON.stringify(payload)])).rows[0].r}finally{await db.exec('reset role')}
+}
+let cloud=await call('read',0),turnNo=0
+const need=l=>l===1?100:l===2?300:l<=8?1000+250*l*(l-3):11000+3000*(l-8)+50*(l-8)*(l-9)
+const climb={version:1,level:1,xp:0,gold:0,victories:0,completed:[],active:{},attributes:{},position:{x:1,y:1},role:'Mago',portalRank:'E',rankClear:false}
+const push=async events=>{cloud=await call('save',cloud.revision,{storage:{[key]:JSON.stringify(climb),'rank-zero:events':JSON.stringify(events)}})}
+await push([])
+const gold={E:160,D:320,C:592},xp={E:150,D:1650,C:4050},order='EDCBAS',wins=[0,2,5,9,14,21]
+async function win(rank){
+  const old=structuredClone(climb),award=Math.floor(gold[rank]*1.03+.5)
+  climb.gold+=award;climb.xp+=Math.floor(xp[rank]*(1+(award-gold[rank])/gold[rank]*.5)+.5);climb.victories++
+  while(climb.xp>=need(climb.level)){climb.xp-=need(climb.level);climb.level++}
+  if(rank===climb.portalRank)climb.rankClear=true
+  const at=order.indexOf(climb.portalRank)
+  if(climb.rankClear&&climb.victories>=wins[at+1]){climb.portalRank=order[at+1];climb.rankClear=false}
+  await db.query("update public.rank_zero_gates set opened_at=opened_at-interval '5 minutes' where player_id=$1",[climber])
+  await db.query("update public.rank_zero_standing set bank_at=bank_at-interval '5 minutes' where player_id=$1",[climber])
+  await db.query("update public.rank_zero_ledger set checked_at=checked_at-interval '5 minutes' where player_id=$1",[climber])
+  try{await push([[++turnNo,'portal',rank,cloud.portals[rank][0],1,0,0,0,0]])}catch(e){turnNo--;Object.assign(climb,old);throw e}
+}
+for(const rank of ['E','E','D','D','D','C'])await win(rank)
+assert.equal(climb.portalRank,'C')
+const row=async()=>(await db.query('select s.rank,s.wins,s.held,s.total,p.points from public.rank_zero_standing s join public.rank_zero_points p using(player_id) where player_id=$1',[climber])).rows[0]
+assert.deepEqual(await row().then(r=>[r.rank,r.wins,r.held,r.points]),[3,6,null,600])
+await win('E');assert.equal((await row()).points,625)
+// Pular de Rank no salvamento é recusado.
+climb.portalRank='B';await assert.rejects(push([[turnNo,'portal','E','x',1,0,0,0,0]]),/RZ_ECONOMY/);climb.portalRank='C'
+console.log('Portais do servidor OK · subida de Rank e pontos de caçada')
 await db.close()

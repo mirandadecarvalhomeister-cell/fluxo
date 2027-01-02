@@ -9,7 +9,7 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 - Os cortes masculinos 10 (Corte baixo), 11 (Raspado), 12 (Moicano) e 13 (Careca) e o feminino 10 (Careca) são livres. Os óculos (glasses, de 0 a 3) também. Antes de publicar a página que os oferece, execute de novo supabase/migrate_rank_zero.sql no banco já configurado: a função anterior só aceita cortes de 0 a 9, recusa salvar os novos e descarta a escolha dos óculos. Um perfil sem o campo glasses fica sem óculos. O arquivo pode rodar mais de uma vez, não muda nenhum avatar salvo, e a página anterior continua funcionando com ele.
 - Para atualizar o cliente, gere Jogar Rank Zero.html no repositório do jogo e copie para public/rank-zero/game.html. Atualize bestiary.json a partir de fieldGuide. O arquivo HTML deve ser o pacote com avatar-hooks.
 - Para testar a migração sem Supabase, instale @electric-sql/pglite em um ambiente de teste e execute node tests/rank-zero-db.mjs na raiz. O teste cria roles e auth.uid simulados apenas em memória.
-- Antes da publicação, valide cadastro e confirmação de e-mail no Supabase de homologação, persistência e restauração, navegadores e campanhas completas. O servidor sincroniza a jornada e debita compras de ouro por transação, mas o cliente ainda calcula ganhos e envia o saldo completo. Antes de abrir uma economia compartilhada, valide cada recompensa e gasto de jogo no servidor. Web Locks reduz conflitos de abas, sem substituir essa validação.
+- Antes da publicação, valide cadastro e confirmação de e-mail no Supabase de homologação, persistência e restauração, navegadores e campanhas completas. O servidor sincroniza a jornada e debita compras de ouro por transação, mas o cliente ainda simula o combate, calcula ganhos e envia o saldo completo. Antes de abrir uma economia compartilhada, valide cada recompensa e gasto de jogo no servidor. Web Locks reduz conflitos de abas, sem substituir essa validação.
 
 ## Continuar em outro dispositivo
 
@@ -34,13 +34,28 @@ Um em cada três animais da mesma espécie deixa itens e ouro. O abate sem saque
 
 ## Fuga do portal e portais de Rank maior
 
-A ruptura agora se chama fuga do portal. Ela acontece quando alguém entra em um portal e sai sem derrotar o chefe. O portal que ninguém abriu fecha sozinho enquanto o jogo tem menos de 100 jogadores e também rompe a partir de 100. O evento continua sendo ["rift", rank, semente], uma vez por portal, depois da última onda. O jogo avisa e deixa entrar em portal de Rank maior, então o validador aceita a vitória e cobra 6 créditos a mais por Rank acima.
+A ruptura agora se chama fuga do portal. Ela acontece quando alguém entra em um portal e sai sem derrotar o chefe. O portal que ninguém abriu fecha sozinho enquanto o jogo tem menos de 100 jogadores e também rompe a partir de 100. O evento é ["rift", rank, número do portal] (veja Portais do servidor e ranking), uma vez por portal, depois da última onda. O jogo avisa e deixa entrar em portal de Rank maior, então o validador aceita a vitória e cobra 6 créditos a mais por Rank acima.
 
 O total de jogadores é o número de caçadores criados. A função rank_zero_population (migrate_rank_zero_population.sql) devolve só esse número, a página o lê ao abrir o jogo e o entrega em window.fluxoJogadores. Sem resposta, vale a regra de menos de 100.
 
 As missões cartas, bussola, lanterna, sino, trigo e braseiros são dos moradores Celina, Olavo, Rui, Maíra, Gael e Elian.
 
-Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql e migrate_rank_zero_population.sql no banco já configurado (feito no banco do Fluxo em 31/12/2026). Sem ela, o validador recusa essas missões e as vitórias em Rank maior. A versão anterior do jogo continua funcionando com o validador novo.
+Antes de publicar esta versão do jogo, aplique migrate_rank_zero_levels.sql e migrate_rank_zero_population.sql no banco já configurado (feito no banco do Fluxo em 31/12/2026). Sem ela, o validador recusa essas missões e as vitórias em Rank maior. 
+
+## Portais do servidor e ranking
+
+Antes, o navegador inventava os portais, e uma conta adulterada subia de nível em milissegundos. Agora cada vitória ou fuga precisa de um portal aberto pelo servidor.
+
+- `rank_zero_gates` mantém dois portais abertos por Rank e por jogador. Toda resposta de `rank_zero_sync` traz os números em `portals`, a página os repassa em `window.fluxoPortais` e o jogo usa um por portal. Cada número vale uma vez. Sem número disponível, o portal não abre e o jogo avisa que está sem contato.
+- Os eventos são `["portal", rank, número, espécies, mini, l, D, N]` e `["rift", rank, número]`. O validador exige tempo mínimo desde a abertura (30, 45, 60, 90, 120 e 150 segundos, de E a S; metade na fuga) e desconta de um saldo de tempo de até uma hora. Os limites são estimativas e devem ser revistos com partidas reais.
+- `rank_zero_standing` guarda Rank, nível e XP total. `rank_zero_points` guarda os pontos de cada dia, no horário de Brasília.
+- Pontos de caçada: portal 100, fuga contida 60, missão 30 e contrato de caça 5. Portal abaixo do seu Rank vale metade por Rank de diferença. Contam até 10 missões e 10 contratos por dia. Todos começam do zero a cada semana (segunda-feira) e a cada mês, e por isso um novato pode aparecer.
+- A lista geral segue o nível, com XP total no desempate. `rank_zero_board('geral' | 'semana' | 'mes')` devolve os 100 primeiros e a posição de quem pergunta. Quem se esconde no perfil aparece como Caçador reservado, sem nome.
+- A coroa de louros dos três primeiros (`rank_zero_honors`) é só visual e aparece ao lado do nome no jogo.
+- Ritmo suspeito tira a conta da lista até revisão, sem mexer no progresso. Para liberar, rode no painel do Supabase `select rank_zero_review('Nome', true)`.
+- O combate ainda roda no navegador. A proteção limita a velocidade dos ganhos falsos, mas não prova que cada luta aconteceu.
+
+Ordem de publicação: `migrate_rank_zero_progress.sql` (pode rodar de novo no banco já configurado), `migrate_rank_zero_ranking.sql` e, logo em seguida, o site. O jogo anterior não conhece os números, então as vitórias em portal dele são recusadas pelo validador novo. `migrate_rank_zero_levels.sql` tem o mesmo validador. A página fica em `src/games/rankzero/Ranking.jsx`, e `node tests/rank-zero-db.mjs` cobre portais, pontos e listas.
 
 ## Progressão inicial
 
