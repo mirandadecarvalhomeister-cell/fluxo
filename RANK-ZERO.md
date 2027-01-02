@@ -88,6 +88,14 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
+## Tela de carregamento
+
+Carregamento.jsx cobre a página do clique em Jogar até o primeiro quadro do vale, e volta quando a cena é recriada depois de uma derrota. A barra mostra o avanço real: a jornada da conta, os bytes de game.html e a montagem da cena. A resposta chega comprimida e sem o total, então vite.config.js grava o tamanho do arquivo no build. Gere o site de novo sempre que trocar game.html. Cada losango da barra é um Rank, de E a S.
+
+O fundo é public/rank-zero/carregamento.webp, a arte enviada pelo responsável com os quatro heróis e o título. Ela foi entregue com um CARREGANDO desenhado, apagado por tools/rank-zero/carregamento.py (`python3 tools/rank-zero/carregamento.py original.png public/rank-zero/carregamento.webp`, com Pillow, numpy e scipy), porque a página põe a barra real e as dicas nesse lugar. Em telas em pé, o título da arte não cabe: a página cobre essa parte e escreve o título. As animações usam só transform e opacity, para não travar enquanto o jogo abre, e param quando o sistema pede menos movimento.
+
+A mudança é exclusiva do site: game.html, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
 ## Hora do dia nas lojas
 
 Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
