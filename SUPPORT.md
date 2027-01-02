@@ -12,7 +12,7 @@ Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas
 | Prata | + 15 Rabo de samurai | + 12 Coque vinho |
 | Ouro | + 16 Juba | + 13 Felina |
 
-Os cortes somam e continuam na conta depois do cancelamento. Na página, eles são experimentados e equipados em Aparências e não entram na lista de Criar personagem. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
+Os cortes somam e continuam na conta depois do cancelamento. Na página, quem assina equipa os seus em Aparências. Nem os cortes nem a skin são vendidos ou mostrados na loja para quem não assina, e os cortes não entram na lista de Criar personagem. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
 
 Os planos se chamavam Brasa, Maré e Eclipse. As chaves de consulta do Stripe mantêm os nomes antigos para não afetar preços nem assinaturas.
 
