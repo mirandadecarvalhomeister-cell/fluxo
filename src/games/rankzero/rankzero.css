@@ -48,7 +48,7 @@
 .rz-play p{position:absolute;left:35%;top:40%}
 @media(max-width:760px){.rz-page header span{display:none}.rz-page nav{gap:4px 14px;font-size:13px}.rz-cards,.rz-editor{grid-template-columns:1fr}.rz-editor aside{position:static}.rz-preview{height:34vh}.rz-copy{max-width:none;padding-top:61%;background:linear-gradient(transparent 26%,#081620 54%)}.rz-hero img{height:50%;top:1%;width:100%;right:0}.rz-rune{left:50%;top:23%;width:60%}.rz-copy p{margin:14px 0}.rz-page article,.rz-editor form{padding:15px}}
 
-.rz-sync{position:fixed;bottom:15px;left:150px;background:#081722df;padding:4px 10px;color:#abd8cd;max-width:50vw;border-radius:5px}.rz-play [role=status]{background:#071722;padding:10px;max-width:60vw}
+.rz-sync{position:fixed;bottom:15px;left:12px;background:#081722df;padding:4px 10px;color:#abd8cd;max-width:50vw;border-radius:5px}.rz-play button+.rz-sync{left:150px}.rz-play p[role=status]{background:#071722;padding:10px;max-width:60vw}
 
 .rz-vale{background:#061319;color:#fcf3dc;--gold:#f2cf8e;--aqua:#90e6d5}
 .rz-vale .rz-wrap{width:100%;max-width:none}
