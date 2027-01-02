@@ -1,9 +1,8 @@
 import React,{useEffect,useState} from 'react';
-import {Crest} from './Vale';
 import './carregamento.css';
 
 /* global __RANK_ZERO_BYTES__ */
-export const art='/rank-zero/eclipse.webp';
+export const art='/rank-zero/carregamento.webp';
 
 // Lê o pacote aos poucos e informa a fração recebida, de 0 a 1.
 export async function readGame(response,onPart){
@@ -47,17 +46,16 @@ export default function Loading({at,say,error,leaving,onExit}){
     return ()=>clearInterval(timer);
   },[]);
   return <div className={'rz-loading'+(leaving?' leaving':'')}>
+    <img className="rz-loading-back" src={art} alt="" aria-hidden="true"/>
     <div className={'rz-loading-art'+(painted?' on':'')} aria-hidden="true">
       <img src={art} alt="" ref={img=>{if(img?.complete&&img.naturalWidth)paint(true)}} onLoad={()=>paint(true)}/>
-      <i className="halo"/><i className="beam"/>
+      <i className="portal"/><i className="staff"/>
     </div>
     <div className="rz-loading-embers" aria-hidden="true">{embers.map((style,i)=><i key={i} style={style}/>)}</div>
     <div className="rz-loading-shade" aria-hidden="true"/>
     <div className="rz-loading-title">
-      <Crest/>
       <h1>Rank Zero</h1>
       <div className="rz-sub">Awakening</div>
-      <p>Vale do Eclipse</p>
     </div>
     <div className="rz-loading-foot">
       {error?<div className="rz-loading-error" role="alert"><p>{error}</p></div>:<>
