@@ -134,17 +134,43 @@ const medals=[
  {name:plans[1],grade:'Média',amount:2990,metal:'#e3eaf5',stone:'#4f6180'},
  {name:plans[2],grade:'Rara',amount:4990,metal:'#ffd579',stone:'#922146'}
 ]
+// A arte usa as mesmas coordenadas da medalha do jogo (medal, em avatar-hooks.mjs).
+// Tons do metal: claro, luz, meio, sombra e fundo. Depois, esmalte e as três faces da joia.
+const tones=[
+ ['#fff0dc','#f4b27f','#c67745','#87431f','#50220f','#9c452c','#effffb','#7bfae5','#26978e'],
+ ['#ffffff','#dde7f5','#a3b1c8','#63718c','#39445c','#50699a','#effffb','#7bfae5','#26978e'],
+ ['#fffbe2','#ffdc78','#e0a136','#965c15','#593008','#a3264f','#ffffff','#fff0a4','#dd9a31']
+]
+const wing=[['M9 -7L31 -18L26 -3L12 7Z',3],['M9 -7L31 -18L23 -8L11 -1Z',1],['M14 -5.5L25 -11L20 -4.5L14 -1Z',5]]
+const feather=[['M11 1L30 -4L24 9L12 15Z',3],['M11 1L30 -4L22 3L12 8Z',2]]
+const hex='M0 -22L20 -11L20 9L0 25L-20 9L-20 -11Z',gem='M0 -28L6 -22L0 -16L-6 -22Z'
+const field='M0 -16L14.5 -8L14.5 6.5L0 18L-14.5 6.5L-14.5 -8Z'
+const core=[['M-20 -11L0 -22L0 -16L-14.5 -8Z',0],['M0 -22L20 -11L14.5 -8L0 -16Z',1],['M20 -11L20 9L14.5 6.5L14.5 -8Z',3],
+ ['M20 9L0 25L0 18L14.5 6.5Z',4],['M0 25L-20 9L-14.5 6.5L0 18Z',2],['M-20 9L-20 -11L-14.5 -8L-14.5 6.5Z',1]]
+const jewel=[[gem,7],['M0 -28L0 -22L-6 -22Z',6],['M6 -22L0 -16L0 -22Z',8]]
 function Medal({tier,level}){
- const {metal,stone}=medals[tier-1]
- return <svg viewBox="-36 -31 72 62" width="94" aria-hidden="true" strokeLinejoin="round" stroke={metal} strokeWidth="1.6" fill={stone}>
- {tier>1&&[1,-1].map(side=><g key={side} transform={'scale('+side+' 1)'}>
- <path d="M10 -7 31 -17 26 -3 12 7Z"/><path d="M15 -5 26 -10 19 -3Z" fill={metal} stroke="none"/>
- {tier===3&&<path d="M10 1 29 -4 24 8 12 14Z"/>}</g>)}
- <path d="M0 -22 20 -11 20 9 0 25 -20 9 -20 -11Z"/>
- <path d="M0 -18 16 -9 16 7 0 20 -16 7 -16 -9Z" fill="#0b1c27"/>
- <path d="M0 -27 6 -21 0 -15 -6 -21Z" fill={tier===3?'#fff2b6':'#82ffea'}/>
- <path d="M-10 9 0 16 10 9" fill="none" opacity=".6"/>
- <text x="0" y="6" textAnchor="middle" fill="#fff6d9" stroke="none" fontSize="17" fontWeight="bold">{level}</text>
+ const tone=tones[tier-1],id='rz-medal-'+tier
+ const paint=list=>list.map(([d,i])=><path key={d} d={d} fill={tone[i]}/>)
+ const feathers=tier===3?[...feather,...wing]:tier===2?wing:[]
+ const outline=feathers.filter(([d])=>d===wing[0][0]||d===feather[0][0])
+ const sides=[1,-1]
+ const reflect=(area,opacity)=><g clipPath={'url(#'+id+'-'+area+')'} opacity={opacity}><g className="rz-medal-light"><rect x="-10" y="-40" width="20" height="80" transform="rotate(24)" fill={'url(#'+id+'-light)'}/></g></g>
+ return <svg className="rz-medal" viewBox="-36 -32 72 62" width="112" aria-hidden="true" strokeLinejoin="round" style={{'--wait':(tier-1)*.35+'s'}}>
+ <defs>
+  <linearGradient id={id+'-field'} x1="0" y1="0" x2="0" y2="1"><stop stopColor={tone[5]}/><stop offset=".75" stopColor="#0b1622"/></linearGradient>
+  <linearGradient id={id+'-light'}><stop stopColor="#fff" stopOpacity="0"/><stop offset=".42" stopColor="#fff" stopOpacity=".88"/><stop offset=".58" stopColor="#fff" stopOpacity=".88"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+  <clipPath id={id+'-shape'}><path d={hex}/><path d={gem}/>{sides.map(side=>outline.map(([d])=><path key={side+d} d={d} transform={'scale('+side+' 1)'}/>))}</clipPath>
+  <clipPath id={id+'-enamel'}><path d={field}/></clipPath>
+ </defs>
+ {sides.map(side=><g key={side} transform={'scale('+side+' 1)'}>{paint(feathers)}</g>)}
+ {paint(core)}
+ {paint(jewel)}
+ {reflect('shape')}
+ <path d={field} fill={'url(#'+id+'-field)'} stroke={tone[4]} strokeWidth="1.3"/>
+ <path d="M-14.5 -8L0 -16L14.5 -8L-14.5 4Z" fill="#fff" opacity=".11"/>
+ {reflect('enamel',.35)}
+ <text x="0" y="6.5" textAnchor="middle" fill="#fff6d9" stroke="#0b1622" strokeWidth="2.4" paintOrder="stroke" fontSize="17" fontWeight="bold">{level}</text>
+ <g transform="translate(14 -15)"><path className="rz-medal-glint" d="M0 -8L1.5 -1.5L8 0L1.5 1.5L0 8L-1.5 1.5L-8 0L-1.5 -1.5Z" fill="#fff"/></g>
  </svg>
 }
 export function Support({profile,signed,onSign,onActive,level=1}){
