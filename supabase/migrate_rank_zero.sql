@@ -52,6 +52,14 @@ begin
       'skin',payload->>'skin','eyes',payload->>'eyes','hair',payload->>'hair',
       'style',(payload->>'style')::int,'outfit',payload->>'outfit',
       'glasses',coalesce(payload->>'glasses','0')::int);
+    -- Corte comprado ou de apoiador: guarda o livre de antes, que continua na mochila do jogo.
+    if need>0 or (payload->>'style')::int between 5 and 9 then
+      avatar_data:=avatar_data||jsonb_build_object('start',case
+        when p.avatar->>'body' is distinct from payload->>'body' then 0
+        when p.avatar ? 'start' then (p.avatar->>'start')::int
+        when (p.avatar->>'style')::int between 5 and 9 or (p.avatar->>'style')::int>case p.avatar->>'body' when 'm' then 13 else 10 end then 0
+        else (p.avatar->>'style')::int end);
+    end if;
     insert into public.rank_zero_players(player_id,avatar) values(uid,avatar_data)
       on conflict(player_id) do update set avatar=excluded.avatar,updated_at=now() returning * into p;
   elsif op='buy' then

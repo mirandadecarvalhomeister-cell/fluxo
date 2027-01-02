@@ -29,6 +29,13 @@ export function choices(body,owned,saved,tier=0){
   if(saved?.body===body&&cuts[body][saved.style]&&wearable(body,saved.style,owned,tier)&&!list.includes(saved.style))list.push(saved.style);
   return list;
 }
+// Com um corte comprado ou de apoiador em uso, a conta guarda em start o livre de antes, que
+// continua na mochila. O servidor repete a regra em rank_zero_account.
+const unlocked=(body,style)=>planOf(body,style)>0||!!prices['hair:'+style];
+export function withStart({start,...next},old){
+  if(!unlocked(next.body,next.style))return next;
+  return {...next,start:old?.body!==next.body?0:old.start??(unlocked(old.body,old.style)?0:old.style)};
+}
 // Ao trocar de corpo, o corte de mesmo nome acompanha. Os da loja valem nos dois
 // corpos com a mesma posição, e os de apoiador pelo pacote. Os outros voltam para o primeiro da lista.
 export function swap(style,from,to,offered){
@@ -73,7 +80,7 @@ export async function account(id,action='read',payload={}){
   if(!supabase){
     const state=local(id);
     const p=state.demo||{avatar:null,crystal:320,owned:[]};
-    if(action==='save')p.avatar=payload;
+    if(action==='save')p.avatar=withStart(payload,p.avatar);
     if(action==='buy'){
       const {item}=payload;
       if(!rare(item)||p.owned.includes(item)||p.crystal<prices[item])throw Error('Compra indisponível.');
