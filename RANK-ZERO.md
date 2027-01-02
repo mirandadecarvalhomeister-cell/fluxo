@@ -50,6 +50,10 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
 
+## Medalhas dos apoiadores
+
+As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
 ## Cabelos dos apoiadores
 
 Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
