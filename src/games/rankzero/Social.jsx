@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import GameFrame from './GameFrame';
 import {base} from './profile';
-import {medals,medalSrc} from './medalhas';
+import {medals,medalSrc,medalName,hunts,tiers,total,held,current} from './medalhas';
 import {covers,coverSrc,photos,photoSrc,played,progress,rankName,roleName,social,summary} from './social';
 import './social.css';
 
@@ -12,7 +12,6 @@ const dressed=avatar=>({...base,...avatar,crystal:0,supporter:true,supportTier:3
 const plain=dressed({});
 const faceOf=avatar=>{const {outfit,...head}=dressed(avatar);return head};
 const Face=({src})=><span className="rz-face">{src&&<img src={src} alt=""/>}</span>;
-const medal=id=>medals.find(m=>m.id===id);
 
 function useTask(){
   const [busy,lock]=useState(false),[notice,tell]=useState(''),once=useRef(false);
@@ -77,14 +76,14 @@ function Player({id,name}){
   if(!card)return <section className="rz-empty"><h2>Perfil</h2><p role="status">{notice||'Procurando caçador…'}</p>{notice&&<a href={root+'/amigos'}>Ir para Amigos</a>}</section>;
   const bond=<Bond card={card} act={act} busy={busy}/>;
   if(card.private)return <section className="rz-empty"><h2>{card.name}</h2><p>Este perfil está fechado.</p>{notice&&<p role="alert">{notice}</p>}<div className="rz-card-actions">{bond}</div></section>;
-  const pinned=card.medals.length?card.medals:card.won.slice(-3);
+  const pinned=card.medals.length?card.medals.map(m=>current(m,card.won)):held(card.won).slice(-3);
   return <>
     <Hero key={card.name} id={id} card={card} cover={card.cover} photo={card.photo} own={own} onOwn={portray}>{card.relation!=='me'&&bond}</Hero>
     {notice&&<p role="alert">{notice}</p>}
     <div className="rz-two">
       <section className="rz-box"><h3>Medalhas em destaque</h3>
-        {pinned.length?<ul className="rz-pins">{pinned.map(m=><li key={m}><img src={medalSrc(m)} alt=""/>{medal(m)?.name}</li>)}</ul>:<p>Nenhuma medalha ainda.</p>}
-        <p>{card.won.length} de {medals.filter(m=>!m.soon).length} conquistas</p></section>
+        {pinned.length?<ul className="rz-pins">{pinned.map(m=><li key={m}><img src={medalSrc(m)} alt=""/>{medalName(m)}</li>)}</ul>:<p>Nenhuma medalha ainda.</p>}
+        <p>{held(card.won).length} de {total} conquistas</p></section>
       <Journey card={card}/>
     </div></>
 }
@@ -96,7 +95,7 @@ const options={
 };
 function Mine({id}){
   const [card,set]=useState(null),[draft,edit]=useState(null),[own,portray]=useState(''),{busy,notice,tell,run}=useTask();
-  const take=c=>{set(c);edit({cover:c.cover,photo:c.photo,medals:c.medals,see:c.see,ask:c.ask,seen:c.seen,listed:c.listed})};
+  const take=c=>{c={...c,medals:c.medals.map(m=>current(m,c.won))};set(c);edit({cover:c.cover,photo:c.photo,medals:c.medals,see:c.see,ask:c.ask,seen:c.seen,listed:c.listed})};
   useEffect(()=>{
     let active=true;
     social('me').then(c=>active&&take(c)).catch(e=>active&&tell(e.message));
@@ -107,7 +106,7 @@ function Mine({id}){
   const dirty=Object.keys(draft).some(k=>JSON.stringify(draft[k])!==JSON.stringify(card[k]));
   const pin=m=>change({medals:draft.medals.includes(m)?draft.medals.filter(x=>x!==m):[...draft.medals,m]});
   return <>
-    <Hero id={id} card={card} cover={draft.cover} photo={draft.photo} own={own} onOwn={portray}><a href={root+'/conquistas'}>{card.won.length} de {medals.filter(m=>!m.soon).length} conquistas</a></Hero>
+    <Hero id={id} card={card} cover={draft.cover} photo={draft.photo} own={own} onOwn={portray}><a href={root+'/conquistas'}>{held(card.won).length} de {total} conquistas</a></Hero>
     <section className="rz-box"><h3>Imagem de perfil</h3><div className="rz-photos">{photos.map(([k,name])=>
       <button type="button" key={k} aria-pressed={draft.photo===k} onClick={()=>change({photo:k})}><Face src={photoSrc(k)||own}/>{name}</button>)}</div></section>
     <section className="rz-box"><h3>Capa</h3><div className="rz-covers">{covers.map(c=>{
@@ -118,7 +117,7 @@ function Mine({id}){
     <div className="rz-two">
       <section className="rz-box"><h3>Medalhas em destaque</h3>
         {card.won.length?<><p>Escolha até três. Sem escolha, aparecem as últimas da lista.</p>
-        <div className="rz-pick">{card.won.map(m=>{const on=draft.medals.includes(m);return <button type="button" key={m} aria-pressed={on} disabled={!on&&draft.medals.length>=3} onClick={()=>pin(m)}><img src={medalSrc(m)} alt=""/>{medal(m)?.name}</button>})}</div></>
+        <div className="rz-pick">{held(card.won).map(m=>{const on=draft.medals.includes(m);return <button type="button" key={m} aria-pressed={on} disabled={!on&&draft.medals.length>=3} onClick={()=>pin(m)}><img src={medalSrc(m)} alt=""/>{medalName(m)}</button>})}</div></>
         :<p>Suas medalhas aparecem aqui. A primeira é fácil: entregue o couro de urso a Kael.</p>}</section>
       <section className="rz-box"><h3>Privacidade</h3>
         {Object.entries(options).map(([key,[label,list]])=><label className="rz-field" key={key}>{label}<select value={draft[key]} onChange={e=>change({[key]:e.target.value})}>{list.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>)}
@@ -188,15 +187,22 @@ function Medals(){
     social('me').then(c=>active&&set(c)).catch(e=>active&&tell(e.message));
     return ()=>{active=false};
   },[]);
-  const ready=medals.filter(m=>!m.soon);
   return <><h2>Conquistas</h2>
-    <p>{card?card.won.length+' de '+ready.length+'. ':''}As medalhas aparecem no perfil e não mudam o combate. {!card&&notice}</p>
+    <p>{card?held(card.won).length+' de '+total+'. ':''}As medalhas aparecem no perfil e não mudam o combate. {!card&&notice}</p>
     <ul className="rz-feats">{medals.map(m=>{
-      const won=card?.won.includes(m.id),now=m.goal&&!m.soon&&card?Math.min(progress(m.id,card.feats)??0,m.goal):null;
-      return <li key={m.id} className={won?'won':''}><img src={medalSrc(m.id)} alt=""/><div><h3>{m.name}</h3><p>{m.how}</p>
-        {won?<b>Conquistada</b>:m.soon?<small>Em breve</small>:now!=null?<><meter min="0" max={m.goal} value={now} aria-label={'Progresso de '+m.name}/><small>{now} de {m.goal}</small></>:null}</div></li>
+      const won=card?.won.includes(m.id),now=m.goal&&card?Math.min(progress(m.id,card.feats)??0,m.goal):null;
+      return <Feat key={m.id} won={won} src={medalSrc(m.id)} name={m.name} how={m.how}>{won?<b>Conquistada</b>:now!=null&&<Bar name={m.name} now={now} goal={m.goal}/>}</Feat>
+    })}</ul>
+    <h2 id="cacadas">Caçadas</h2>
+    <p>Uma medalha para cada bicho. Ela sobe de bronze para prata e ouro conforme você abate mais. Nos portais, as criaturas contam quando o chefe cai.</p>
+    <ul className="rz-feats">{hunts.map(h=>{
+      const now=card?.feats.kills?.[h.id]??0,tier=h.goals.filter(g=>now>=g).length;
+      return <Feat key={h.id} won={tier>0} src={medalSrc('caca-'+h.id+'-'+(tier||1))} name={h.name} how={h.where}>{tier>0&&<b>{tiers[tier-1]}</b>}
+        {card&&(tier<3?<Bar name={h.name} now={now} goal={h.goals[tier]} to={' para '+tiers[tier].toLowerCase()}/>:<small>{now} abatidos</small>)}</Feat>
     })}</ul><p><a href={root+'/perfil'}>← Voltar ao perfil</a></p></>
 }
+const Feat=({won,src,name,how,children})=><li className={won?'won':''}><img src={src} alt="" loading="lazy"/><div><h3>{name}</h3><p>{how}</p>{children}</div></li>;
+const Bar=({name,now,goal,to=''})=><><meter min="0" max={goal} value={now} aria-label={'Progresso de '+name}/><small>{now} de {goal}{to}</small></>;
 
 export const socialPages=['perfil','amigos','conquistas'];
 export default function Social({id,page,name,made,onSign,onCreate,onCount}){

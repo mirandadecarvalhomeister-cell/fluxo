@@ -302,7 +302,7 @@ console.log('Contagem de jogadores OK')
 
 // Ranking: nível e XP total no geral, pontos de caçada na semana e no mês.
 await db.exec(`reset role;create or replace function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;`)
-for(const f of ['social','ranking','ranking'])await db.exec(readFileSync('supabase/migrate_rank_zero_'+f+'.sql','utf8'))
+for(const f of ['social','hunts','ranking','ranking'])await db.exec(readFileSync('supabase/migrate_rank_zero_'+f+'.sql','utf8'))
 await db.exec('delete from auth.users')
 const look={body:'m',skin:'#ffccaa',eyes:'#8553b5',hair:'#e4e8f7',style:0,outfit:'none',glasses:0}
 const id3=k=>'00000000-0000-0000-0000-'+String(k).padStart(12,'0')
@@ -369,7 +369,7 @@ async function win(rank){
   await db.query("update public.rank_zero_gates set opened_at=opened_at-interval '5 minutes' where player_id=$1",[climber])
   await db.query("update public.rank_zero_standing set bank_at=bank_at-interval '5 minutes' where player_id=$1",[climber])
   await db.query("update public.rank_zero_ledger set checked_at=checked_at-interval '5 minutes' where player_id=$1",[climber])
-  try{await push([[++turnNo,'portal',rank,cloud.portals[rank][0],1,0,0,0,0]])}catch(e){turnNo--;Object.assign(climb,old);throw e}
+  try{await push([[++turnNo,'portal',rank,cloud.portals[rank][0],1,0,0,0,0,rank==='E'?{goblin:1}:{}]])}catch(e){turnNo--;Object.assign(climb,old);throw e}
 }
 for(const rank of ['E','E','D','D','D','C'])await win(rank)
 assert.equal(climb.portalRank,'C')

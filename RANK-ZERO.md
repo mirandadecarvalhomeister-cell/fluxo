@@ -75,7 +75,8 @@ As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas`
 
 - Antes de publicar o site, aplique `supabase/migrate_rank_zero_social.sql`, depois de `migrate_rank_zero_progress.sql` e `migrate_rank_zero_medals.sql`. Sem ela, as páginas avisam que chegam em breve.
 - As tabelas ficam fechadas. A página só usa `rank_zero_social`, que identifica os outros jogadores pelo nome do caçador e não devolve e-mail nem id de conta. Recusa e bloqueio não geram aviso.
-- As conquistas são calculadas em `rank_zero_feats`, a partir do progresso salvo, e herdam a confiança do validador. Os desenhos ficam em `medalhas.js`. As três marcadas com `soon` esperam contadores no jogo.
+- As conquistas são calculadas em `rank_zero_feats`, a partir do progresso salvo, e herdam a confiança do validador. Os desenhos ficam em `medalhas.js`.
+- As medalhas de caça, uma por bicho, têm três níveis e usam `supabase/migrate_rank_zero_hunts.sql`, aplicada depois de `migrate_rank_zero_social.sql`. Ela redefine `rank_zero_feats`: se reaplicar a migração social, aplique esta de novo. Um gatilho em `rank_zero_progress` lê só os eventos já aceitos pelo validador e soma em `rank_zero_hunts`. Nos portais, o jogo envia o elenco vencido, e o banco recusa criaturas de outro Rank ou em número maior que o declarado. As metas de `hunts`, em `medalhas.js`, são as de `rank_zero_hunt_goals`. As imagens ficam em `public/rank-zero/caca`.
 - As capas ficam em `public/rank-zero/capas` e são liberadas por `rank_zero_covers`. As imagens de perfil ficam em `public/rank-zero/retratos`, com os retratos das conversas e criaturas desenhadas pelo próprio jogo. Ao incluir uma imagem, atualize `photos` em `social.js` e `rank_zero_photos` no Supabase.
 
 `node tests/rank-zero-social-db.mjs` testa a migração em um banco isolado e compara as listas do site com as do servidor. Precisa de `@electric-sql/pglite`.

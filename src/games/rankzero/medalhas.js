@@ -62,11 +62,10 @@ const cup=(label,dy=0)=>c=>`<g transform="translate(0 ${dy})"><path d="M-12-15H-
 const rank=t=>c=>text(t,13,37,cream,c[3]);
 const level=t=>c=>star(0,1,25,c[0],`stroke="${c[2]}" stroke-width="2.500"`)+`<text x="0" y="8" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="18" fill="${c[3]}">${t}</text>`;
 const spark='<path d="M0-20 4.500-4.500 20 0 4.500 4.500 0 20-4.500 4.500-20 0-4.500-4.500Z"/>';
-const wolf='<path d="M-15-16-6-10H6L15-16 16 0 8 8 4 17H-4L-8 8-16 0Z"/><path d="M-9-1-3 2M9-1 3 2M-2 12H2" stroke="#171d47" stroke-width="2.600" stroke-linecap="round" fill="none"/>';
 const wall='<path d="M-16-14H-9V-9H-3.500V-14H3.500V-9H9V-14H16V15H5V6A5 5 0 0 0-5 6V15H-16Z"/>';
 const crown='<path d="M-17 11-19-9-8-1 0-15 8-1 19-9 17 11Z"/><path d="M-16 16H16" stroke-width="5" stroke="#fff6d8"/>';
 
-// A ordem da lista é a ordem da tela. `soon` marca as que ainda não têm contador no servidor.
+// A ordem da lista é a ordem da tela.
 export const medals=[
  {id:'kael',name:'Favor para Kael',how:'Entregue o couro de urso a Kael.',art:()=>rosette(P.azul,P.noite,draw(paw))},
  {id:'vale',name:'Amigo do Vale',how:'Ajude Celina, Olavo, Rui, Maíra, Gael e Elian.',goal:6,art:()=>rosette(P.carmim,P.azul,draw(house))},
@@ -86,10 +85,52 @@ export const medals=[
  {id:'rankB',name:'Rank B',how:'Seja promovido ao Rank B.',art:()=>octagon(P.azul,rank('B'))},
  {id:'rankA',name:'Rank A',how:'Seja promovido ao Rank A.',art:()=>octagon(P.magenta,rank('A'))},
  {id:'rankS',name:'Rank S',how:'Seja promovido ao Rank S.',art:()=>octagon(P.ouro,rank('S'))},
- {id:'lobos',soon:true,name:'Caçador de lobos',how:'Derrote 100 lobos.',art:()=>banner(P.noite,draw(wolf,0,1))},
- {id:'muralha',soon:true,name:'Guardião da vila',how:'Contenha 10 fugas de portal.',art:()=>banner(P.jade,draw(wall,0,0))},
- {id:'chefe',soon:true,name:'Além dos limites',how:'Vença o chefe de um portal de Rank S.',art:()=>banner(P.carmim,draw(crown,0,0))}
+ {id:'muralha',name:'Guardião da vila',how:'Contenha 10 fugas de portal.',goal:10,art:()=>banner(P.jade,draw(wall,0,0))},
+ {id:'chefe',name:'Além dos limites',how:'Vença o chefe de um portal de Rank S.',goal:1,art:()=>banner(P.carmim,draw(crown,0,0))}
 ];
+
+// Medalhas de caça: uma por bicho, que sobe de bronze para prata e ouro. As metas valem as de
+// rank_zero_hunt_goals, no Supabase. As imagens ficam em public/rank-zero/caca.
+export const hunts=[
+ {id:'javali',name:'Javali',where:'Vale',goals:[10,50,200]},
+ {id:'lobo',name:'Lobo',where:'Vale e portais E e D',goals:[10,50,200]},
+ {id:'urso',name:'Urso',where:'Vale e portais B',goals:[10,50,200]},
+ {id:'aguia',name:'Águia',where:'Vale',goals:[10,50,200]},
+ {id:'serpente',name:'Serpente',where:'Vale e portais C',goals:[10,50,200]},
+ {id:'morcego',name:'Morcego',where:'Grutas',goals:[10,50,200]},
+ {id:'caranguejo',name:'Caranguejo',where:'Praia',goals:[10,50,200]},
+ {id:'goblin',name:'Goblin',where:'Portais E e D',goals:[10,50,200]},
+ {id:'besouro',name:'Besouro',where:'Portais E',goals:[5,25,100]},
+ {id:'lycan',name:'Lycan',where:'Portais D',goals:[5,25,100]},
+ {id:'briga',name:'Briga',where:'Portais D',goals:[5,25,100]},
+ {id:'mutante',name:'Mutante',where:'Portais D',goals:[5,25,100]},
+ {id:'golem',name:'Golem',where:'Portais D, C, B e A',goals:[5,25,100]},
+ {id:'troll',name:'Troll',where:'Portais C e B',goals:[5,25,100]},
+ {id:'ogro',name:'Ogro',where:'Portais C',goals:[5,25,100]},
+ {id:'aranha',name:'Aranha',where:'Portais C',goals:[5,25,100]},
+ {id:'razan',name:'Razan',where:'Portais C',goals:[5,25,100]},
+ {id:'orc',name:'Orc',where:'Portais C e B',goals:[5,25,100]},
+ {id:'lobisomem',name:'Lobisomem',where:'Portais C',goals:[5,25,100]},
+ {id:'elfo',name:'Elfo',where:'Portais B',goals:[5,25,100]},
+ {id:'minotauro',name:'Minotauro',where:'Portais B e A',goals:[5,25,100]},
+ {id:'demonio',name:'Demônio',where:'Portais B, A e S',goals:[5,25,100]},
+ {id:'escorpiao',name:'Escorpião',where:'Portais B',goals:[5,25,100]},
+ {id:'formiga',name:'Formiga',where:'Portais B, A e S',goals:[5,25,100]},
+ {id:'cerbero',name:'Cérbero',where:'Portais A',goals:[3,10,30]},
+ {id:'cavaleiro',name:'Cavaleiro',where:'Portais C, A e S',goals:[3,10,30]},
+ {id:'rainha',name:'Rainha do Enxame',where:'Portais A',goals:[3,10,30]},
+ {id:'xama',name:'Xamã',where:'Portais A',goals:[3,10,30]},
+ {id:'gigante',name:'Gigante',where:'Portais S',goals:[3,10,30]},
+ {id:'dragao',name:'Dragão',where:'Portais S',goals:[3,10,30]},
+ {id:'vestigio',name:'Vestígio',where:'Portais S',goals:[3,10,30]}
+];
+export const tiers=['Bronze','Prata','Ouro'];
+const hunt=id=>{const [,kind,tier]=/^caca-(\w+)-([123])$/.exec(id)||[];return kind&&{...hunts.find(h=>h.id===kind),tier:+tier}};
+export const total=medals.length+hunts.length;
+export function medalName(id){const h=hunt(id);return h?h.name+' · '+tiers[h.tier-1]:medals.find(m=>m.id===id)?.name}
+/** O servidor manda cada nível já alcançado. Na tela, um bicho é uma medalha só, no nível atual. */
+export const held=won=>won.filter(id=>{const h=hunt(id);return !h||!won.includes('caca-'+h.id+'-'+(h.tier+1))});
+export const current=(id,won)=>{const h=hunt(id);return h?held(won).find(w=>w.startsWith('caca-'+h.id+'-')):id};
 const cache={};
 export const medalSvg=id=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -54 108 108" width="216" height="216">${medals.find(m=>m.id===id).art()}</svg>`;
-export const medalSrc=id=>cache[id]??='data:image/svg+xml,'+encodeURIComponent(medalSvg(id));
+export const medalSrc=id=>id.startsWith('caca-')?'/rank-zero/caca/'+id.slice(5)+'.webp':cache[id]??='data:image/svg+xml,'+encodeURIComponent(medalSvg(id));

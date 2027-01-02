@@ -3,10 +3,10 @@
 import {PGlite} from '@electric-sql/pglite'
 import {existsSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {medals} from '../src/games/rankzero/medalhas.js'
+import {medals,hunts,held,current} from '../src/games/rankzero/medalhas.js'
 const db=new PGlite()
 await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('test.uid',true),'')::uuid $$;grant usage on schema auth to authenticated;grant usage on schema public to authenticated,anon;`)
-for(const f of ['rank_zero','rank_zero_progress','rank_zero_support','rank_zero_medals','rank_zero_social','rank_zero_social'])await db.exec(readFileSync('supabase/migrate_'+f+'.sql','utf8'))
+for(const f of ['rank_zero','rank_zero_progress','rank_zero_support','rank_zero_medals','rank_zero_social','rank_zero_social','rank_zero_hunts','rank_zero_hunts'])await db.exec(readFileSync('supabase/migrate_'+f+'.sql','utf8'))
 const uid=n=>'00000000-0000-0000-0000-0000000000'+String(n).padStart(2,'0')
 const look={body:'m',skin:'#ffccaa',eyes:'#8553b5',hair:'#e4e8f7',style:0,outfit:'none',glasses:0}
 async function player(n,name,hero={}){
@@ -34,7 +34,15 @@ assert.deepEqual(me.won,['kael','vale','iris','portal1','portal10','nivel10','de
 assert.deepEqual((await as(3,'me')).won,[])
 await player(6,'Veterano',{level:50,role:'Mago',portalRank:'S',victories:50,completed:['couro','iris1','iris2','iris3','iris4','cartas','bussola','lanterna','sino','trigo','braseiros',...Array.from({length:14},(_,i)=>'m'+i)]})
 for(let n=10;n<30;n++){await player(n,'Amigo'+n);await db.query("insert into public.rank_zero_friends values($1,$2,'friends')",[uid(n),uid(6)])}
-assert.deepEqual((await as(6,'me')).won,medals.filter(m=>!m.soon).map(m=>m.id))
+// Com todas as caçadas no ouro, a lista tem cada medalha do site.
+const goals=(await db.query('select public.rank_zero_hunt_goals() r')).rows[0].r
+assert.deepEqual(goals,Object.fromEntries(hunts.map(h=>[h.id,h.goals])))
+await db.query('insert into public.rank_zero_hunts(player_id,kills) values($1,$2) on conflict(player_id) do update set kills=excluded.kills',[uid(6),{fugas:10,chefeS:1,...Object.fromEntries(hunts.map(h=>[h.id,h.goals[2]]))}])
+const all=(await as(6,'me')).won
+assert.deepEqual(all.filter(m=>!m.startsWith('caca-')),medals.map(m=>m.id))
+assert.deepEqual(held(all).filter(m=>m.startsWith('caca-')).sort(),hunts.map(h=>'caca-'+h.id+'-3').sort())
+assert.equal(current('caca-urso-1',all),'caca-urso-3')
+for(const h of hunts)for(const t of [1,2,3])assert.ok(existsSync('public/rank-zero/caca/'+h.id+'-'+t+'.webp'),h.id)
 const site=[...readFileSync('src/games/rankzero/social.js','utf8').matchAll(/\{id:'(\w+)',name:/g)].map(m=>m[1])
 await db.query('insert into public.rank_zero_supporters(player_id) values($1)',[uid(6)])
 assert.deepEqual((await as(6,'me')).covers,site)
@@ -123,4 +131,24 @@ await db.exec('reset role;set role anon');await assert.rejects(db.query("select 
 // Excluir a conta leva tudo junto.
 await db.exec('reset role');await db.query('delete from auth.users where id=$1',[uid(5)])
 assert.equal((await db.query('select count(*)::int n from public.rank_zero_friends where $1 in (from_id,to_id)',[uid(5)])).rows[0].n,0)
+
+// Contador de caça: só eventos novos, com o elenco do portal limitado pelo Rank e pelo tamanho declarado.
+await player(90,'Cacador')
+const log=[],push=(...e)=>log.push([log.length+1,...e])
+const write=()=>db.query("update public.rank_zero_progress set storage=storage||jsonb_build_object('rank-zero:events',$2::text) where player_id=$1",[uid(90),JSON.stringify(log)])
+const kills=async()=>(await db.query('select kills from public.rank_zero_hunts where player_id=$1',[uid(90)])).rows[0].kills
+push('kill','urso',0,'-','-');push('kill','águia',0,1,2);push('bat',1);push('crab');push('loot',1,2);push('rift','E','x');await write()
+assert.deepEqual(await kills(),{urso:1,aguia:1,morcego:1,caranguejo:1,fugas:1})
+await write();push('kill','urso',0,'-','-');await write();assert.equal((await kills()).urso,2)
+push('portal','B','7',8,2,0,0,0,{bear:5,elf:4,orc:2});await write()
+assert.deepEqual([(await kills()).urso,(await kills()).elfo,(await kills()).orc],[7,4,2])
+const before=await kills()
+for(const fake of [{dragon:1},{bear:12},{bear:-3},{bear:1.5},{bear:'9'},{bear:null},{x:1},[9],'x'])push('portal','B','8',8,2,0,0,0,fake)
+push('portal','B','9',8,2,0,0,0);push('portal','X','9',8,2,0,0,0,{bear:1});await write();assert.deepEqual(await kills(),before)
+push('portal','S','10',9,2,1,0,0,{dragon:3,giant:2});await write()
+assert.deepEqual([(await kills()).dragao,(await kills()).chefeS],[3,1])
+assert.ok((await as(90,'me')).won.includes('caca-dragao-1')&&(await as(90,'me')).won.includes('chefe'))
+assert.deepEqual((await as(90,'save',{...open,medals:['caca-dragao-1']})).medals,['caca-dragao-1'])
+await db.exec(`set test.uid='${uid(1)}';set role authenticated`)
+await assert.rejects(db.query('select * from public.rank_zero_hunts'),/permission denied/);await db.exec('reset role')
 console.log('SOCIAL OK')
