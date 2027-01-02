@@ -133,3 +133,21 @@ test('medalhas · a fatura deve incluir o preço do plano pago',async()=>{
    assert.equal(w.named('rank_zero_support_award')[0]?.[1].p_tier,valid?3:undefined)
  }
 })
+
+test('cortes exclusivos somam por plano e acompanham a troca de corpo', async () => {
+  const source = (await import('node:fs')).readFileSync(new URL('../src/games/rankzero/profile.js', import.meta.url), 'utf8');
+  const plain = source.replace(/^import.*$/gm, '').split('export const rare')[0];
+  const p = await import('data:text/javascript,' + encodeURIComponent(plain));
+  for (const body of ['m', 'f']) for (const tier of [0, 1, 2, 3]) {
+    const list = p.choices(body, [], null, tier);
+    assert.equal(list.length, 6 + tier);
+    for (let n = 1; n <= 3; n++) {
+      assert.equal(p.wearable(body, p.planCut(body, n), [], tier), n <= tier);
+      const other = body === 'm' ? 'f' : 'm';
+      assert.equal(p.swap(p.planCut(body, n), body, other, p.choices(other, [], null, tier)), n <= tier ? p.planCut(other, n) : 0);
+    }
+    assert.ok(list.every(i => p.cuts[body][i]));
+  }
+  assert.equal(p.cuts.m.length, 17);
+  assert.equal(p.cuts.f.length, 14);
+});

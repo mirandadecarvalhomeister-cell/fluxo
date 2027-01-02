@@ -50,6 +50,10 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
 
-## Skin de verão
+## Cabelos dos apoiadores
 
-O jogo já desenha a skin de verão (outfit verao) no masculino e no feminino. Ela é só visual e só aparece para a conta com skin:verao em owned. O site e o validador ainda não entregam essa posse, então nenhum jogador a recebe por enquanto. Preços, recompensas, XP e saves não mudam, e nenhuma migração é necessária nesta versão.
+Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
+
+## Traje de verão dos apoiadores
+
+Qualquer pacote de apoiador libera o traje de verão (outfit verao) nos dois corpos. Ele é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
