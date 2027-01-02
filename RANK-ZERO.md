@@ -15,14 +15,14 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 
 Use a mesma conta do Fluxo. Uma conta nova começa sem saldo. Dados locais sem histórico verificado ficam arquivados neste dispositivo e não são importados como ganhos oficiais.
 
-O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
+O jogo agrupa alterações por 2,5 segundos. Ao trocar de dispositivo, clique na foto do jogador, escolha Sair do jogo e aguarde o retorno à página. Sem conexão, a cópia local fica pendente. Reabra o jogo com conexão no mesmo navegador para reenviar. O navegador guarda preferências de áudio e aba de mochila separadamente.
 
 As escritas usam revisão, identificador da conta e identificador idempotente de operação. Se duas sessões alterarem a mesma versão, a primeira escrita válida vence. Ao reabrir, o navegador preserva a versão divergente em fluxo.rz.conflict.<id>.<timestamp> e carrega a da conta. Não há fusão de inventários. A coluna previous_storage mantém a versão anterior para suporte.
 
 
 ## Prévia do personagem
 
-A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O contorno, o rosto e o acabamento dos cabelos vêm prontos do pacote e valem só nas prévias; o mapa mantém o traço anterior. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. Cada corpo mostra seis cortes livres (choices, em profile.js). O masculino tem Mechas, Corte baixo, Raspado, Moicano, Lateral e Careca. O feminino tem Longo, Franja, Ondulado, Chanel, Rabo de cavalo e Careca. Ao trocar de corpo, o corte de mesmo nome acompanha (swap). Mantenha a mesma quantidade nos dois corpos. Os óculos de lente transparente (Redondo grande, Redondo pequeno e Quadrado) valem na prévia, nos retratos e no mapa. Cortina, Penteado e Repartido saíram da criação e aparecem só para quem já usa. As cores vêm só das amostras, e o cabelo inicial é Lilás; uma cor personalizada salva antes continua valendo até o jogador escolher outra.
+A tela Criar personagem usa fluxoPreview, do pacote do jogo, com a câmera de frente e o personagem em pose A. O contorno, o rosto e o acabamento dos cabelos vêm prontos do pacote. O rosto, o cabelo e o corpo são os mesmos no mapa e na mochila; só o contorno único é das prévias. O valor dir conta oitavos de volta e aceita frações, para girar com o mouse, o dedo ou as setas. A página pede um quadro por vez e descarta posições intermediárias. Os retratos dos cortes e dos corpos também saem do pacote do jogo (mensagem heads). Os adornos da página ficam em Atelie.jsx. Cada corpo mostra seis cortes livres (choices, em profile.js). O masculino tem Mechas, Corte baixo, Raspado, Moicano, Lateral e Careca. O feminino tem Longo, Franja, Ondulado, Chanel, Rabo de cavalo e Careca. Ao trocar de corpo, o corte de mesmo nome acompanha (swap). Mantenha a mesma quantidade nos dois corpos. Os óculos de lente transparente (Redondo grande, Redondo pequeno e Quadrado) valem na prévia, nos retratos e no mapa. Cortina, Penteado e Repartido saíram da criação e aparecem só para quem já usa. As cores vêm só das amostras, e o cabelo inicial é Lilás; uma cor personalizada salva antes continua valendo até o jogador escolher outra. O corpo tem as mesmas medidas do personagem do mapa, com proporção de adulto (cerca de seis cabeças de altura), e o palco (.rz-stage) cresce com a janela até 720 px.
 
 ## Distribuição
 
@@ -58,6 +58,18 @@ Cada Dash (Shift) gasta uma das 3 barrinhas de vigor abaixo do HP. Cada uma volt
 
 As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
+## Perfil, amigos e conquistas
+
+As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas` ficam em `src/games/rankzero/Social.jsx`. São exclusivas do site: o jogo não muda e nada aqui altera o combate.
+
+- Antes de publicar o site, aplique `supabase/migrate_rank_zero_social.sql`, depois de `migrate_rank_zero_progress.sql` e `migrate_rank_zero_medals.sql`. Sem ela, as páginas avisam que chegam em breve.
+- As tabelas ficam fechadas. A página só usa `rank_zero_social`, que identifica os outros jogadores pelo nome do caçador e não devolve e-mail nem id de conta. Recusa e bloqueio não geram aviso.
+- As conquistas são calculadas em `rank_zero_feats`, a partir do progresso salvo, e herdam a confiança do validador. Os desenhos ficam em `medalhas.js`.
+- As medalhas de caça, uma por bicho, têm três níveis e usam `supabase/migrate_rank_zero_hunts.sql`, aplicada depois de `migrate_rank_zero_social.sql`. Ela redefine `rank_zero_feats`: se reaplicar a migração social, aplique esta de novo. Um gatilho em `rank_zero_progress` lê só os eventos já aceitos pelo validador e soma em `rank_zero_hunts`. Nos portais, o jogo envia o elenco vencido, e o banco recusa criaturas de outro Rank ou em número maior que o declarado. As metas de `hunts`, em `medalhas.js`, são as de `rank_zero_hunt_goals`. As imagens ficam em `public/rank-zero/caca`.
+- As capas ficam em `public/rank-zero/capas` e são liberadas por `rank_zero_covers`. As imagens de perfil ficam em `public/rank-zero/retratos`, com os retratos das conversas e criaturas desenhadas pelo próprio jogo. Ao incluir uma imagem, atualize `photos` em `social.js` e `rank_zero_photos` no Supabase.
+
+`node tests/rank-zero-social-db.mjs` testa a migração em um banco isolado e compara as listas do site com as do servidor. Precisa de `@electric-sql/pglite`.
+
 ## Cabelos dos apoiadores
 
 Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
@@ -65,3 +77,19 @@ Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo
 ## Skin Clima de Verão dos apoiadores
 
 Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
+
+## Avisos acima do jogador
+
+As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque são só texto com contorno; "Portal B surgiu", em qualquer Rank, é a única com caixa de fundo. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Combo sem arma
+
+Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Hora do dia nas lojas
+
+Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Saída do jogo e aviso de salvamento
+
+Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
