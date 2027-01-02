@@ -54,6 +54,17 @@ As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha s
 
 As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
+## Perfil, amigos e conquistas
+
+As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas` ficam em `src/games/rankzero/Social.jsx`. São exclusivas do site: o jogo não muda e nada aqui altera o combate.
+
+- Antes de publicar o site, aplique `supabase/migrate_rank_zero_social.sql`, depois de `migrate_rank_zero_progress.sql` e `migrate_rank_zero_medals.sql`. Sem ela, as páginas avisam que chegam em breve.
+- As tabelas ficam fechadas. A página só usa `rank_zero_social`, que identifica os outros jogadores pelo nome do caçador e não devolve e-mail nem id de conta. Recusa e bloqueio não geram aviso.
+- As conquistas são calculadas em `rank_zero_feats`, a partir do progresso salvo, e herdam a confiança do validador. Os desenhos ficam em `medalhas.js`. As três marcadas com `soon` esperam contadores no jogo.
+- As capas ficam em `public/rank-zero/capas` e são liberadas por `rank_zero_covers`. As imagens de perfil ficam em `public/rank-zero/retratos`, com os retratos das conversas e criaturas desenhadas pelo próprio jogo. Ao incluir uma imagem, atualize `photos` em `social.js` e `rank_zero_photos` no Supabase.
+
+`node tests/rank-zero-social-db.mjs` testa a migração em um banco isolado e compara as listas do site com as do servidor. Precisa de `@electric-sql/pglite`.
+
 ## Cabelos dos apoiadores
 
 Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
