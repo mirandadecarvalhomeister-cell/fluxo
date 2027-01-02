@@ -77,3 +77,7 @@ Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos doi
 ## Avisos acima do jogador
 
 As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque são só texto com contorno; "Portal B surgiu", em qualquer Rank, é a única com caixa de fundo. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Combo sem arma
+
+Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
