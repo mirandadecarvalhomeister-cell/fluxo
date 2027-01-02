@@ -33,6 +33,10 @@ declare
  completed jsonb:=coalesce(prior->'completed','[]');
  wins int:=coalesce((prior->>'victories')::int,0);
  wallet public.rank_zero_ledger;
+ place public.rank_zero_standing;
+ today public.rank_zero_points;
+ letters constant text[]:=array['E','D','C','B','A','S'];
+ total_xp bigint;
  ev jsonb; kind text; tag text; receipt text; pos text; pack jsonb;
  mat text; need int; cost int; i int; idx int; base int; reward int; factor float8;
  now_at timestamptz:=clock_timestamp();
@@ -44,6 +48,12 @@ begin
  if jsonb_typeof(events)<>'array' or jsonb_array_length(events)>512 then raise exception 'RZ_ECONOMY'; end if;
  insert into public.rank_zero_ledger(player_id) values(uid) on conflict do nothing;
  select * into strict wallet from public.rank_zero_ledger where player_id=uid for update;
+ insert into public.rank_zero_standing(player_id,rank,clear) values(uid,coalesce(array_position(letters,prior->>'portalRank'),1),coalesce((prior->>'rankClear')::boolean,false)) on conflict do nothing;
+ select * into strict place from public.rank_zero_standing where player_id=uid for update;
+ -- Uma vitória gasta o tempo mínimo daquele Rank. O saldo junta tempo real, até uma hora.
+ place.bank:=least(3600,place.bank+extract(epoch from now_at-place.bank_at));place.bank_at:=now_at;
+ insert into public.rank_zero_points(player_id,day) select uid,(now_at at time zone 'America/Sao_Paulo')::date where events<>'[]'::jsonb on conflict do nothing;
+ select * into today from public.rank_zero_points where player_id=uid and day=(now_at at time zone 'America/Sao_Paulo')::date for update;
  wallet.credits:=least(90,wallet.credits+extract(epoch from now_at-wallet.checked_at)*2);
  for ev in select value from jsonb_array_elements(events) loop
    if (ev->>0)::bigint<=wallet.seq then continue; end if;
@@ -61,6 +71,7 @@ begin
      if pos is null or length(pos)>70 then raise exception 'RZ_ECONOMY';end if;
      reward:=(array[3,10,6,5,4])[idx]+(pack->>0)::int-1;
      wallet.loot:=jsonb_set(wallet.loot,array[pos],to_jsonb(coalesce((wallet.loot->>pos)::int,0)+reward));
+     today.kills:=today.kills+1;
      mat:=tag||':'||pos;
      wallet.loot:=jsonb_set(wallet.loot,array[mat],to_jsonb(coalesce((wallet.loot->>mat)::int,0)+1));
      wallet.credits:=wallet.credits-1;
@@ -77,14 +88,18 @@ begin
    when 'bat' then
      if tag is null or tag not in ('0','1','2') then raise exception 'RZ_ECONOMY';end if;
      wallet.loot:=jsonb_set(wallet.loot,'{bat}',to_jsonb(coalesce((wallet.loot->>'bat')::int,0)+1));
+     today.kills:=today.kills+1;
      xp:=xp+3+tag::int;money:=money+5;wallet.credits:=wallet.credits-1;
    when 'crab' then
+     today.kills:=today.kills+1;
      xp:=xp+4;money:=money+6;wallet.credits:=wallet.credits-1;
    when 'hunt' then
      if tag::int not between 0 and 73 or tag is null or not exists(
        select 1 from jsonb_array_elements(events) z where z->>1='kill' and z->>3=tag and (z->>0)::bigint=wallet.seq-1
      ) then raise exception 'RZ_ECONOMY';end if;
      money:=money+case when tag::int>=18 then 28 else 12 end;
+     today.hunts:=today.hunts+1;
+     if today.hunts<=10 then today.points:=today.points+5;end if;
      wallet.credits:=wallet.credits-3;
    when 'training' then
      if lvl<>2 or xp>=300 or not (completed ? 'couro')
@@ -111,26 +126,37 @@ begin
      if tag='couro' and lvl=1 and xp<100 then xp:=100;
      elsif tag='arena' and lvl=2 and xp<300 then xp:=300;
      else xp:=xp+reward;end if;
+     today.quests:=today.quests+1;
+     if today.quests<=10 then today.points:=today.points+30;end if;
      wallet.credits:=wallet.credits-2;
    when 'portal','rift' then
-     idx:=array_position(array['E','D','C','B','A','S'],tag);
+     idx:=array_position(letters,tag);
      if idx is null or coalesce(length(ev->>3),0) not between 1 and 120 then raise exception 'RZ_ECONOMY';end if;
      receipt:='gate:'||tag||':'||(ev->>3);
+     -- Só vale portal aberto pelo servidor para esta conta, uma vez e depois do tempo mínimo.
+     need:=(array[30,45,60,90,120,150])[idx]/case when kind='rift' then 2 else 1 end;
+     delete from public.rank_zero_gates where player_id=uid and rank=tag and id::text=ev->>3
+       and opened_at<=now_at-make_interval(secs=>need);
+     if not found or place.bank<need then raise exception 'RZ_ECONOMY';end if;
+     place.bank:=place.bank-need;
+     today.minutes:=today.minutes+(array[2,3,4,6,9,12])[idx];
+     -- Portal abaixo do Rank do jogador vale metade a cada Rank.
+     today.points:=today.points+(case when kind='rift' then 60 else 100 end>>greatest(0,place.rank-idx));
      if kind='portal' then
-       if not exists (
-          select 1 from jsonb_array_elements(prior#>'{rifts,gates}') gate
-          where gate->>'rank'=tag and coalesce(gate#>>'{book,forgeId}',gate#>>'{book,seed}')=ev->>3
-       ) or prior->>'role' is null then raise exception 'RZ_ECONOMY';end if;
+       if prior->>'role' is null then raise exception 'RZ_ECONOMY';end if;
        -- O jogo avisa e deixa entrar em portal de Rank maior. Cada Rank acima consome mais crédito.
-       i:=greatest(0,idx-coalesce(array_position(array['E','D','C','B','A','S'],prior->>'portalRank'),1));
+       i:=greatest(0,idx-place.rank);
+       if i>=3 and place.cleared_on is distinct from today.day then place.held:=coalesce(place.held,'Portal '||tag||' vencido no Rank '||letters[place.rank]);end if;
        if not coalesce((ev->>4)::int between 1 and 64 and (ev->>5)::int between 0 and 12
            and (ev->>6)::int between 0 and 200 and (ev->>7)::int between 0 and 40 and (ev->>8)::int between 0 and 80,false)
          then raise exception 'RZ_ECONOMY';end if;
        factor:=1+.03::float8*(ev->>4)::int+.16::float8*(ev->>5)::int+.09::float8*(ev->>7)::int+.012::float8*(ev->>8)::int+.025::float8*(ev->>6)::int;
-       wins:=wins+1;
+       wins:=wins+1;today.wins:=today.wins+1;
+       -- Mesma regra de rzPortalRank, no jogo: sobe um Rank por vez, com vitória no Rank atual.
+       if idx=place.rank then place.clear:=true;end if;
+       if place.clear and place.rank<6 and wins>=(array[0,2,5,9,14,21])[place.rank+1] then place.rank:=place.rank+1;place.clear:=false;end if;
        wallet.credits:=wallet.credits-40-6*i;
      else
-       if not exists(select 1 from jsonb_array_elements(prior#>'{rifts,gates}') gate where gate->>'rank'=tag) then raise exception 'RZ_ECONOMY';end if;
        factor:=.08;wallet.credits:=wallet.credits-6;
      end if;
      base:=(array[160,320,592,960,1600,2400])[idx];
@@ -163,7 +189,7 @@ begin
      if tag is distinct from money::text then raise exception 'RZ_ECONOMY';end if;
      money:=0;
    when 'spend' then
-     cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20}'::jsonb->>tag)::int;
+     cost:=('{"quebrada":40,"faca":40,"bow":40,"huntbow":100,"pick":30,"varinha":40,"longsword":90,"axe":110,"staff":80,"daggers":75,"crossbow":120,"grimoire":110,"lunar":250,"potions":15,"elixirs":25,"ration":6,"guild":1200,"boat":10,"torso":60,"capa":40,"pernas":50,"botas":35,"bracos":30,"cut":30,"dye":20,"guardiao:torso":120,"guardiao:capa":70,"guardiao:ombros":90,"guardiao:bracos":90,"guardiao:cintura":60,"guardiao:pernas":50,"guardiao:botas":60,"guardiao:espada":60}'::jsonb->>tag)::int;
      if cost is null or money<cost then raise exception 'RZ_ECONOMY';end if;
      money:=money-cost;
    else raise exception 'RZ_ECONOMY';
@@ -187,13 +213,23 @@ begin
    completed:=completed||'["portal1"]'::jsonb;
  end if;
  if vault is distinct from coalesce(hero->'vault','{}') then raise exception 'RZ_ECONOMY';end if;
- if hero->>'portalRank' is not null and coalesce(array_position(array['E','D','C','B','A','S'],hero->>'portalRank'),99)>
-    (select count(*) from unnest(array[0,2,5,9,14,21]) threshold where threshold<=wins)
- then raise exception 'RZ_ECONOMY';end if;
+ if hero->>'portalRank' is not null and coalesce(array_position(letters,hero->>'portalRank'),99)>place.rank then raise exception 'RZ_ECONOMY';end if;
  if hero->'level' is distinct from to_jsonb(lvl) or hero->'xp' is distinct from to_jsonb(xp)
     or hero->'gold' is distinct from to_jsonb(money) or hero->'completed' is distinct from completed
     or hero->'victories' is distinct from to_jsonb(wins)
     or coalesce((events->-1->>0)::bigint,0)<>wallet.seq then raise exception 'RZ_ECONOMY';end if;
+ place.wins:=wins;
+ total_xp:=xp+coalesce((select sum(case when n=1 then 100 when n=2 then 300 when n<=8 then 1000+250*n*(n-3) else 11000+3000*(n-8)+50*(n-8)*(n-9) end) from generate_series(1,lvl-1) n),0);
+ if place.total is distinct from total_xp then place.reached_at:=now_at;end if;
+ -- Ritmo fora do comum não perde progresso: só sai do ranking até alguém revisar.
+ if place.held is null and place.cleared_on is distinct from today.day then
+   place.held:=case when today.minutes>840 or today.wins>150 then 'Portais demais em um dia'
+     when today.kills>6000 then 'Abates demais em um dia' when today.quests>24 then 'Missões demais em um dia' end;
+ end if;
+ update public.rank_zero_standing set rank=place.rank,clear=place.clear,level=lvl,total=total_xp,wins=place.wins,
+   reached_at=place.reached_at,bank=place.bank,bank_at=place.bank_at,held=place.held where player_id=uid;
+ update public.rank_zero_points set points=today.points,wins=today.wins,quests=today.quests,hunts=today.hunts,kills=today.kills,minutes=today.minutes,
+   scored_at=case when points<today.points then now_at else scored_at end where player_id=uid and day=today.day;
  update public.rank_zero_ledger set seq=wallet.seq,credits=wallet.credits,checked_at=now_at,loot=wallet.loot where player_id=uid;
 end $$;
 revoke all on function public.rank_zero_validate(uuid,jsonb,jsonb) from public,anon,authenticated;

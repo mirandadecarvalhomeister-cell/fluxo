@@ -205,7 +205,7 @@ export function Support({profile,signed,onSign,onActive,level=1}){
  </section>
 }
 
-export function Landing({start,disabled,resume}){
+export function Landing({start,disabled,resume,ranking}){
  return <>
  <section className="rz-horizon"><div>
  <small><i/> RPG DE AÇÃO　 /　 BETA</small>
@@ -219,5 +219,6 @@ export function Landing({start,disabled,resume}){
  ['bestiario','02','Bestiário','Criaturas dos portais de E a S.','kael'],
  ['apoio','03','Apoiador de Rank Zero','Conheça as três medalhas de apoio.','lia']
  ].map(([page,n,title,text,pic])=><a key={page} href={root+'/'+page}><img src={'/rank-zero/'+pic+'.webp'} alt=""/><small>✦　{n}</small><h3>{title}</h3><p>{text}</p></a>)}</section>
+ {ranking}
  <details className="rz-controls"><summary>Como jogar</summary><p>Use WASD para andar, o mouse para atacar, E para interagir e M para abrir o mapa. Seu progresso acompanha a conta do Fluxo. Procure Caio na vila para comprar equipamentos e mudar sua aparência.</p></details></>
 }
