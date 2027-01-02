@@ -139,8 +139,8 @@
 .rz-stage:before,.rz-stage:after,.rz-atelier .rz-editor>:is(form,article):before,.rz-atelier .rz-editor>:is(form,article):after{content:"";position:absolute;inset:0;z-index:-2;clip-path:var(--cut);background:var(--bronze)}
 .rz-stage:after,.rz-atelier .rz-editor>:is(form,article):after{inset:2px;z-index:-1;background:linear-gradient(155deg,#17363af7,#0b1b21fa 46%,#102a2ffa)}
 .rz-stage:after{background:radial-gradient(ellipse at 50% 42%,#1d5356,#0c2228 58%,#081519)}
-.rz-stage{height:min(68vh,620px);min-height:430px}
-.rz-stage .rz-preview{position:absolute;inset:14px 14px 50px;height:auto;background:none;border:0;border-radius:0;z-index:1}
+.rz-stage{height:min(78vh,720px);min-height:460px}
+.rz-stage .rz-preview{position:absolute;inset:10px 10px 42px;height:auto;background:none;border:0;border-radius:0;z-index:1}
 .rz-stage .rz-preview canvas{height:100%;object-position:bottom}
 .rz-corners svg{position:absolute;width:58px;height:58px;top:5px;left:5px;fill:none;pointer-events:none;z-index:2}
 .rz-corners svg:nth-child(2){left:auto;right:5px;transform:scaleX(-1)}
@@ -160,13 +160,13 @@
 .rz-portal .rz-orbit{will-change:transform;animation:rz-orbit 120s linear infinite}
 @keyframes rz-orbit{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.rz-portal .rz-orbit{animation:none}}
-.rz-dais{position:absolute;left:50%;bottom:45px;width:min(62%,330px);height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#071a1f 30%,#14484b 64%,#0c2429);border:2px solid #c9935b;box-shadow:0 0 0 5px #0b2026,0 0 0 6px #8f6039,0 7px 20px 5px #03090ccc,0 0 34px #4be0ca55}
+.rz-dais{position:absolute;left:50%;bottom:38px;width:min(62%,330px);height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#071a1f 30%,#14484b 64%,#0c2429);border:2px solid #c9935b;box-shadow:0 0 0 5px #0b2026,0 0 0 6px #8f6039,0 7px 20px 5px #03090ccc,0 0 34px #4be0ca55}
 .rz-plate{position:absolute;z-index:3;left:50%;bottom:-15px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;min-width:min(260px,78%);max-width:90%;padding:8px 26px 9px;text-align:center;background:var(--bronze);clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,15px 100%,0 50%)}
 .rz-plate:before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#173f43,#08191e);clip-path:inherit}
 .rz-plate strong{display:block;font:600 19px/1.2 Georgia,serif;color:#fff4dc;overflow-wrap:anywhere}
 .rz-page .rz-plate small{display:block;font-size:11px;line-height:1.4;letter-spacing:.07em;color:var(--aqua)}
 .rz-plate i{font-style:normal;font-size:10px;color:#ffd58e}
-.rz-turn{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:32px}
+.rz-turn{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:26px}
 .rz-atelier .rz-turn button,.rz-atelier .rz-gold{display:flex;align-items:center;justify-content:center;text-align:center}
 .rz-atelier .rz-turn button{color:#ffdfa5;border:1px solid #e7bc73;background:linear-gradient(#26474a,#10252b);box-shadow:0 0 0 2px #39271c,inset 0 0 0 3px #ffffff0a;border-radius:3px;min-height:42px;padding:8px 20px}
 .rz-atelier .rz-turn button[aria-label]{width:46px;height:46px;padding:0;border-radius:50%;font-size:20px;background:radial-gradient(circle at 42% 21%,#3e5650,#142c30 64%,#0d181b)}
