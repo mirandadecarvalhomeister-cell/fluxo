@@ -150,13 +150,13 @@ select public.rank_zero_gift('natal-2026', array['NomeDoCaçador'], 'Feliz Natal
 
 ## Derrota e retorno para casa
 
-Ao cair em combate, o jogador perde o ouro, as poções e os itens coletados dos bichos do vale que levava e recomeça em casa. Os itens dos portais, os equipamentos e o cofre ficam. Um quadro explica o que se perdeu e o que ficou, e só fecha pelo botão Levantar da cama. O quarto tem uma janela só, que segue a hora do jogo: raio de sol de dia, só aberta à tarde e fechada à noite. O save ganha o campo `fall` até o jogador levantar, que o validador ignora.
+Ao cair em combate, o jogador perde o ouro, as poções e os itens coletados dos bichos do vale que levava e recomeça em casa. Os itens dos portais, os equipamentos e o cofre ficam. Um aviso explica o que se perdeu e o que ficou, e só fecha pelo botão Levantar da cama. O texto fica solto sobre o quarto, sem quadro. O quarto tem uma janela só, que segue a hora do jogo: raio de sol de dia, só aberta à tarde e fechada à noite. O save ganha o campo `fall` até o jogador levantar, que o validador ignora.
 
 Esta versão também corrige a mensagem "O servidor recusou uma recompensa" ao reabrir o jogo. `rank_zero_validate` compara `completed` na ordem em que as missões foram entregues, e o jogo devolvia a lista na ordem do catálogo. Agora ele mantém a ordem do save. Preços, recompensas, XP e o validador não mudam, e nenhuma migração é necessária.
 
 ## Desenhos dos cards
 
-Cada janela do jogo tem um emblema, um ramo e um desenho de fundo próprios, no traço dourado do correio. Os desenhos vêm prontos no pacote (`web/desenhos.mjs` e `web/src/desenhos.css`, no projeto do jogo). É só visual: banco, preços, recompensas, XP e saves não mudam. Esta versão inclui o correio, então publique-a depois dele ou junto com ele.
+Cada janela do jogo tem um emblema, um ramo e um desenho de fundo próprios, no traço dourado do correio. Os desenhos vêm prontos no pacote (`web/desenhos.mjs` e `web/src/desenhos.css`, no projeto do jogo). O fundo é só uma marca d'água, e a força de cada desenho está em `forca`, no `desenhos.mjs`. É só visual: banco, preços, recompensas, XP e saves não mudam. Esta versão inclui o correio, então publique-a depois dele ou junto com ele.
 
 ## Selo de criador de conteúdo
 
