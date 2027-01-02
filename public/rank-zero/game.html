@@ -18476,6 +18476,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     longoM: "longo-m"
   };
   const MALE_ORDER = [
+    "silverHair",
     "lateral",
     "selvagem",
     "trancado",
@@ -18496,7 +18497,6 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     "repartido",
     "leao",
     "longoM",
-    "silverHair",
     "undercut",
     "rebelde",
     "imgHair",
@@ -19018,7 +19018,7 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
     tied: "m"
   };
   const ORDER = [
-    "silverHair", ...femaleKeys,
+    ...femaleKeys,
     ...MALE_ORDER,
     "longo",
     "franja",
@@ -25201,7 +25201,9 @@ function portrait(ctx, facing, across, motion2, resting = 0, bow = 0, tied = fal
   }
   function salonShelf(draft) {
     const own = new Set(draft.salao?.cortes ?? []);
-    return hairShelf(draft.body).filter((i) => own.has(i));
+    const shelf = hairShelf(draft.body).filter((i) => own.has(i));
+    const known = hairItems(), body2 = draft.body === "f" ? "f" : "m";
+    return [...[...own].filter((i) => !shelf.includes(i) && i in known && itemGender(i) === body2), ...shelf];
   }
   function salonSwatches(panel, draft, apply) {if(globalThis.fluxoAvatar)return;
     hairSwatches(panel, draft, apply);
@@ -36209,9 +36211,10 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   }
   // A conta guarda a posição na lista, então corte novo entra no fim. De 5 a 9 são
   // os da loja. 2, 3 e 4 masculinos saíram da criação e ficam só para quem já usa.
+  // Dos livres, a mochila mostra só o do personagem. Com um corte de apoiador ou da loja
+  // em uso, a conta informa em start o livre de antes.
   // Cortes dos apoiadores, no fim da lista: Bronze libera o primeiro, Prata dois e Ouro os três.
   const patron={m:14,f:11}
-  const retired=(body,i)=>body==='m'&&i>1&&i<5
   const valid=(v,otherwise)=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)?v.toLowerCase():otherwise
   const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
   const mix=(c,k)=>rgb(c).map(x=>Math.round(k<0?x*(1+k):x+(255-x)*k))
@@ -36220,8 +36223,10 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const owned=new Set(Array.isArray(v.owned)?v.owned:[])
     const body=v.body==='f'?'f':'m',list=styles[body]
     const tier=v.supporter===true?[1,2,3].includes(v.supportTier)?v.supportTier:1:0
-    const allowed=i=>i<5||owned.has('hair:'+i)||i>9&&i<patron[body]+tier
+    const free=i=>i<5||i>9&&i<patron[body]
+    const allowed=i=>free(i)||owned.has('hair:'+i)||i>9&&i<patron[body]+tier
     const style=Number.isInteger(v.style)&&list[v.style]&&allowed(v.style)?v.style:0
+    const start=free(style)?style:Number.isInteger(v.start)&&list[v.start]&&free(v.start)?v.start:0
     const hair=valid(v.hair,'#e4e8f7'),eyes=valid(v.eyes,'#8553b5'),skin=valid(v.skin,'#ffdbb5')
     const tint='avatar'+hair.slice(1)
     globalThis.fluxoDye(tint,[.50,0,-.22,-.55].map(k=>tone(hair,k)))
@@ -36234,7 +36239,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const ramp=[[1.33,.94,.64],[1.02,.79,.56],[1,.97,.96],[1.02,1.02,1.02]].map(k=>rgb(skin).map((v,i)=>Math.min(255,Math.round(v*k[i]))))
     // Cores da cabeça do provador.
     const look={skin,eyes,brow:tone(hair,-.62),ramp:[.50,0,-.22,-.55].map(k=>tone(hair,k)),glasses:[1,2,3].includes(v.glasses)?v.glasses:0}
-    return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>allowed(i)&&(i===style||!retired(body,i))),
+    return {body,style,owned,tint,palette,hands,look,ramp,items:list.filter((_,i)=>i===start||!free(i)&&allowed(i)),
       hair:$g[list[style]]+'~'+tint,skin:['sombrio','verao'].includes(v.outfit)&&owned.has('skin:'+v.outfit)?v.outfit:'none'}
   }
   let current,worn
