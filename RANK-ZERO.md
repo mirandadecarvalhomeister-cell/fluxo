@@ -5,7 +5,7 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 ## Beta individual
 
 - Em homologação, aplique supabase/migrate_rank_zero.sql e depois supabase/migrate_rank_zero_progress.sql. A função rank_zero_account usa a sessão do Fluxo e devolve o avatar e o inventário de Crystal. Uma conta começa com zero Crystal. Nenhuma recarga ou cobrança está habilitada.
-- Com Supabase ativo, rank_zero_sync guarda a jornada, o ouro e os cortes 5 a 7 por conta. A demonstração offline continua local. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
+- Com Supabase ativo, rank_zero_sync guarda a jornada, o ouro e os cortes 5 a 7 por conta. A demonstração offline continua local. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. O 8 só é vendido no corpo feminino (Jade): o masculino (Leão) saiu da loja por repetir a Juba, e quem já o usa continua com ele. O validador não mudou. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
 - Os cortes masculinos 10 (Corte baixo), 11 (Raspado), 12 (Moicano) e 13 (Careca) e o feminino 10 (Careca) são livres. Os óculos (glasses, de 0 a 3) também. Antes de publicar a página que os oferece, execute de novo supabase/migrate_rank_zero.sql no banco já configurado: a função anterior só aceita cortes de 0 a 9, recusa salvar os novos e descarta a escolha dos óculos. Um perfil sem o campo glasses fica sem óculos. O arquivo pode rodar mais de uma vez, não muda nenhum avatar salvo, e a página anterior continua funcionando com ele.
 - Para atualizar o cliente, gere Jogar Rank Zero.html no repositório do jogo e copie para public/rank-zero/game.html. Atualize bestiary.json a partir de fieldGuide. O arquivo HTML deve ser o pacote com avatar-hooks.
 - Para testar a migração sem Supabase, instale @electric-sql/pglite em um ambiente de teste e execute node tests/rank-zero-db.mjs na raiz. O teste cria roles e auth.uid simulados apenas em memória.
@@ -52,7 +52,7 @@ As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha s
 
 ## Cabelos dos apoiadores
 
-Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
+Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
 
 ## Traje de verão dos apoiadores
 

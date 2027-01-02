@@ -7,6 +7,10 @@ export const cuts = {
   f:['Longo','Franja','Ondulado','Chanel','Rabo de cavalo','Luna','Ametista','Solar','Jade','Cometa','Careca','Rubi e cristal','Coque vinho','Felina']
 };
 export const prices={'hair:5':250,'hair:6':500,'hair:7':900,'hair:8':80,'hair:9':120,'skin:sombrio':200};
+// Leão (masculino 8) saiu da loja porque repete a Juba, do pacote Ouro. O mesmo item continua à venda
+// como Jade no corpo feminino. Quem já usa Leão continua com ele.
+const retired=(body,style)=>body==='m'&&style===8;
+export const sold=body=>Object.keys(prices).filter(k=>!retired(body,Number(k.slice(5))));
 // Óculos de lente transparente, livres para todos. A conta guarda a posição.
 export const glasses=['Sem óculos','Redondo grande','Redondo pequeno','Quadrado'];
 // Cortes livres na ordem em que a criação mostra, seis em cada corpo. Cortina, Penteado e Repartido
@@ -20,7 +24,7 @@ export const planCut=(body,tier)=>patron[body]+tier-1;
 export const planOf=(body,style)=>Math.max(0,style-patron[body]+1);
 export const wearable=(body,style,owned,tier=0)=>planOf(body,style)<=tier&&(!prices['hair:'+style]||owned.includes('hair:'+style));
 export function choices(body,owned,saved,tier=0){
-  const list=[...free[body],...cuts[body].keys()].filter((i,n,all)=>all.indexOf(i)===n&&(free[body].includes(i)||owned.includes('hair:'+i)));
+  const list=[...free[body],...cuts[body].keys()].filter((i,n,all)=>all.indexOf(i)===n&&(free[body].includes(i)||owned.includes('hair:'+i)&&!retired(body,i)));
   for(let n=1;n<=tier;n++)list.push(planCut(body,n));
   if(saved?.body===body&&cuts[body][saved.style]&&wearable(body,saved.style,owned,tier)&&!list.includes(saved.style))list.push(saved.style);
   return list;
