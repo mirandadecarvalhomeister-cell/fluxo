@@ -81,3 +81,7 @@ As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque 
 ## Combo sem arma
 
 Sem arma, os três golpes são soco de direita, chute tornado com a perna direita e chute girando com a esquerda. O dano, o alcance e a duração total do combo são os de antes; só os dois chutes acertam um pouco mais tarde. Preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Hora do dia nas lojas
+
+Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
