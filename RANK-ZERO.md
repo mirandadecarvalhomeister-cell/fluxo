@@ -58,6 +58,6 @@ As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada 
 
 Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
 
-## Traje de verão dos apoiadores
+## Skin Clima de Verão dos apoiadores
 
-Qualquer pacote de apoiador libera o traje de verão (outfit verao) nos dois corpos. Ele é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
+Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
