@@ -90,6 +90,10 @@ O fundo é public/rank-zero/eclipse.webp, a noite do eclipse sobre a arte vale.p
 
 A mudança é exclusiva do site: game.html, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
 
+## Hora do dia nas lojas
+
+Entrar em uma loja, em uma residência ou na boca de uma gruta não muda mais a hora: a noite e a chuva continuam do lado de fora, e a sala fica com a luz das próprias lanternas. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
 ## Saída do jogo e aviso de salvamento
 
 Com o jogo aberto, Sair do jogo fica na ficha do personagem, ao clicar na foto do jogador. A página só mostra o próprio botão enquanto o jogo carrega, na abertura (onde a foto ainda não aparece) ou quando há erro. Salvar com sucesso não mostra mais mensagem. O aviso no canto inferior esquerdo aparece apenas quando o envio falha ou outra sessão salvou antes. Publique a página e o jogo juntos. O salvamento, preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
