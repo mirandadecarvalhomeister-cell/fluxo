@@ -89,6 +89,12 @@ As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas`
 
 Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
 
+## Armadura do Guardião Errante
+
+O Ateliê vende em ouro a armadura do Guardião, peça por peça: colete 120, ombreiras 90, braceletes 90, capa 70, cintos 60, botas 60, espada 60 e calça 50. Os preços estão em `src/vilaLojas.ts` do jogo e no gasto `guardiao:<peça>` de `migrate_rank_zero_progress.sql` e `migrate_rank_zero_levels.sql`. Recompensas, XP e saves não mudam.
+
+Antes de publicar o site, execute de novo `migrate_rank_zero_progress.sql`. Sem isso o validador recusa o salvamento de quem comprar uma peça. O jogo anterior continua funcionando com o validador novo.
+
 ## Skin Clima de Verão dos apoiadores
 
 Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
