@@ -3,6 +3,7 @@ import GameFrame from './GameFrame';
 import {base} from './profile';
 import {medals,medalSrc,medalName,hunts,tiers,total,held,current} from './medalhas';
 import {covers,coverSrc,photos,photoSrc,played,progress,rankName,roleName,social,summary} from './social';
+import {useSeals} from './Selo';
 import './social.css';
 
 const root='#jogos/rank-zero';
@@ -24,13 +25,14 @@ function useTask(){
 }
 
 function Hero({id,card,cover,photo,own,onOwn,children}){
+  const seal=useSeals([card.name]);
   const [dir,turn]=useState(0),[avatar]=useState(()=>dressed(card.avatar)),[heads]=useState(()=>[faceOf(card.avatar)]);
   return <section className="rz-card-hero">
     <div className="rz-cover" style={{backgroundImage:'url('+coverSrc(cover)+')'}}/>
     <div className="rz-card-row">
       <div className="rz-card-body"><GameFrame id={id} avatar={avatar} preview dir={dir} close={false} onTurn={turn} heads={heads} onHeads={list=>onOwn(list[0])}/></div>
       <Face src={photoSrc(photo)||own}/>
-      <div className="rz-card-name"><h2>{card.name}</h2><p><b>{rankName(card.rank)}</b><span>Nível {card.level}</span><span>{roleName(card.role,card.avatar?.body)}</span></p></div>
+      <div className="rz-card-name"><h2>{card.name}{seal(card.name)}</h2><p><b>{rankName(card.rank)}</b><span>Nível {card.level}</span><span>{roleName(card.role,card.avatar?.body)}</span></p></div>
       <div className="rz-card-actions">{children}</div>
     </div>
   </section>
@@ -130,10 +132,11 @@ function Mine({id}){
 }
 
 function People({list,faces,empty,children}){
+  const seal=useSeals(list.map(p=>p.name));
   if(!list.length)return <p>{empty}</p>;
   return <ul className="rz-people">{list.map(p=><li key={p.name}>
     <Face src={photoSrc(p.photo)||faces[p.name]}/>
-    <span className="rz-who"><b>{p.name}</b>{p.relation&&<small>{summary(p)}</small>}</span>
+    <span className="rz-who"><b>{p.name}{seal(p.name)}</b>{p.relation&&<small>{summary(p)}</small>}</span>
     <span className="rz-do">{p.relation&&<a href={link(p.name)} aria-label={'Ver perfil de '+p.name}>Ver perfil</a>}{children(p)}</span>
   </li>)}</ul>
 }

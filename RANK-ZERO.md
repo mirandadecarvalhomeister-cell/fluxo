@@ -153,3 +153,23 @@ Esta versão também corrige a mensagem "O servidor recusou uma recompensa" ao r
 ## Desenhos dos cards
 
 Cada janela do jogo tem um emblema, um ramo e um desenho de fundo próprios, no traço dourado do correio. Os desenhos vêm prontos no pacote (`web/desenhos.mjs` e `web/src/desenhos.css`, no projeto do jogo). É só visual: banco, preços, recompensas, XP e saves não mudam. Esta versão inclui o correio, então publique-a depois dele ou junto com ele.
+
+## Selo de criador de conteúdo
+
+Criadores convidados têm um cristal roxo com play ao lado do nome, no jogo, no perfil, na lista de amigos e no ranking. Ele é só visual, não é vendido e pode aparecer junto com a medalha de apoiador. Quem tem o selo vê, na página inicial do jogo, o botão **Estou ao vivo**. Com ele ligado, uma bolinha verde pulsa ao lado do selo enquanto o jogo estiver aberto. Sair do jogo desliga. Se a aba fechar, o aviso vence em até três minutos. Não há link para a live.
+
+Aplique `supabase/migrate_rank_zero_creators.sql` e depois publique a página e o jogo, juntos. Sem a migração, ninguém vê selo e o resto continua igual. Preços, recompensas, XP, saves e o validador não mudam.
+
+Para dar o selo, execute no SQL Editor do Supabase com o @ do Fluxo ou o nome do caçador. O resultado mostra de quem é a conta.
+
+```sql
+select public.rank_zero_creator('@nome');
+```
+
+Para tirar:
+
+```sql
+select public.rank_zero_creator('@nome', false);
+```
+
+A página pergunta a `rank_zero_seals` só sobre os nomes que já estão na tela. O desenho fica em `seal` (avatar-hooks.mjs, no jogo) e em `Selo.jsx`: mude os dois juntos. `node tests/rank-zero-creators-db.mjs` testa o banco isolado.

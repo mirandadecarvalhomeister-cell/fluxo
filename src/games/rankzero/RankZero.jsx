@@ -11,6 +11,7 @@ import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,skins as outfit
 import Social,{socialPages} from './Social';
 import {social} from './social';
 import Ranking,{RankingHome} from './Ranking';
+import {LiveSwitch,isCreator,useLive} from './Selo';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -42,6 +43,8 @@ function Hub({id,page,name}){
  const once=useRef(false),swaps=useRef(Promise.resolve());
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const [mail,post]=useState([]);
+ const [creator,seal]=useState(false),[live,air]=useState(false);
+ useLive(creator&&live&&playing);
  const change=part=>set(p=>({...p,...part}));
  const tier=profile?.supportTier||0;
  const clean=a=>({...a,style:wearable(a.body,a.style,owned,tier)?a.style:0,outfit:hasSkin(a.outfit,owned)?a.outfit:'none'});
@@ -54,14 +57,15 @@ function Hub({id,page,name}){
      if(!active)return;
      if(l.warning)tell(l.warning);
      // Sem a contagem, o jogo usa a regra de mundo pequeno.
-     const [supporter,players]=supabase?await Promise.all([
+     const [supporter,players,creator]=supabase?await Promise.all([
        supabase.rpc('rank_zero_supporter').then(r=>r.data===true),
-       supabase.rpc('rank_zero_population').then(r=>r.data??null)
-     ]):[false,null];
+       supabase.rpc('rank_zero_population').then(r=>r.data??null),
+       isCreator()
+     ]):[false,null,false];
      if(!active)return;
      const supportTier=supporter?(await supabase.rpc("rank_zero_medal")).data||1:0;
      if(!active)return;
-     crowd(players);update(l);load({...p,supporter,supportTier});
+     seal(creator);crowd(players);update(l);load({...p,supporter,supportTier});
      if(p.avatar)set({...p.avatar,style:p.avatar.style>=5&&p.avatar.style<8&&!l.owned.includes('hair:'+p.avatar.style)?0:p.avatar.style});
    }).catch(e=>active&&tell(e.message));
    return ()=>{active=false};
@@ -138,7 +142,7 @@ function Hub({id,page,name}){
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onSkin={bagged} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned,creator,live:creator&&live}} players={players} onVault={result=>load(p=>({...p,...result}))} onSkin={bagged} onExit={reason=>{update(local(id));if(reason!=='wardrobe')air(false);enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k)&&page!=='conquistas';
  const view=!!station;
  // Os itens da assinatura não são vendidos aqui. Só quem assina vê os que já liberou, para equipar.
@@ -171,14 +175,14 @@ function Hub({id,page,name}){
      {profile?.avatar&&<button disabled={busy} onClick={()=>{inspect('');enter(station==='caio'?'edit':'caio')}}>{station==='caio'?'Personalizar':'Aparências'}</button>}
      <button disabled={busy} onClick={()=>{enter('');inspect('');if(profile?.avatar){set(profile.avatar);play(true)}}}>{profile?.avatar?'Voltar ao jogo':'Voltar'}</button></div>}
    {notice&&<p role="alert">{notice}</p>}
-   {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar} ranking={<RankingHome id={id}/>}/>}
+   {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar} ranking={<>{creator&&profile?.avatar&&<LiveSwitch on={live} onChange={air}/>}<RankingHome id={id}/></>}/>}
    {!view&&!main&&<main className="rz-inside">
    {socialPages.includes(page)&&(id&&!profile?<p role="status">{!notice&&'Carregando perfil…'}</p>:<Social id={id} page={page} name={name} made={!!profile?.avatar} onSign={()=>sign('in')} onCreate={()=>enter('new')} onCount={count}/>)}
    {page==='ranking'&&<Ranking id={id} part={name} made={!!profile?.avatar} onSign={()=>sign('in')} onPlay={start}/>}
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Correio</h3><p>O ícone da carta, ao lado da mochila, abre suas mensagens. Presentes, skins e compras com Crystal chegam ali, prontos para resgatar.</p><h3>Ranking de caçadores</h3><p>A aba Ranking mostra os 100 primeiros por nível e experiência, e os melhores da semana e do mês em pontos de caçada. A página inicial do jogo mostra os três primeiros de cada lista. Os portais agora são abertos pelo servidor, e cada um vale uma vitória.</p><h3>Tela de carregamento</h3><p>A entrada no vale ganhou uma tela nova, com quatro caçadores prontos para a batalha, o avanço do carregamento e dicas para o caçador.</p><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil.</p><h3>Medalhas de caça</h3><p>Cada um dos 31 bichos do jogo tem a sua medalha, que sobe de bronze para prata e ouro conforme você abate mais. Veja quanto falta em Conquistas.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador envia ao correio a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e veste o personagem inteiro. Ela é exclusiva de assinantes e não está à venda. Depois de resgatar, troque em Aparências ou na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles não são vendidos na loja do Caio: quem assina encontra os seus em Aparências, para equipar. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Selo de criador</h3><p>Criadores de conteúdo convidados ganham um cristal roxo ao lado do nome, no jogo, no perfil e no ranking. Quando eles estão ao vivo, uma bolinha verde pulsa junto.</p><h3>Correio</h3><p>O ícone da carta, ao lado da mochila, abre suas mensagens. Presentes, skins e compras com Crystal chegam ali, prontos para resgatar.</p><h3>Ranking de caçadores</h3><p>A aba Ranking mostra os 100 primeiros por nível e experiência, e os melhores da semana e do mês em pontos de caçada. A página inicial do jogo mostra os três primeiros de cada lista. Os portais agora são abertos pelo servidor, e cada um vale uma vitória.</p><h3>Tela de carregamento</h3><p>A entrada no vale ganhou uma tela nova, com quatro caçadores prontos para a batalha, o avanço do carregamento e dicas para o caçador.</p><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil.</p><h3>Medalhas de caça</h3><p>Cada um dos 31 bichos do jogo tem a sua medalha, que sobe de bronze para prata e ouro conforme você abate mais. Veja quanto falta em Conquistas.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador envia ao correio a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e veste o personagem inteiro. Ela é exclusiva de assinantes e não está à venda. Depois de resgatar, troque em Aparências ou na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles não são vendidos na loja do Caio: quem assina encontra os seus em Aparências, para equipar. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>
