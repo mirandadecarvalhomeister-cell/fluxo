@@ -42,6 +42,7 @@ function bridge(config) {
   };
   window.fluxoJogadores=config.players;
   if(!config.preview)window.fluxoSkin=skin=>send('rz-skin',skin);
+  window.fluxoPortais=config.gates;
   if(!config.preview)window.fluxoWardrobe=()=>{
     window.rzJ?.save();
     sync();queueMicrotask(()=>send('rz-exited','wardrobe'));
@@ -64,6 +65,7 @@ function bridge(config) {
   });
   window.addEventListener('message',e=>{
     if(e.source!==parent)return;
+    if(e.data?.type==='gates')window.fluxoPortais=e.data.gates;
     if(e.data?.type==='exit'){
       if(window.rzJ?.ready())window.rzJ.save();
       sync();queueMicrotask(()=>send('rz-exited'));
@@ -71,7 +73,9 @@ function bridge(config) {
     if(config.preview&&e.data?.type==='heads'){
       const c=document.createElement('canvas');
       c.width=c.height=144;
-      send('rz-heads',e.data.heads.map(head=>{window.fluxoPreview(c,head,.35,true);return c.toDataURL()}));
+      const data=e.data.heads.map(head=>{window.fluxoPreview(c,head,.35,true);return c.toDataURL()});
+      // Devolve também o pedido, para a página saber de quem é cada rosto.
+      parent.postMessage({type:'rz-heads',data,heads:e.data.heads},'*');
     }
     if(config.preview&&e.data?.type==='preview'){
       if(!sheet){sheet=document.createElement('canvas');sheet.width=720;sheet.height=840}
@@ -129,7 +133,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         q.busy=false;
         if(q.next)ask(q.next);
       }
-      if(type==='rz-heads'&&preview)onHeads?.(data);
+      if(type==='rz-heads'&&preview)onHeads?.(data,e.data.heads);
       if((type==='rz-vault'||type==='rz-mail')&&!preview&&!leaving&&data){
         const reply=result=>e.source?.postMessage({type:'rz-result',token:data.token,result},'*');
         const valid=type==='rz-mail'?['list','read','claim'].includes(data.op):saved&&['gold','items'].includes(data.kind)&&Number.isSafeInteger(data.level);
@@ -162,7 +166,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       }
     }
     window.addEventListener('message',receive);
-    let boot=0,gameSource;
+    let boot=0,gameSource,gates;
     const mount=()=>{
       gameSource??=fetch('/rank-zero/game.html',{signal:abort.signal}).then(r=>readGame(r,part=>{
         const at=Math.round(8+part*77);
@@ -172,7 +176,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       if(abort.signal.aborted)return;
       if(!game.includes('fluxoPreview'))throw Error();
       if(!preview)step({at:90,say:'Acendendo as luzes da vila…'});
-      const cfg=JSON.stringify({boot:++boot,avatar:initial.current,players,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
+      const cfg=JSON.stringify({boot:++boot,avatar:initial.current,players,gates,preview,storage:preview?{}:local(id).storage}).replaceAll('<','\\u003c');
       html(game.replace('<head>',()=>'<head><script>('+bridge.toString()+')('+cfg+')</script>'));
     }).catch(()=>{if(!abort.signal.aborted)fail('Não foi possível carregar Rank Zero.')});
     }
@@ -185,7 +189,11 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         const latest=await cloud.download(id);
         if(abort.signal.aborted)return;
         initial.current={...avatar,owned:[...avatar.owned.filter(k=>!['hair:5','hair:6','hair:7'].includes(k)),...latest.owned]};
-        session=cloud.session(id,latest,notify);
+        gates=latest.portals;
+        session=cloud.session(id,latest,notify,next=>{
+          gates=next;
+          ref.current?.contentWindow?.postMessage({type:'gates',gates},'*');
+        });
       }
       await mount();
       await done;await session?.dispose();

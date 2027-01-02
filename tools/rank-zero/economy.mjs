@@ -15,6 +15,19 @@ export function economy(html) {
       if(log.length>512)log.shift();
       dirty=true;
     };
+    // Com a conta conectada, só valem os portais abertos pelo servidor (fluxoPortais).
+    // Cada vitória gasta um código do Rank. Os já usados saem pela própria lista de eventos.
+    const open=rank=>(window.fluxoPortais?.[rank]??[]).filter(id=>!log.some(e=>(e[1]==="portal"||e[1]==="rift")&&e[3]===id));
+    window.rzPortal={
+      ready:rank=>!active||!window.fluxoPortais||open(rank).length>0,
+      take:(rank,own)=>active&&window.fluxoPortais?open(rank)[0]??own:own,
+      paid:true,
+      rift(gate,own,notify){
+        this.paid=this.ready(gate.rank);
+        if(this.paid)window.rzEvent("rift",gate.rank,this.take(gate.rank,own));
+        else notify("Fuga contida sem contato com o Fluxo · sem recompensa");
+      }
+    };
     window.rzCommitEvents=()=>{if(dirty){localStorage.setItem(key,JSON.stringify(log));dirty=false}};
   })()
   </script>`)
@@ -25,8 +38,9 @@ export function economy(html) {
   patch('player.gold += 6;', 'globalThis.rzEvent("crab");player.gold += 6;')
   patch('A.completed.add(t.id),A.unspent+=e','globalThis.rzEvent("quest",t.id),A.completed.add(t.id),A.unspent+=e')
   patch('M+=a.complete(R)','M+=((value)=>{if(value)globalThis.rzEvent("hunt",R);return value})(a.complete(R))')
-  patch('const award=rzPortalPayout(o,l,D,N)','globalThis.rzEvent("portal",A,String(t.forgeId??t.seed),o.species.length,o.mini.length,l,D,N);const award=rzPortalPayout(o,l,D,N)')
-  patch('K.done&&(b(X),t(Math.round(Y0[X.rank].gold','K.done&&(globalThis.rzEvent("rift",X.rank,String(X.book?.forgeId??X.book?.seed??(X.x+"_"+X.y+"_"+X.age))),b(X),t(Math.round(Y0[X.rank].gold')
+  patch('const award=rzPortalPayout(o,l,D,N)','globalThis.rzEvent("portal",A,rzPortal.take(A,String(t.forgeId??t.seed)),o.species.length,o.mini.length,l,D,N);const award=rzPortalPayout(o,l,D,N)')
+  patch('K.done&&(b(X),t(Math.round(Y0[X.rank].gold','K.done&&(rzPortal.rift(X,String(X.book?.forgeId??X.book?.seed??(X.x+"_"+X.y+"_"+X.age)),A),b(X),rzPortal.paid&&t(Math.round(Y0[X.rank].gold')
+  patch('rankVisual.portalBlocked(globalThis.rzJ?.player,A))return!1;','rankVisual.portalBlocked(globalThis.rzJ?.player,A))return!1;if(d&&!rzPortal.ready(d.rank)){A("Sem contato com o Fluxo · o portal abre quando a conexão voltar");return!1}')
   for(const [token,item] of [
     ['A.gold-=e}else if(t!=="lunar")','t'],['A.gold-=Y1','"lunar"'],['A.gold-=e.cost','o'],
     ['A.gold-=fB','"guild"'],['player.gold -= fee;','"boat"'],['p.gold -= pickPrice;','"pick"']
