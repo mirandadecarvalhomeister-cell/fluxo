@@ -71,6 +71,8 @@ export function summary(card){
 }
 // Quanto falta para cada medalha, com os números que o servidor confirmou.
 export function progress(id,feats){
+  const deed={muralha:'fugas',chefe:'chefeS'}[id];
+  if(deed)return feats?.kills?.[deed]??0;
   const key={vale:'vale',iris:'iris',missoes:'quests'}[id]||(/^portal/.test(id)?'portals':/^amigo/.test(id)?'friends':/^nivel/.test(id)?'level':'');
   return key?feats?.[key]??0:null;
 }
