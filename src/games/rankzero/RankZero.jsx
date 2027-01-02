@@ -9,8 +9,7 @@ import guide from './bestiary.json';
 import {base,cuts,glasses,prices,sold,rare,choices,swap,wearable,planOf,planCut,plans,account,local,payGold,gold,badgeLevel,withJourney,cloud} from './profile';
 import Social,{socialPages} from './Social';
 import {social} from './social';
-import Ranking from './Ranking';
-import {honors} from './ranking';
+import Ranking,{RankingHome} from './Ranking';
 import './rankzero.css';
 
 const root='#jogos/rank-zero';
@@ -38,7 +37,7 @@ function Hub({id,page,name}){
  const [playing,play]=useState(false),[auth,login]=useState(false);
  const [station,enter]=useState('');
  const [players,crowd]=useState(null),[faces,portray]=useState([]);
- const [requests,count]=useState(0),[prize,award]=useState(null);
+ const [requests,count]=useState(0);
  const once=useRef(false);
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
@@ -71,7 +70,6 @@ function Hub({id,page,name}){
    if(!cloud||!profile?.avatar)return;
    let active=true;
    social('me').then(c=>active&&count(c.requests)).catch(()=>{});
-   honors().then(h=>active&&award(h)).catch(()=>{});
    return ()=>{active=false};
  },[!!profile?.avatar]);
  function sign(tab){actions.setAuthTab(tab);if(guest)actions.exitGuest();login(true)}
@@ -105,7 +103,7 @@ function Hub({id,page,name}){
    });
  }
  if(auth&&!id)return <><Auth/><a className="rz-back" href={root} onClick={()=>login(false)}>← Voltar ao jogo</a></>;
- if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned,laurel:prize?.laurel??0}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
+ if(playing&&profile?.avatar)return <GameFrame id={id} avatar={{...clean(profile.avatar),supporter:profile.supporter,supportTier:profile.supportTier,crystal:profile.crystal,owned}} players={players} onVault={result=>load(p=>({...p,...result}))} onExit={reason=>{update(local(id));enter(reason==='wardrobe'?'caio':'');play(false)}}/>;
  const main=!tabs.some(([k])=>page===k&&k)&&page!=='conquistas';
  const view=!!station;
  // Cortes de apoiador ficam só em Aparências. Quem não tem o pacote pode experimentar, sem equipar.
@@ -130,14 +128,14 @@ function Hub({id,page,name}){
      {profile?.avatar&&<button disabled={busy} onClick={()=>{inspect('');enter(station==='caio'?'edit':'caio')}}>{station==='caio'?'Personalizar':'Aparências'}</button>}
      <button disabled={busy} onClick={()=>{enter('');inspect('');if(profile?.avatar){set(profile.avatar);play(true)}}}>{profile?.avatar?'Voltar ao jogo':'Voltar'}</button></div>}
    {notice&&<p role="alert">{notice}</p>}
-   {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar}/>}
+   {!view&&main&&<Landing start={start} disabled={!!id&&!profile} resume={!!profile?.avatar} ranking={<RankingHome id={id}/>}/>}
    {!view&&!main&&<main className="rz-inside">
    {socialPages.includes(page)&&(id&&!profile?<p role="status">{!notice&&'Carregando perfil…'}</p>:<Social id={id} page={page} name={name} made={!!profile?.avatar} onSign={()=>sign('in')} onCreate={()=>enter('new')} onCount={count}/>)}
-   {page==='ranking'&&<Ranking id={id} prize={prize} made={!!profile?.avatar} onSign={()=>sign('in')} onPlay={start}/>}
+   {page==='ranking'&&<Ranking id={id} part={name} made={!!profile?.avatar} onSign={()=>sign('in')} onPlay={start}/>}
    {page==='bestiario'&&<Guide/>}
    {page==='historias'&&<Story/>}
    {page==='apoio'&&<Support level={badgeLevel(state)} key={id||'guest'} profile={profile} signed={!!id} onSign={()=>sign('in')} onActive={tier=>load(p=>p&&{...p,supporter:true,supportTier:tier})}/>}
-   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Ranking de caçadores</h3><p>A aba Ranking mostra os 100 primeiros por nível e experiência, e os melhores da semana e do mês em pontos de caçada. Os três primeiros da semana usam uma coroa de louros no nome durante a semana seguinte. Os portais agora são abertos pelo servidor, e cada um vale uma vitória.</p><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil. São 18 conquistas para ganhar agora e três que chegam depois.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
+   {page==='dev'&&<><h2>Diário de desenvolvimento</h2><article><small>ATUALIZAÇÃO DO VALE</small><h3>Ranking de caçadores</h3><p>A aba Ranking mostra os 100 primeiros por nível e experiência, e os melhores da semana e do mês em pontos de caçada. A página inicial do jogo mostra os três primeiros de cada lista. Os portais agora são abertos pelo servidor, e cada um vale uma vitória.</p><h3>Perfil e amigos</h3><p>Cada caçador tem um perfil com capa, imagem e medalhas em destaque. A imagem pode ser o rosto do personagem, um retrato das conversas do vale ou uma criatura. Em Amigos, procure pelo nome, envie pedidos e escolha quem vê o seu perfil. São 18 conquistas para ganhar agora e três que chegam depois.</p><h3>Medalhas com brilho</h3><p>As medalhas Bronze, Prata e Ouro ganharam metal facetado e um reflexo de luz que passa de tempos em tempos, no nome do personagem e na página Apoiador.</p><h3>Clima de Verão</h3><p>Todo pacote de apoiador libera a skin Clima de Verão, masculina e feminina, com chapéu e óculos escuros. Ela é só visual e fica em Criar personagem e na aba Skins da mochila.</p><h3>Cabelos de apoiador</h3><p>Os pacotes agora são Bronze, Prata e Ouro, e cada um libera cabelos exclusivos nos dois corpos. Eles ficam em Aparências, na loja do Caio, onde dá para experimentar antes. O Leão saiu da loja por ser parecido demais com a Juba. O cabelo longo também não é mais cortado durante os golpes.</p><h3>Criação de personagem</h3><p>O personagem aparece de frente e de corpo inteiro. Arraste para girar e ver o visual de todos os lados. A página ganhou a moldura da bússola e o portal dos seis Ranks, e cada corte de cabelo tem um retrato. Chegaram o corte baixo, o raspado, o moicano espetado, o careca e três óculos de lente transparente. Os dois corpos começam com seis cortes. O corpo feminino foi remodelado.</p>
    <h3>Bichos mais perigosos</h3><p>Os bichos acompanham o caçador durante o bote e alcançam mais longe. Esquivar na hora certa continua evitando o golpe.</p>
    <h3>Ficha do personagem</h3><p>A tela Personagem mostra o caçador de corpo inteiro, as peças, os atributos, as habilidades e os consumíveis. As barras das pontes seguram quem passa, os rios nascem na muralha da vila e a gruta da praia faz parte do costão.</p>
    <h3>Fuga do portal</h3><p>Quem sai de um portal sem derrotar o chefe deixa os monstros fugirem em ondas para o vale. Quando o jogo passar de 100 caçadores, o portal que ninguém abrir também vai romper. Portais de Rank maior avisam antes de abrir e são bem mais difíceis. Nas masmorras, os monstros revezam os ataques e os arqueiros mantêm distância.</p>

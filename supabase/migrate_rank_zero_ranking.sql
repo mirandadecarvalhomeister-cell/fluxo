@@ -1,4 +1,4 @@
--- Ranking geral, semanal e mensal do Rank Zero, coroa de louros e medalhas do mês.
+-- Ranking geral, semanal e mensal do Rank Zero e medalhas do mês.
 -- Executar depois de migrate_rank_zero_progress.sql (tabelas e validador) e migrate_rank_zero_social.sql.
 -- Pode ser executada mais de uma vez. Só lê o que o validador já confirmou.
 begin;
@@ -39,19 +39,17 @@ begin
       where period<>'geral' and p.day>=since and p.day<until group by p.player_id having sum(p.points)>0
   ), list as (
     select player_id,value,row_number() over(order by value desc,at,player_id) pos,lag(value) over(order by value desc,at,player_id) above from score
-  ), champions as (
-    select * from public.rank_zero_top3(week-7,week)
   ), shown as (
-    select l.*,s.level,s.rank,h.avatar,c.photo,w.pos laurel,
+    select l.*,s.level,s.rank,h.avatar,c.photo,
       -- Perfil fechado, fora da busca ou com bloqueio aparece sem nome para os outros.
       l.player_id<>me and (not coalesce(c.listed,true) or coalesce(c.see,'all')='none'
         or c.see='friends' and not exists(select 1 from public.rank_zero_friend_ids(me) f where f=l.player_id)
         or exists(select 1 from public.rank_zero_blocks b where (b.player_id,b.target_id) in ((me,l.player_id),(l.player_id,me)))) hidden
     from list l join public.rank_zero_standing s using(player_id) join public.rank_zero_players h using(player_id)
-      left join public.rank_zero_cards c using(player_id) left join champions w using(player_id)
+      left join public.rank_zero_cards c using(player_id)
     where l.pos<=100 or l.player_id=me
   ), lines as (
-    select player_id,pos,above,value,jsonb_build_object('pos',pos,'value',value,'level',level,'rank',(array['E','D','C','B','A','S'])[rank],'laurel',laurel,'me',player_id=me)
+    select player_id,pos,above,value,jsonb_build_object('pos',pos,'value',value,'level',level,'rank',(array['E','D','C','B','A','S'])[rank],'me',player_id=me)
       ||case when hidden then '{"hidden":true}'::jsonb
         else jsonb_build_object('name',avatar->>'name','avatar',avatar-'name','photo',coalesce(photo,'eu')) end line
     from shown
@@ -64,14 +62,11 @@ begin
   return answer;
 end $$;
 
--- Prêmios visuais de um jogador: coroa da semana passada, pódio geral e medalhas dos meses já fechados.
+-- Medalhas de um jogador nos meses já fechados.
 create or replace function public.rank_zero_honors_of(uid uuid)
 returns jsonb language sql stable security definer set search_path='' as $$
   with clock as (select (now() at time zone 'America/Sao_Paulo')::date today)
   select jsonb_build_object(
-    'laurel',(select t.pos from clock,public.rank_zero_top3(date_trunc('week',today::timestamp)::date-7,date_trunc('week',today::timestamp)::date) t where t.player_id=uid),
-    'podium',(select pos from (select player_id,row_number() over(order by total desc,reached_at,player_id) pos
-      from public.rank_zero_standing where held is null and total>0 order by total desc,reached_at,player_id limit 3) g where player_id=uid),
     'medals',(select coalesce(jsonb_agg(jsonb_build_object('month',to_char(m,'YYYY-MM'),'pos',t.pos) order by m desc),'[]')
       from (select distinct date_trunc('month',day::timestamp)::date m from public.rank_zero_points,clock
         where player_id=uid and points>0 and day<date_trunc('month',today::timestamp)::date) months

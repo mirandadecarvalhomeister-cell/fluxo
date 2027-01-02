@@ -51,7 +51,7 @@ Antes, o navegador inventava os portais, e uma conta adulterada subia de nível 
 - `rank_zero_standing` guarda Rank, nível e XP total. `rank_zero_points` guarda os pontos de cada dia, no horário de Brasília.
 - Pontos de caçada: portal 100, fuga contida 60, missão 30 e contrato de caça 5. Portal abaixo do seu Rank vale metade por Rank de diferença. Contam até 10 missões e 10 contratos por dia. Todos começam do zero a cada semana (segunda-feira) e a cada mês, e por isso um novato pode aparecer.
 - A lista geral segue o nível, com XP total no desempate. `rank_zero_board('geral' | 'semana' | 'mes')` devolve os 100 primeiros e a posição de quem pergunta. Quem se esconde no perfil aparece como Caçador reservado, sem nome.
-- A coroa de louros dos três primeiros (`rank_zero_honors`) é só visual e aparece ao lado do nome no jogo.
+- O ranking tem área própria: a página Ranking (`#jogos/rank-zero/ranking`, `/ranking/semana` e `/ranking/mes`) e uma chamada na página inicial com os três primeiros de cada lista. Nada dele aparece no nome do jogador, dentro do jogo. `rank_zero_honors` devolve as medalhas mensais, mostradas na própria página.
 - Ritmo suspeito tira a conta da lista até revisão, sem mexer no progresso. Para liberar, rode no painel do Supabase `select rank_zero_review('Nome', true)`.
 - O combate ainda roda no navegador. A proteção limita a velocidade dos ganhos falsos, mas não prova que cada luta aconteceu.
 

@@ -2,12 +2,11 @@ import {supabase} from '../../lib/supabase';
 
 // Regras de contagem: rank_zero_validate (pontos) e rank_zero_board (ordem), no Supabase.
 export const boards=[
-  {id:'geral',tab:'Geral',title:'Os 100 maiores caçadores',note:'Ordem por nível. A experiência total desempata.',unit:'XP total',short:'XP',
-    prize:'Os três primeiros usam a coroa de louros no ranking enquanto estiverem no pódio.'},
-  {id:'semana',tab:'Semanal',title:'Melhores da semana',note:'Pontos de caçada: portais do seu Rank e missões valem o mesmo para todos.',unit:'Pontos da semana',short:'pontos',
-    prize:'Os três primeiros usam a coroa de louros no nome durante a semana seguinte.'},
-  {id:'mes',tab:'Mensal',title:'Melhores do mês',note:'Soma dos pontos de caçada desde o dia 1.',unit:'Pontos do mês',short:'pontos',
-    prize:'Os três primeiros ganham a medalha do mês.'}
+  {id:'geral',brief:'Maior nível e mais experiência.',tab:'Geral',title:'Os 100 maiores caçadores',note:'Ordem por nível. A experiência total desempata.',unit:'XP total',short:'XP'},
+  {id:'semana',brief:'Pontos de caçada. Recomeça toda segunda.',tab:'Semanal',title:'Melhores da semana',note:'Pontos de caçada: portais do seu Rank e missões valem o mesmo para todos.',unit:'Pontos da semana',short:'pontos',
+    prize:'Todos começam do zero na segunda-feira.'},
+  {id:'mes',brief:'Pontos de caçada desde o dia 1. Vale medalha.',tab:'Mensal',title:'Melhores do mês',note:'Soma dos pontos de caçada desde o dia 1.',unit:'Pontos do mês',short:'pontos',
+    prize:'Os três primeiros ganham a medalha do mês, guardada nesta página.'}
 ];
 export const scoring=[['Portal vencido','100'],['Fuga do portal contida','60'],['Missão','30'],['Contrato de caça','5']];
 export const number=n=>Number(n).toLocaleString('pt-BR');

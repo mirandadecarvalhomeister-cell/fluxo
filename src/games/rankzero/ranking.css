@@ -47,7 +47,6 @@
 .rz-page .rz-rank-me p{flex:1 1 0;min-width:0;margin:0;color:#d0ded8;font-size:14px}
 .rz-rank-me strong{display:block;font:600 18px Georgia,serif;color:#fcf3dc}
 .rz-rank-me em{color:#ffe5aa;font-weight:700;white-space:nowrap}
-.rz-rank-me .rz-laurel,.rz-rank-list .rz-laurel{width:38px;flex:none}
 .rz-rank-list table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .rz-rank-list :is(td,th){text-align:left;padding:9px 16px;border-bottom:1px solid #afcfce22;font-weight:400}
 .rz-rank-list thead th{padding-block:14px;font:600 13px system-ui;color:#b9cfca;border-color:#d8b87355}
@@ -73,7 +72,24 @@
 .rz-rank-medals .rz-laurel{position:absolute;width:100%}
 .rz-page .rz-rank-medals b{font:400 28px Georgia,serif;color:var(--tone)}
 .rz-rank-engine{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-@media(max-width:860px){.rz-ranking:before{inset-block-start:110px;height:480px}}
+
+/* Chamada na página inicial do jogo. */
+.rz-page .rz-rank-home{width:min(1160px,88%);margin:44px auto 0}
+.rz-rank-home header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin:0 0 18px;padding:0;border:0}
+.rz-page .rz-rank-home h2{margin:0;color:#fff3ce;font-size:clamp(28px,3vw,40px)}
+.rz-page .rz-rank-home header a{color:#f2cf8e;font-weight:600;padding:10px 0}
+.rz-rank-home>div{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rz-page .rz-rank-home div a{display:block;padding:24px;color:inherit;background:linear-gradient(155deg,#17363a,#0b1b21 60%,#102a2f);border:1px solid #947b504f;border-top:3px solid #dbad68}
+.rz-page .rz-rank-home div a:hover{border-color:#dfbd7c}
+.rz-page .rz-rank-home a:focus-visible{outline:2px solid #90e6d5;outline-offset:2px}
+.rz-page .rz-rank-home h3{margin:0;font:400 26px/1.2 Georgia,serif;color:#fff3d5}
+.rz-page .rz-rank-home p{margin:6px 0 0;font-size:14px;color:#c9dad5}
+.rz-rank-home ol{list-style:none;margin:16px 0 0;padding:0}
+.rz-rank-home li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid #afcfce22}
+.rz-rank-home b{font:400 20px Georgia,serif;color:#f2cf8e}
+.rz-rank-home li span{flex:1;min-width:0;overflow-wrap:anywhere;font:600 17px Georgia,serif;color:#fcf3dc}
+.rz-rank-home em{font-style:normal;font-weight:600;font-size:14px;color:#ffe5aa;white-space:nowrap}
+@media(max-width:860px){.rz-rank-home>div{grid-template-columns:1fr}.rz-ranking:before{inset-block-start:110px;height:480px}}
 @media(max-width:600px){
   .rz-rank-head>:last-child{justify-items:start}
   .rz-podium{gap:4px;margin-top:26px}
@@ -86,5 +102,4 @@
   .rz-rank-list :is(td,th){padding:9px 6px}.rz-rank-list th>div{font-size:16px;gap:8px}.rz-rank-list .rz-rank-face{width:38px;height:38px}
   .rz-rank-list :is(td,th):nth-child(4){display:none}
   .rz-rank-list thead :nth-child(1){width:15%}.rz-rank-list thead :nth-child(3){width:14%}.rz-rank-list thead :nth-child(5){width:27%}
-  .rz-rank-list .rz-laurel{width:28px}
 }

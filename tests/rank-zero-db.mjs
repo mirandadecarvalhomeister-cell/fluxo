@@ -326,7 +326,7 @@ assert.equal(overall.rows.length,100);assert.equal(overall.rows[0].name,'Cacador
 assert.equal(overall.me.pos,108);assert.equal(overall.me.need,201);assert.equal(overall.ends,null)
 const weekly=await see(1,"rank_zero_board('semana')")
 assert.deepEqual(weekly.rows.map(r=>[r.pos,r.name,r.value]),[[1,'Cacador2',80],[2,'Cacador1',50],[3,'Cacador4',10]])
-assert.deepEqual(weekly.rows.map(r=>r.laurel),[null,2,1]);assert.ok(new Date(weekly.ends)>new Date())
+assert.ok(new Date(weekly.ends)>new Date())
 assert.equal((await see(3,"rank_zero_board('semana')")).held,true);assert.equal((await see(3,"rank_zero_board('geral')")).me,null)
 assert.equal((await see(5,"rank_zero_board('geral')")).me,null)
 assert.doesNotMatch(JSON.stringify([overall,weekly]),/00000000-|@/)
@@ -336,8 +336,7 @@ await db.query('insert into public.rank_zero_blocks values($1,$2)',[id3(4),id3(1
 const shy=(await see(1,"rank_zero_board('semana')")).rows
 assert.deepEqual(shy.map(r=>r.name??'-'),['-','Cacador1','-']);assert.equal(shy[0].hidden,true);assert.ok(!('avatar' in shy[0]))
 assert.equal((await see(2,"rank_zero_board('semana')")).rows[0].name,'Cacador2')
-// Prêmios visuais e revisão.
-assert.equal((await see(4,'rank_zero_honors()')).laurel,1);assert.equal((await see(114,'rank_zero_honors()')).podium,1)
+// Medalhas do mês e revisão.
 await db.query("insert into public.rank_zero_points(player_id,day,points) values($1,'2026-11-10',40),($2,'2026-11-11',90)",[id3(1),id3(2)])
 assert.deepEqual((await see(1,'rank_zero_honors()')).medals.find(m=>m.month==='2026-11'),{month:'2026-11',pos:2})
 await assert.rejects(see(1,"rank_zero_board('ano')"));await assert.rejects(see(0,"rank_zero_board('geral')"),/Sessão/)
