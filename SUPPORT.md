@@ -12,13 +12,13 @@ Enquanto as funções não estiverem configuradas, a página mostra "Assinaturas
 | Prata | + 15 Rabo de samurai | + 12 Coque vinho |
 | Ouro | + 16 Juba | + 13 Felina |
 
-Os cortes somam e continuam na conta depois do cancelamento. Na página, eles são experimentados e equipados em Aparências e não entram na lista de Criar personagem. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
+Os cortes somam e continuam na conta depois do cancelamento. Na página, quem assina equipa os seus em Aparências. Nem os cortes nem a skin são vendidos ou mostrados na loja para quem não assina, e os cortes não entram na lista de Criar personagem. As posições são as de `cuts`, em profile.js, e valem também no jogo e em `rank_zero_account`, que recusa salvar um corte acima do plano. Antes de publicar, execute migrate_rank_zero_medals.sql (cria a coluna tier) e depois migrate_rank_zero.sql de novo. As duas podem rodar mais de uma vez e não mudam nenhum avatar salvo.
 
 Os planos se chamavam Brasa, Maré e Eclipse. As chaves de consulta do Stripe mantêm os nomes antigos para não afetar preços nem assinaturas.
 
 ## Clima de Verão
 
-Os três planos liberam a mesma skin, masculina e feminina (outfit verao). Ela é só visual e continua na conta depois do cancelamento. `rank_zero_account` recusa salvar o traje sem a titularidade, e a mesma execução de migrate_rank_zero.sql dos cortes já inclui essa regra.
+Os três planos liberam a mesma skin, masculina e feminina (outfit verao). Ela chega pelo correio do jogo, e depois do resgate é vestida inteira em Aparências ou na mochila. Ela é só visual e continua na conta depois do cancelamento. `rank_zero_account` recusa salvar o traje sem a titularidade, e a mesma execução de migrate_rank_zero.sql dos cortes já inclui essa regra.
 
 Qualquer pacote também libera a capa Céu do portal no perfil do jogador. Ela só enfeita a página e fica descrita em RANK-ZERO.md, na seção Perfil, amigos e conquistas.
 
@@ -78,7 +78,7 @@ returning player_id, granted_at;
 
 ### Revogar
 
-Estornos não removem a moldura automaticamente. Em caso de estorno ou erro, confira novamente o UUID e execute como administrador.
+Retirar o apoio também retira a skin Clima de Verão que veio com ele. Estornos não removem a moldura automaticamente. Em caso de estorno ou erro, confira novamente o UUID e execute como administrador.
 
 ```sql
 delete from public.rank_zero_supporters
