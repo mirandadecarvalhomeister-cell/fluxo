@@ -32193,7 +32193,7 @@ function _g(A,t,e,o,g=0,s=0,a=!1,n="mechas",i=!1,M=!1,fluxoHero=false){if(fluxoH
     }))
   }
   return {torso:ring(body,28,false),arm:ring(sleeve,18,true)}
-})();function fitWhiteShirt(pattern,bones,scale,left,top,width,height,pitch,depth,materials,female,lean){
+})();function fitWhiteShirt(pattern,bones,scale,left,top,width,height,pitch,depth,materials,female,lean,loose=0){
   const local=p=>[p.x-left,p.y-top,p.depth*scale]
   const unit=a=>{
     const n=Math.hypot(...a)||1
@@ -32246,6 +32246,9 @@ function _g(A,t,e,o,g=0,s=0,a=!1,n="mechas",i=!1,M=!1,fluxoHero=false){if(fluxoH
   const breadth=scale*(female?.91:1)
   // O giro da cintura acompanha o quadril enquanto a cava segue os ombros.
   surface(pattern.torso,([x,h,z])=>{
+    // Vista de cima, a barra solta fica mais larga que o quadril e não parece presa na calça.
+    const fall=loose*Math.max(0,Math.min(1,(.13-h)/.12))
+    x*=1+fall*1.1;z*=1+fall*.9;h-=fall*.3
     const t=Math.max(0,Math.min(1,(.2-h)/.22))*.78
     const widthAxis=unit(right.map((v,i)=>v+(belt[i]-v)*t))
     // A barra deita junto com o cós quando o tronco se inclina na corrida.
@@ -32347,7 +32350,7 @@ function _g(A,t,e,o,g=0,s=0,a=!1,n="mechas",i=!1,M=!1,fluxoHero=false){if(fluxoH
         Z(lA+(shift?shift*rzFit.f[0]:0),CA+(shift?shift*rzFit.f[1]:0),wA+(shift?shift*rzFit.f[2]:0),QA,vA?.material??0,v==="torso"&&g?.shirt&&!rankVisual.kitTorso(g))}}if(rzWhite){
     if(be&&!fluxoRamp)Z(p,u,V,.132*Gn.hip*e,g.pants?4:0);
     else fluxoCorpo.hips(t,e,i,be?18:24,(x,y,z,r)=>Z(x-h,y-w,z,r,g.pants?4:0));
-  Kw[30]??=Kw[2];fitWhiteShirt(be&&!fluxoRamp?rzShirtPattern:fluxoCorpo.pattern(i),t,e,h,w,r,C,b,E,I,be&&!fluxoRamp?i:false,be&&!fluxoRamp?null:fluxoCorpo.pelvis(t,e).up)}else if(g?.shirt){Z(p,u,V,.148*e*(i?1.04:1)*Gn.hip,g.pants?4:0);const rA=t.find(dA=>dA.part==="shoulder"&&dA.side===1),P=rA.b.x-rA.a.x,v=rA.b.y-rA.a.y,j=(rA.b.depth-rA.a.depth)*e,U=P*f+v*l+j*D,eA=P-U*f,aA=v-U*l,cA=j-U*D,YA=Math.hypot(eA,aA,cA)||1;for(let dA=-8;dA<=8;dA++){const OA=dA/8,RA=OA*.034*e/YA,TA=(.16-.012*OA*OA)*e*(i?.84:1)*Gn.torso;Z(p+N*f+RA*eA,u+N*l+RA*aA,V+N*D+RA*cA,TA,rankVisual.kitHem(g),!rankVisual.kitTorso(g))}}const d=n?(rzFit??_q(t,e,be,a0)):void 0;if(d&&i)d.fitted=true;let y;if(d&&(vr(t,d,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),y=Aw(d,t,sn),tw(y,d,{depth:E,materials:I,pitch:b,width:r,height:C,left:h,top:w})),g?.shoes&&!rankVisual.kitHides(g,"shoes")&&Zr(t,e,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U),fluxoShoe(g)),rzPraia&&rankVisual.veraoVestir({bones:t,scale:e,female:i,left:h,top:w,width:r,height:C,pitch:b,depth:E,materials:I,pattern:fluxoCorpo.pattern(i)}),!n&&g&&rzGear.extras(t,e,g,rzFit??_q(t,e,be,a0),s,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),d&&y&&kw({strands:y,frame:d,depth:E,pitch:b,left:h,top:w,width:r,height:C}),d)for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P;if(I[v]!==Bs)continue;const j=E[v],U=P+h-d.o[0],eA=rA+w-d.o[1],aA=j-d.o[2],cA=(U*d.u[0]+eA*d.u[1]+aA*d.u[2])/e,YA=(U*d.a[0]+eA*d.a[1]+aA*d.a[2])/e,dA=(U*d.f[0]+eA*d.f[1]+aA*d.f[2])/e;I[v]=Ur(cA,YA,Math.atan2(YA,dA))}const F=n?P1():0,H=F%3.2/3.2,T=H<.75?-.25+1.5*H/.75:9,O=1/(r+C*.6),x=.5+.5*Math.sin(F*2*Math.PI/2.5);for(let rA=0;rA<4;rA++)for(let P=0;P<3;P++){const v=rA<3?is[rA+1][P]:eC[P];bi[rA][P]=Math.round(is[rA][P]+(v-is[rA][P])*.32*x)}let k=0;const X=m.data,K=Math.ceil(r/ts)+2,sA=Math.ceil(C/ts)+2;n&&Tg.length<K*sA&&(Tg=new Float32Array(K*sA)),n&&Tg.fill(0,0,K*sA);for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P,j=E[v];if(j===-1/0)continue;const U=Math.min(E[v-1],E[v+1],E[v-b],E[v+b]),eA=v*4;if(I[v]===rankVisual.HAND)continue;if(X[eA+3]=255,U===-1/0||j-U>e*(n?.115:.075)&&!fluxoFold(I,E,v,b,e*.075)){if(n&&U===-1/0&&I[v]>=1&&I[v]!==1){const Q=bi[2];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2],Tg[(rA/ts|0)*K+(P/ts|0)]+=1.2;continue}const vA=n?I[v]>=Te?Hr:kr:vw;X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}const rzCloth=g?.rzPlayer&&(!be&&(I[v]<5||I[v]===30)||I[v]===47||I[v]===48||I[v]===66||I[v]===85||I[v]===86),
+  Kw[30]??=Kw[2];fitWhiteShirt(be&&!fluxoRamp?rzShirtPattern:fluxoCorpo.pattern(i),t,e,h,w,r,C,b,E,I,be&&!fluxoRamp?i:false,be&&!fluxoRamp?null:fluxoCorpo.pelvis(t,e).up,be&&fluxoRamp?fluxoCorpo.loose(t,e,be,a0):0)}else if(g?.shirt){Z(p,u,V,.148*e*(i?1.04:1)*Gn.hip,g.pants?4:0);const rA=t.find(dA=>dA.part==="shoulder"&&dA.side===1),P=rA.b.x-rA.a.x,v=rA.b.y-rA.a.y,j=(rA.b.depth-rA.a.depth)*e,U=P*f+v*l+j*D,eA=P-U*f,aA=v-U*l,cA=j-U*D,YA=Math.hypot(eA,aA,cA)||1;for(let dA=-8;dA<=8;dA++){const OA=dA/8,RA=OA*.034*e/YA,TA=(.16-.012*OA*OA)*e*(i?.84:1)*Gn.torso;Z(p+N*f+RA*eA,u+N*l+RA*aA,V+N*D+RA*cA,TA,rankVisual.kitHem(g),!rankVisual.kitTorso(g))}}const d=n?(rzFit??_q(t,e,be,a0)):void 0;if(d&&i)d.fitted=true;let y;if(d&&(vr(t,d,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),y=Aw(d,t,sn),tw(y,d,{depth:E,materials:I,pitch:b,width:r,height:C,left:h,top:w})),g?.shoes&&!rankVisual.kitHides(g,"shoes")&&Zr(t,e,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U),fluxoShoe(g)),rzPraia&&rankVisual.veraoVestir({bones:t,scale:e,female:i,left:h,top:w,width:r,height:C,pitch:b,depth:E,materials:I,pattern:fluxoCorpo.pattern(i)}),!n&&g&&rzGear.extras(t,e,g,rzFit??_q(t,e,be,a0),s,(rA,P,v,j,U)=>Z(rA-h,P-w,v,j,U)),d&&y&&kw({strands:y,frame:d,depth:E,pitch:b,left:h,top:w,width:r,height:C}),d)for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P;if(I[v]!==Bs)continue;const j=E[v],U=P+h-d.o[0],eA=rA+w-d.o[1],aA=j-d.o[2],cA=(U*d.u[0]+eA*d.u[1]+aA*d.u[2])/e,YA=(U*d.a[0]+eA*d.a[1]+aA*d.a[2])/e,dA=(U*d.f[0]+eA*d.f[1]+aA*d.f[2])/e;I[v]=Ur(cA,YA,Math.atan2(YA,dA))}const F=n?P1():0,H=F%3.2/3.2,T=H<.75?-.25+1.5*H/.75:9,O=1/(r+C*.6),x=.5+.5*Math.sin(F*2*Math.PI/2.5);for(let rA=0;rA<4;rA++)for(let P=0;P<3;P++){const v=rA<3?is[rA+1][P]:eC[P];bi[rA][P]=Math.round(is[rA][P]+(v-is[rA][P])*.32*x)}let k=0;const X=m.data,K=Math.ceil(r/ts)+2,sA=Math.ceil(C/ts)+2;n&&Tg.length<K*sA&&(Tg=new Float32Array(K*sA)),n&&Tg.fill(0,0,K*sA);for(let rA=1;rA<C-1;rA++)for(let P=1;P<r-1;P++){const v=rA*b+P,j=E[v];if(j===-1/0)continue;const U=Math.min(E[v-1],E[v+1],E[v-b],E[v+b]),eA=v*4;if(I[v]===rankVisual.HAND)continue;if(X[eA+3]=255,U===-1/0||j-U>e*(n?.115:.075)&&!fluxoFold(I,E,v,b,e*.075)){if(n&&U===-1/0&&I[v]>=1&&I[v]!==1){const Q=bi[2];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2],Tg[(rA/ts|0)*K+(P/ts|0)]+=1.2;continue}const vA=n?I[v]>=Te?Hr:kr:vw;X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}const rzCloth=g?.rzPlayer&&(!be&&(I[v]<5||I[v]===30)||I[v]===47||I[v]===48||I[v]===66||I[v]===85||I[v]===86),
     rzSpan=rzCloth?Math.max(1,Math.round(e*(be?.019:.034))):1,
     aA=rzSpan>1?rzSlope(E,I,v,1,rzSpan,e):E[v-1]-E[v+1],
     cA=rzSpan>1?rzSlope(E,I,v,b,rzSpan,e):E[v-b]-E[v+b],YA=(1.4-.43*aA-.58*cA)/Math.sqrt(4+aA*aA+cA*cA);let dA=I[v];if(g?.shirt&&!rzWhite&&(dA===2||dA===3)){const vA=(P-p-J)/e-(.103-.038*o)*f,Q=(rA-u-G)/e-(.103-.038*o)*l,QA=vA*f+Q*l,lA=vA*vA+Q*Q+1.7*QA*QA;lA<.12**2&&Math.abs(j-V-z)<.2*e&&(dA=lA<.077**2?1:lA<.088**2?7:lA<.108**2?3:7)}if(n&&dA>=Te){Tg[(rA/ts|0)*K+(P/ts|0)]+=dA-Te+1;const vA=bi[dA-Te];X[eA]=vA[0],X[eA+1]=vA[1],X[eA+2]=vA[2];continue}if(n&&Kq.has(dA)&&YA>-.1&&(E[v-2]===-1/0||E[v+2]===-1/0||E[v-2*b]===-1/0)){X[eA]=ri[0],X[eA+1]=ri[1],X[eA+2]=ri[2];continue}const OA=ui(dA),RA=fluxoRamp&&!n&&(OA||dA===1)?fluxoRamp:OA?n?Uq:xc:n&&dA===1?Uq:n&&dA>=20?yr[dA]:g?.armor&&dA===2?nM:g?.armor&&dA===3?pc:g?.guard&&dA===10?nM:g?.rune&&dA===10?Tw:dA>=40?rankVisual.kitRamp(dA):Kw[dA];let TA=YA;if(n&&dA>=20){const vA=Kq.has(dA)||dA===QB;if(vA||dA===Io){const Q=((P+rA*.6)*O-T)/.12;Q>-1&&Q<1&&(TA+=(dA===Io?.14:.09)*(1-Q*Q)**2)}if(vA&&TA>.95){const Q=jr[TA>.978?1:0];X[eA]=Q[0],X[eA+1]=Q[1],X[eA+2]=Q[2];continue}dA===Io&&TA>.6&&k<uB.length&&(uB[k]=P,E1[k++]=rA)}const lt=TA<-.24?0:TA<.18?1:TA<.91?2:3,ht=OA&&(ui(I[v+1])&&I[v+1]!==dA||ui(I[v+b])&&I[v+b]!==dA),Et=ht&&lt>0?n?Lr:Pw:RA[lt];if(!n&&!ht){be&&(!fluxoRamp||n||!rzWhite)?Sw(X,eA,RA,TA,g?.rzPlayer):fluxoCorpo.tone(X,eA,RA,TA,dA);
@@ -34677,6 +34680,12 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     }
     return bones.map(b=>b.part==='hip'?{...b,b:move(b.b,b.side)}:b.part==='thigh'?{...b,a:move(b.a,b.side)}:b)
   }
+  // Folga da barra no mapa: cheia com o tronco em pé, menor quando ele se inclina
+  // na corrida ou no rolamento, para o pano não formar um balão.
+  function loose(bones,e,be,a0){
+    const {a,b}=bones.find(b=>b.part==='torso'),up=unit([b.x-a.x,b.y-a.y,(b.depth-a.depth)*e])
+    return .02+.105*smooth((up[2]*be-up[1]*a0-.72)/.24)
+  }
   // Cintura, quadril e glúteos da calça num volume só, sem o degrau das
   // articulações. ball recebe o centro na tela e o raio.
   function hips(bones,e,female,steps,ball){
@@ -34700,7 +34709,7 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
   }
   const ahead={thigh:t=>.016*Math.sin(Math.PI*clamp(t*1.1)),shin:t=>-.02*Math.sin(Math.PI*clamp(t*1.35))}
   return {
-    pattern,pelvis,seat,hips,
+    pattern,pelvis,seat,loose,hips,
     limb:(part,t,female)=>limbs[female?'f':'m'][part]?at(limbs[female?'f':'m'][part],t):0,
     ahead:(part,t)=>ahead[part]?.(t)??0,
     // Tons chapados, com uma passagem curta só para a borda não serrilhar.
