@@ -43,8 +43,8 @@ begin
       if not exists(select 1 from public.rank_zero_supporters s where s.player_id=uid and s.tier>=need)
         then raise exception 'Cosmético bloqueado'; end if;
     end if;
-    -- Traje de verão: qualquer pacote pago.
-    if payload->>'outfit'='verao' then
+    -- Traje de verão: resgatado no correio ou de qualquer pacote pago.
+    if payload->>'outfit'='verao' and not 'skin:verao'=any(coalesce(p.owned,'{}')) then
       if not exists(select 1 from public.rank_zero_supporters s where s.player_id=uid)
         then raise exception 'Cosmético bloqueado'; end if;
     end if;

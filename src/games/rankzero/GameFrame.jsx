@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {commit,local,withJourney,cloud,expandVault} from './profile';
+import {commit,local,withJourney,cloud,expandVault,mailbox} from './profile';
 
 // Roda na origem opaca do iframe. A sessão do Fluxo fica na janela principal.
 function bridge(config) {
@@ -19,17 +19,22 @@ function bridge(config) {
   });
   Object.defineProperty(window,'localStorage',{value:storage});
   window.fluxoAvatar=config.avatar;
-  if(!config.preview)window.rzVaultBuy=(kind,level)=>new Promise((resolve,reject)=>{
+  // Pedidos ao servidor passam pela página, que responde com o mesmo token.
+  const ask=(type,data)=>new Promise((resolve,reject)=>{
     const token=config.boot+'-'+Date.now()+'-'+Math.random();
     const done=e=>{
-      if(e.source!==parent||e.data?.type!=='vault-result'||e.data.token!==token)return;
+      if(e.source!==parent||e.data?.type!=='rz-result'||e.data.token!==token)return;
       clearTimeout(timer);window.removeEventListener('message',done);
       e.data.result?resolve(e.data.result):reject();
     };
     const timer=setTimeout(()=>{window.removeEventListener('message',done);reject()},30000);
     window.addEventListener('message',done);
-    send('rz-vault',{kind,level,token});
+    send(type,{...data,token});
   });
+  if(!config.preview){
+    window.rzVaultBuy=(kind,level)=>ask('rz-vault',{kind,level});
+    window.rzCorreio=(op,payload)=>ask('rz-mail',{op,id:payload?.id});
+  }
   if(!config.preview)window.rzSession=reason=>{
     if(window.rzJ?.ready())window.rzJ.save();
     sync();queueMicrotask(()=>send(reason==='bed'?'rz-bed':'rz-exited','exit'));
@@ -114,12 +119,14 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
         if(q.next)ask(q.next);
       }
       if(type==='rz-heads'&&preview)onHeads?.(data);
-      if(type==='rz-vault'&&!preview&&!leaving&&data){
-        const reply=result=>e.source.postMessage({type:'vault-result',token:data.token,result},'*');
-        if(!saved||!['gold','items'].includes(data.kind)||!Number.isSafeInteger(data.level))return reply(null);
-        expandVault(id,data.kind,data.level).then(result=>{
-          initial.current={...initial.current,crystal:result.crystal,owned:[...new Set([...initial.current.owned,...result.owned])]};
-          onVault?.(result);reply(result);
+      if((type==='rz-vault'||type==='rz-mail')&&!preview&&!leaving&&data){
+        const reply=result=>e.source?.postMessage({type:'rz-result',token:data.token,result},'*');
+        const valid=type==='rz-mail'?['list','read','claim'].includes(data.op):saved&&['gold','items'].includes(data.kind)&&Number.isSafeInteger(data.level);
+        if(!valid)return reply(null);
+        (type==='rz-mail'?mailbox(id,data.op,data.id?{id:data.id}:{}):expandVault(id,data.kind,data.level)).then(result=>{
+          const {crystal,owned}=result;
+          initial.current={...initial.current,crystal,owned:[...new Set([...initial.current.owned,...owned])]};
+          onVault?.({crystal,owned});reply(result);
         }).catch(()=>reply(null));
       }
       if(type==='rz-save'&&!preview){

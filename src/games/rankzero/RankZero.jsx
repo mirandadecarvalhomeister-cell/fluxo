@@ -41,7 +41,7 @@ function Hub({id,page,name}){
  const owned=[...(profile?.owned||[]),...(state?.owned||[])];
  const change=part=>set(p=>({...p,...part}));
  const tier=profile?.supportTier||0;
- const clean=a=>({...a,style:wearable(a.body,a.style,owned,tier)?a.style:0,outfit:a.outfit==='verao'&&!tier?'none':a.outfit});
+ const clean=a=>({...a,style:wearable(a.body,a.style,owned,tier)?a.style:0,outfit:a.outfit==='verao'&&!owned.includes('skin:verao')?'none':a.outfit});
  const shown=body=>choices(body,owned,profile?.avatar,tier);
  useEffect(()=>{
    let active=true;

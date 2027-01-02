@@ -110,3 +110,33 @@ export async function expandVault(id,kind,level){
   commit(id,s);
   return {owned:p.owned,crystal:p.crystal};
 }
+
+// Correio. No servidor cada presente é resgatado uma vez; a demonstração repete a regra neste navegador.
+export async function mailbox(id,op='list',payload={}){
+  if(!id)throw Error('Entre no Fluxo para continuar.');
+  if(supabase){
+    const {data,error}=await supabase.rpc('rank_zero_mail',{op,payload});
+    if(error)throw error;
+    return data;
+  }
+  if(op==='buy')await account(id,'buy',payload);
+  const s=local(id),p=s.demo||{avatar:null,crystal:320,owned:[]},mail=s.mail||[];
+  if(op==='buy'){
+    p.owned=p.owned.filter(k=>k!==payload.item);
+    mail.unshift({id:crypto.randomUUID(),title:'Sua compra chegou',body:'Obrigado pela compra! Resgate para guardar na sua conta.',
+      items:[{id:payload.item,n:1}],sent:new Date().toISOString(),read:false,claimed:false});
+  }
+  for(const m of mail){
+    if(op==='read'&&m.id===payload.id)m.read=true;
+    if(op!=='claim'||m.claimed||!m.items.length||payload.id&&m.id!==payload.id)continue;
+    m.read=m.claimed=true;
+    for(const i of m.items){
+      if(i.id==='crystal')p.crystal+=i.n;
+      else if(/^(skin|hair):/.test(i.id)&&!p.owned.includes(i.id))p.owned.push(i.id);
+    }
+  }
+  if(op!=='list')commit(id,{...s,demo:p,mail});
+  return {mail,crystal:p.crystal,owned:p.owned};
+}
+// Itens de conta que ainda esperam o resgate.
+export const waiting=mail=>mail.filter(m=>!m.claimed).flatMap(m=>m.items.map(i=>i.id)).filter(k=>/^(skin|hair):/.test(k));

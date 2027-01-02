@@ -32881,6 +32881,148 @@ const vaultPrice=50,vaultCapacity=function capacity(owned,kind){
     }else bar.textContent='Ampliações disponíveis pelo Fluxo.'
   }
   render();dialog.showModal()
+};const correioLista={"skin:verao":{"nome":"Skin Clima de Verão","skin":"verao"},"skin:sombrio":{"nome":"Skin Caçador das Sombras","skin":"sombrio"},"hair:8":{"nome":"Corte Leão","f":"Corte Jade","corte":8},"hair:9":{"nome":"Corte Aurora","f":"Corte Cometa","corte":9},"crystal":{"nome":"Crystal","icone":"✦"},"potions":{"nome":"Poção de Vida","bolsa":"jogador"},"tonics":{"nome":"Poção de Vigor","bolsa":"jogador"},"elixirs":{"nome":"Poção de Defesa","bolsa":"jogador"},"ration":{"nome":"Pão de viagem","icone":"🥖","bolsa":"jogador"},"crystals":{"nome":"Cristal dimensional","icone":"💎","bolsa":"jogador"},"iron":{"nome":"Minério de ferro","bolsa":"material"},"manaCrystal":{"nome":"Cristal de mana","bolsa":"material"},"silk":{"nome":"Seda de aranha","bolsa":"material"},"horn":{"nome":"Chifre de minotauro","bolsa":"material"},"emberCore":{"nome":"Núcleo de brasa","bolsa":"material"},"eagleFeather":{"nome":"Pena de águia","bolsa":"material"},"obsidian":{"nome":"Obsidiana","bolsa":"material"},"ogreBone":{"nome":"Osso de ogro","bolsa":"material"},"bearHide":{"nome":"Couro de urso","bolsa":"material"},"wolfFang":{"nome":"Presa de lobo","bolsa":"material"},"boarTusk":{"nome":"Presa de javali","bolsa":"material"},"snakeScale":{"nome":"Escama de serpente","bolsa":"material"},"solarGold":{"nome":"Ouro solar","bolsa":"material"},"voidEye":{"nome":"Olho do vazio","bolsa":"material"},"batWing":{"nome":"Asa de morcego","bolsa":"material"},"crabShell":{"nome":"Casco de caranguejo","bolsa":"material"}},correioEntregar=function entregar(player,mail,lista){
+  const feitos=player.correio??=[],novos=[]
+  for(const m of mail){
+    if(!m.claimed||feitos.includes(m.id))continue
+    const itens=m.items.filter(i=>lista[i.id]?.bolsa)
+    if(!itens.length)continue
+    for(const {id,n} of itens){
+      const bolsa=lista[id].bolsa==='jogador'?player:Object.hasOwn(player.materials,id)?player.materials:player.forge.stock
+      bolsa[id]=(bolsa[id]||0)+n
+    }
+    feitos.push(m.id)
+    novos.push(...itens)
+  }
+  return novos
+},rzCorreioAbrir=function abrirCorreio(player,save){
+  const pedir=globalThis.rzCorreio,botao=document.querySelector('.controls .rz-mail')
+  if(!pedir||!botao)return
+  botao.hidden=false
+  const selo=botao.querySelector('.j-count')
+  let mail=[],aberta=null,caixa=null,ocupado=false,aviso=''
+  const novo=(nome,pai,texto,classe)=>{
+    const e=document.createElement(nome)
+    if(texto!=null)e.textContent=texto
+    if(classe)e.className=classe
+    pai?.append(e)
+    return e
+  }
+  const temPresente=m=>m.items.length>0&&!m.claimed
+  const pendente=m=>temPresente(m)||!m.read
+  const nome=i=>{const p=correioLista[i.id];return ((Vt.body==='f'&&p?.f)||p?.nome||'Presente')+(i.n>1?' × '+i.n:'')}
+  function guardar(){
+    if(!globalThis.rzJ?.ready())return
+    if(correioEntregar(player,mail,correioLista).length)save()
+  }
+  function marcar(){
+    const n=mail.filter(pendente).length
+    selo.hidden=!n
+    selo.textContent=n>99?'99+':n
+    botao.title='Correio'
+    botao.setAttribute('aria-label','Correio'+(n?', '+n+(n>1?' mensagens novas':' mensagem nova'):''))
+  }
+  async function falar(op,payload){
+    const r=await pedir(op,payload)
+    mail=r.mail
+    globalThis.fluxoGrant?.(r)
+    guardar();marcar()
+  }
+  function arte(i,pai){
+    const p=correioLista[i.id]
+    if(p?.skin||p?.corte!=null){
+      const c=novo('canvas',pai)
+      c.width=p.skin?180:132;c.height=p.skin?252:132
+      const extra=p.skin?{outfit:p.skin,owned:['skin:'+p.skin]}:{style:p.corte,outfit:'none',owned:['hair:'+p.corte]}
+      globalThis.fluxoPreview?.(c,{...globalThis.fluxoAvatar,...extra},p.skin?0:.35,!p.skin)
+    }else if(p?.bolsa==='material'){
+      const m=rankVisual.forgeMaterials.find(m=>m.key===i.id)
+      if(m)pai.append(stockIcon(m))
+    }else{
+      const pocao=Ai.find(a=>a.id===i.id)
+      if(pocao)pai.insertAdjacentHTML('beforeend',oq(pocao))
+      else novo('span',pai,p?.icone??'🎁')
+    }
+  }
+  async function resgatar(id){
+    if(ocupado)return
+    const lista=mail.filter(m=>temPresente(m)&&(!id||m.id===id))
+    if(!lista.length)return
+    ocupado=true;aviso='';desenhar()
+    try{
+      await falar('claim',id?{id}:{})
+      const itens=lista.flatMap(m=>m.items)
+      aviso='Resgatado: '+itens.map(nome).join(', ')+'.'
+      if(itens.some(i=>correioLista[i.id]?.skin))aviso+=' Vista a skin em Mochila, na aba Skins.'
+      Ze('coin',{volume:.6})
+    }catch{aviso='Não foi possível resgatar. Confira a conexão e tente de novo. O presente continua aqui.'}
+    ocupado=false;desenhar()
+  }
+  function escolher(m){
+    aberta=m.id;aviso=''
+    if(!m.read&&!temPresente(m)){m.read=true;marcar();falar('read',{id:m.id}).catch(()=>{})}
+    desenhar()
+    caixa.querySelector('article').scrollTop=0
+  }
+  function desenhar(){
+    if(!caixa)return
+    const lista=caixa.querySelector('nav'),folha=caixa.querySelector('article'),rolagem=lista.scrollTop
+    const foco=caixa.contains(document.activeElement)?document.activeElement.dataset.id:null
+    lista.replaceChildren();folha.replaceChildren()
+    caixa.querySelector('output').textContent=aviso
+    const todos=caixa.querySelector('.rz-mail-all'),esperando=mail.filter(temPresente).length
+    todos.hidden=esperando<2;todos.disabled=ocupado
+    todos.textContent='Resgatar tudo ('+esperando+')'
+    if(!mail.length){
+      caixa.classList.add('vazia')
+      novo('p',folha,ocupado?'Abrindo o correio…':'Nenhuma mensagem por enquanto. Presentes e compras aparecem aqui.')
+      return
+    }
+    caixa.classList.remove('vazia')
+    const atual=mail.find(m=>m.id===aberta)??mail[0]
+    for(const m of mail){
+      const b=novo('button',lista,null,pendente(m)?'nova':'')
+      b.type='button';b.dataset.id=m.id
+      b.setAttribute('aria-current',String(m===atual))
+      novo('b',b,m.title)
+      novo('small',b,temPresente(m)?'Presente para resgatar':m.items.length?'Resgatado':m.read?'Lida':'Nova')
+      b.onclick=()=>escolher(m)
+      if(foco===m.id)b.focus()
+    }
+    lista.scrollTop=rolagem
+    novo('h3',folha,atual.title)
+    novo('small',folha,new Date(atual.sent).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}))
+    if(atual.body)novo('p',folha,atual.body)
+    if(!atual.items.length)return
+    const presentes=novo('ul',folha)
+    for(const i of atual.items){const li=novo('li',presentes);arte(i,li);novo('span',li,nome(i),'nome')}
+    const pegar=novo('button',folha,atual.claimed?'Resgatado ✓':ocupado?'Resgatando…':'Resgatar','action')
+    pegar.type='button';pegar.dataset.id='resgatar';pegar.disabled=atual.claimed||ocupado
+    pegar.onclick=()=>resgatar(atual.id)
+    if(foco==='resgatar')(pegar.disabled?caixa.querySelector('header button'):pegar).focus()
+  }
+  function abrir(){
+    if(caixa)return
+    caixa=novo('dialog',document.querySelector('.stage'))
+    caixa.id='rzCorreio'
+    caixa.setAttribute('aria-labelledby','rz-mail-title')
+    caixa.innerHTML='<header><h2 id="rz-mail-title">Correio</h2><button type="button" class="rz-mail-all" hidden></button><button type="button" aria-label="Fechar">×</button></header><main><nav aria-label="Mensagens"></nav><article></article></main><output aria-live="polite"></output>'
+    caixa.querySelector('[aria-label=Fechar]').onclick=()=>caixa.close()
+    caixa.querySelector('.rz-mail-all').onclick=()=>resgatar()
+    caixa.onclose=()=>{caixa.remove();caixa=null;aviso=''}
+    caixa.onkeydown=e=>e.stopPropagation()
+    aberta=(mail.find(pendente)??mail[0])?.id
+    ocupado=!mail.length
+    caixa.showModal();desenhar()
+    falar('list').then(()=>{aberta??=(mail.find(pendente)??mail[0])?.id},()=>{aviso='Não foi possível abrir o correio. Confira a conexão.'})
+      .finally(()=>{ocupado=false;desenhar()})
+  }
+  botao.onclick=abrir
+  const buscar=()=>{if(!document.hidden&&!caixa)falar('list').catch(()=>{})}
+  buscar()
+  setInterval(buscar,300000)
+  // A lista pode chegar antes de o personagem levantar. Os itens entram assim que ele estiver em jogo.
+  setInterval(()=>{if(mail.length)guardar()},3000)
 };function stockIcon(m){
  const c=document.createElement('canvas')
  c.width=c.height=200
@@ -35005,8 +35147,6 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     const owned=new Set(Array.isArray(v.owned)?v.owned:[])
     const body=v.body==='f'?'f':'m',list=styles[body]
     const tier=v.supporter===true?[1,2,3].includes(v.supportTier)?v.supportTier:1:0
-    // A skin de verão vem em qualquer pacote de apoiador.
-    if(tier)owned.add('skin:verao')
     const allowed=i=>i<5||owned.has('hair:'+i)||i>9&&i<patron[body]+tier
     const style=Number.isInteger(v.style)&&list[v.style]&&allowed(v.style)?v.style:0
     const hair=valid(v.hair,'#e4e8f7'),eyes=valid(v.eyes,'#8553b5'),skin=valid(v.skin,'#ffdbb5')
@@ -35256,6 +35396,16 @@ function TE(A,t,e){const rzW=A.width,o=rankVisual.dobrar(A);let g=0,s=0,a=-1,n=0
     }
     ctx.restore()
   }
+  // Itens resgatados no correio entram na conta sem trocar o que o jogador está usando.
+  function grant({owned,crystal}){
+    const v=globalThis.fluxoAvatar
+    if(!v||!current)return
+    Object.assign(v,{crystal,owned:[...new Set([...(v.owned||[]),...owned])]})
+    const p=profile(v)
+    current.owned=p.owned;current.items=p.items
+    Vt.salao={...Vt.salao,cortes:p.items.slice()}
+  }
+  globalThis.fluxoGrant=grant
   globalThis.fluxoHands=()=>current?.hands;globalThis.fluxoApply=apply
   globalThis.fluxoPreview=preview
 
@@ -38159,6 +38309,7 @@ function G4(A){const{player:t}=A,e=document.createElement("div");e.className="jo
     o.rzStart=rankVisual.freshStart();o.rzArena=rankVisual.arenaFresh();o.rzMundo=rankVisual.mundoFresh();
     globalThis.rzJ={player:o,log:g,training(){if(o.level===2){globalThis.rzEvent("training");Wa(o,sa(2)-o.xp)}},maxHp:()=>co(o),pos:()=>Y,ready:()=>V&&!J,animals:()=>c.mapAnimals,inside:()=>q.inside,ruptures:()=>q.inside?[]:q.ruptures,save:()=>k(),notify:R=>O(R),track:R=>nA(R),visit:R=>A(ae(Ao[R].u,Ao[R].v-43)),npcs:()=>Ao,portals:{gates:()=>q.gates??[],first:R=>q.firstGate?.(R),omen:R=>q.omenGate?.(R)},weapon:()=>e.weapon,};
     rankVisual.startTips();
+    queueMicrotask(()=>rzCorreioAbrir(o,()=>k()));
     globalThis.rzRV=rankVisual;
     function rzOps(){if(o.completed.has("operacoes")||"operacoes" in g.active)return;g.active.operacoes=0;g.track("operacoes")}
     // Durante a prova (da missão aceita até a entrega a Kael) o herói não cai: a luta é dura, mas sempre vencível.
@@ -38201,7 +38352,7 @@ function G4(A){const{player:t}=A,e=document.createElement("div");e.className="jo
       globalThis.rzCommitEvents();storage.setItem(key,raw)
     }
   }
-})({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},M1,o.attributes);function k(){B===void 0?B=o.level:o.level>B&&(B=o.level,rankVisual.ascend(),we.levelUp());try{rzStore.write(JSON.stringify({version:1,rzStart:o.rzStart,rzArena:o.rzArena,rzMundo:o.rzMundo,crystals:o.crystals,receipt:n,learned:o.learned,victories:o.victories,portalRank:o.rank,rankClear:!!o.rankClear,earnedPoints:o.unspent+Object.values(o.attributes).reduce((n,a)=>n+a-5,0),ration:o.ration,forge:o.forge,scraps:o.scraps,made:[...o.made],founded:o.founded,guildName:o.guildName,guildRep:o.guildRep,weapons:[...o.weapons],name:o.name,gold:o.gold,potions:o.potions,tonics:o.tonics,elixirs:o.elixirs,trophies:o.trophies,materials:o.materials,drops:r.serialize(),rubro:o.rubro,vault:o.vault||{},introDone:V,backToBed,rifts:backToBed?rzOutside(q.serialize()):q.serialize(),hunts:a.serialize(),position:backToBed?ma:q.savePoint??Y,hp:backToBed?co(o):o.hp,xp:o.xp,level:o.level,completed:[...o.completed],attributes:o.attributes,cleared:[...g.cleared],active:g.active,tracked:g.tracked,role:o.role})),u=!0,p={...Y}}catch{u=!1}}function X(R){try{const AA=rzStore.read(O);if(AA?.version===1){o.rubro=AA.rubro;o.vault=AA.vault||{};backToBed=AA.backToBed===true;for(const BA of["crystals","gold","ration","potions","tonics","elixirs"])Number.isSafeInteger(AA[BA])&&AA[BA]>=0&&(o[BA]=AA[BA]);if(Number.isSafeInteger(AA.guildRep)&&AA.guildRep>=0&&(o.guildRep=AA.guildRep),(o.rzStart=rankVisual.starterRestore(AA),o.rzArena=rankVisual.arenaRestore(AA),o.rzMundo=rankVisual.mundoRestore(AA)),Array.isArray(AA.weapons))for(const BA of["dragon","lunar","arcane",...bB])AA.weapons.includes(BA)&&o.weapons.add(BA);if(typeof AA.name=="string"&&AA.name.trim()&&(o.name=Array.from(AA.name.trim()).slice(0,16).join("")),EC(o,AA),AA.role&&a.restore(AA.hunts),q.restore(AA.rifts,R),q.victory){const BA=AA.receipt;BA?.rank===q.victory&&Number.isSafeInteger(BA.gold)&&Number.isSafeInteger(BA.xp)&&typeof BA.bonus=="string"?n=BA:q.finish()}for(const key of rankVisual.trophies){const amount=AA.trophies?.[key];if(Number.isSafeInteger(amount)&&amount>0)o.trophies[key]=amount}for(const key of Object.keys(o.materials)){const n=AA.materials?.[key];if(Number.isSafeInteger(n)&&n>=0)o.materials[key]=n}if(!AA.materials&&AA.active?.couro===1&&!AA.completed.includes("couro"))o.materials.bearHide=1;rankVisual.forgeLoad(o,AA.forge),r.restore(AA.drops),V=AA.introDone===!0||AA.completed.length>0||Object.keys(AA.active).length>0||Is(AA.position,Yo)>5;for(const BA of Z0)AA.completed.includes(BA.id)&&(o.completed.add(BA.id),o.unspent+=BA.points);o.level=Number.isSafeInteger(AA.level)&&AA.level>0?AA.level:o.completed.has("jardim")?2:1,B=o.level,o.xp=Number.isSafeInteger(AA.xp)&&AA.xp>=0&&AA.xp<sa(o.level)?AA.xp:0,Number.isInteger(AA.huntPoints)&&AA.huntPoints>0&&(o.huntPoints=Math.min(AA.huntPoints,45),o.unspent+=o.huntPoints),o.level>=2&&(o.unspent+=5);if(Number.isSafeInteger(AA.earnedPoints)&&AA.earnedPoints>=0)o.unspent=AA.earnedPoints;else if(AA.completed.includes("primeiro"))o.unspent++;const oA=Object.fromEntries(Object.keys(o.attributes).map(BA=>[BA,AA.attributes[BA]-5]));if(qM(o,oA),o.hp=AA.hp>0?Math.min(AA.hp,co(o)):co(o),(AA.role==="Tanque"&&(AA.role=o.role="Lutador")),o.role&&AA.role&&Object.hasOwn(R0,AA.role)){const BA=AA.role,[GA,LA]=BA==="Lutador"&&o.attributes.Vigor>o.attributes.Força?["Vigor","Força"]:R0[BA],NA=o.attributes[GA],fA=o.attributes[LA];rankVisual.awakens(BA===rankVisual.starterRole(o.rzStart?.starter),NA,fA)&&(o.role=BA)}PY(o,AA.victories,AA.learned,AA);for(const BA of Z0){const GA=BA.id==="primeiro"&&AA.active[BA.id]===1?0:AA.active[BA.id];!o.completed.has(BA.id)&&Number.isInteger(GA)&&GA>=0&&(g.active[BA.id]=AA.cleared||BA.id==="couro"?Math.min(GA,BA.steps.length):0)}if(Array.isArray(AA.cleared))for(const BA of AA.cleared)BA!==0&&g.clearGroup(BA);if(g.active.couro!==undefined)g.active.couro=Number(o.materials.bearHide>0);rankVisual.classRestore(o,g.active),rankVisual.mundoReady(o,g.active,Ao),g.choose(),g.track(AA.tracked);const IA=q.inside?AA.position:rankVisual.resumeBank(rankVisual.vilaResume(rankVisual.arenaResume(AA.position)),R);Number.isFinite(IA?.x)&&Number.isFinite(IA?.y)&&R(IA.x,IA.y)?Y={...IA}:q.arena?Y={...(q.layout?.entry??q.arrivalFallback??{x:q.arena.x,y:q.arena.y+q.arena.size*.36})}:(AA.upper||Math.hypot(IA?.x-ge[0].x,IA?.y-ge[0].y)<540)&&(Y=ae(ge[0].u,ge[0].v+70))}rzStore.ready();k()}catch{O("Não foi possível ler o progresso local. Salvamento protegido.")}return Y}let nextSave=0;function flushSave(){if(V)k()}function onHidden(){if(document.hidden)flushSave()}document.addEventListener("visibilitychange",onHidden);window.addEventListener("pagehide",flushSave);function K(R){const AA=o.role;qM(o,R)&&(!AA&&o.role&&(rzOps(),f=3.6,W=0,rankVisual.celebrate(o.rank)),k())}function sA(){if(J)return"Voltando para casa…";if(rankVisual.miningOn())return"Minerando · solte E para parar";if((!q.inside||rankVisual.cave.name||rankVisual.sea.active)&&r.nearby(Y))return "E · Recolher saque";const R=q.hint(Y);if(R)return R;if(q.inside)return"";if(r.nearby(Y))return G===w?"E  ·  Recolher couro e saque":"E  ·  Recolher saque";if(G===w)return"E  ·  Recolher couro de urso";{if(!q.inside&&Math.hypot(Y.x-4262,Y.y-4358.4)<=113)return "E  ·  Nilo · Cofre da Vila";const rzB=!q.inside&&rankVisual.boardHint(Y);if(rzB)return rzB}if(G>=0){const AA=g.next(G);return AA?G>=w&&Vo[G].use?"E  ·  "+Vo[G].use.text:"E  ·  "+(G>=w?"Recolher ":AA.id!=="primeiro"&&AA.id!=="operacoes"&&AA.id!=="arma"&&!rankVisual.fieldQuest(AA.id)&&AA.id in g.active&&g.active[AA.id]===AA.steps.length?"Entregar a ":"Falar com ")+Vo[G].label:"E  ·  Conversar com "+Vo[G].label}return""}function tA(){if(!o.role){for(const R of Object.keys(o.attributes))o.unspent+=o.attributes[R]-5,o.attributes[R]=5;o.hp=Math.min(co(o),o.hp),k()}}function nA(R){if(R==="rz-all"){rankVisual.missionsToggle();return}if(J||o.hp<=0)return;if(R==="local"){const IA=q.inside?q.goal:a.markers[0];IA&&A(IA);return}if(q.inside)return;const AA=q.ruptures.find(IA=>IA.id===R);if(AA){A(AA);return}g.track(R);const oA=g.target();g.tracked!==R||!oA||(k(),Ao.includes(oA)?A(ae(oA.u,oA.v-43)):oA===Vo[w]?A(r.hide(Y)??ae(oA.u+60,oA.v)):A(oA))}const L=G4({refund:tA,player:o,ruptures:()=>q.inside?[]:q.ruptures,local:()=>{if(q.objective)return{title:q.location,goal:q.objective,inside:!0};const R=a.current();return R&&{...R,inside:!1}},target:()=>(rankVisual.missionsAll()?"A":"")+g.tracked+":"+g.active[g.tracked]+":"+g.cleared.size+":"+o.completed.size+":"+fieldOrders.map(d=>orderCount(o,d)).join(","),missions:g.list,track:nA,commit:K,hint:()=>{const T=sA();rankVisual.avisoTecla(J||o.hp<=0||document.querySelector("dialog[open]")?"":T,q.inside);return rankVisual.avisoFala(T)},saved:()=>u});function _(R){if(rankVisual.held.active||!V||J||o.hp<=0||!o.role||N||d||D[R]>0||document.querySelector("dialog[open]"))return;if(!ja(o,R)){O("Consulte o livro de habilidades para desbloquear este golpe.");return}if(!T.mechanics.spend(R)){O(o.role==="Mago"?"MP insuficiente":"Vigor insuficiente");return}const AA=q.inside?q.enemies:[...c.mapAnimals,...q.enemies];N=AV(o.role,R,Y,Z,AA),D[R]=N.cd;const oA=f1(o.role,R);oA?.kind==="dash"&&N.shape==="line"&&(N.range+=oA.distance)}function $(R){if(R.slot===0&&R.role==="Mago"&&!q.inside){const items=[];for(let fA=w+1;fA<Vo.length;fA++)if(!Vo[fA].use&&g.next(fA)&&g.ready(fA)&&Is(Y,Vo[fA])<512&&g.interact(fA).endsWith(" · Objetivo cumprido"))items.push({id:"q"+(fA-w),n:1,nome:Vo[fA].label});if(items.length){rankVisual.coletaItens(items);k()}}if(R.role==="Tanque"&&R.slot===3&&(y=6),R.role==="Tanque"&&R.slot===0){if(_0.shout(Y.x,Y.y),!q.inside)for(const NA of c.taunt())_0.taunted(NA);for(const NA of q.enemies)Is(Y,NA)<=320&&NA.ref&&_0.taunted(NA.ref)}const AA=R.role==="Mago"&&R.slot===3,oA=R.role==="Atirador"&&R.slot===1,IA=[],BA=o.attributes[R0[R.role][0]],GA=Math.round((R.damage+Math.floor((BA-rankVisual.awaken.first)*.45)+Sg(e,e.sword))*(1+(R.role==="Mago"?H().magic:R.role==="Atirador"?H().ranged:H().damage)));let LA=!1;if(T.attack(R.range,Math.max(1,GA),(NA,fA)=>{const jA={...R,range:NA};return jA.shape==="target"&&(jA.range=Is(jA,jA.target)),LA=ZA(R,{x:0,y:0},jA.range+jA.radius,fA,(gt,Dt)=>{if(!tV(jA,gt,Dt))return!1;const bt=gt.ref??gt;return AA&&(bt.root=2,_0.imprison(bt,2)),oA&&IA.length<6&&IA.push({x:gt.x,y:gt.y}),!0},mA(R),AA?4.5*T.mechanics.duration:0,false,1+.17*R.slot),LA},!0),oA){const NA=IA.length?IA:[-.31,0,.31].map(fA=>({x:R.x+Math.cos(R.angle+fA)*R.range,y:R.y+Math.sin(R.angle+fA)*R.range*.8}));for(const fA of NA)_0.explode(fA.x,fA.y,64),ZA(fA,{x:0,y:0},58,Math.max(1,Math.round(GA*.45)),void 0,mA(R))}if(LA&&R.role==="Tanque"&&R.slot===1){const NA=Math.min(8,co(o)-o.hp);NA>0&&(o.hp+=NA,C.show(Y,"heal","+"+Math.ceil(NA)+" HP"),k())}}const gA=3,hA=[0,0,0,0];function qA(R){return hA[R]<=0?!1:(O("Recarga · aguarde "+Math.ceil(hA[R])+" s"),!0)}function JA(){if(J||o.hp<=0||!o.ration||o.hp>=co(o)||qA(3))return!1;o.ration--;const R=Math.min(10,co(o)-o.hp);return o.hp+=R,C.show(Y,"heal","+"+Math.ceil(R)+" HP"),hA[3]=gA,k(),!0}function xA(R){if(!(J||o.hp<=0||document.querySelector("dialog[open]:not(#wardrobe)"))&&!qA(R==="potions"?0:R==="tonics"?1:2))if(R==="potions"){if(!o.potions)return O("Sem poções de vida");const AA=Math.min(30,co(o)-o.hp);if(AA<=0)return O("Vida cheia");o.potions--,o.hp+=AA,C.show(Y,"heal","+"+Math.ceil(AA)+" HP"),hA[0]=gA,k()}else{const AA=R==="tonics"?1:2,oA=AA===1?"tonics":"elixirs";if(E[AA]>0)return O("Efeito já ativo");if(!o[oA])return O("Sem poções de "+(AA===1?"vigor":"defesa"));o[oA]--,E[AA]=15,hA[AA]=gA,O(AA===1?"Vigor · velocidade +20% por 15 s":"Defesa · dano recebido −35% por 15 s"),k()}}window.addEventListener("keydown",R=>{if(R.repeat||R.altKey||R.ctrlKey||R.metaKey||J||document.querySelector("dialog[open]")||!V||o.hp<=0)return;if(rankVisual.travessia.on||rankVisual.sea.sailing&&R.code!=="KeyE")return;const AA=Aa.findIndex(oA=>R.code==="Key"+oA);if(AA>=0){_(AA);return}if(!N){if(R.code==="KeyE"&&(!q.inside||rankVisual.sea.active||rankVisual.cave.name)&&r.nearby(Y)){const loot=r.collect(Y,o);if(loot.gold)we.coin(loot.gold);rankVisual.coletaItens(loot.list);if(g.active.couro===0&&o.materials.bearHide>0)g.active.couro=1;k();return}if((rankVisual.sea.active||rankVisual.cave.name)&&R.code==="KeyE"){q.enter(Y);return}if(R.code==="KeyV"&&q.leave()){k();return}if(R.code==="KeyE"&&q.enter(Y)){k(),lE("victory");return}if(!q.inside){if(R.code==="KeyE"&&Math.hypot(Y.x-4262,Y.y-4358.4)<=113){rzVaultOpen(o,k);return}if(R.code==="KeyE"&&rankVisual.boardNear(Y)){rankVisual.boardOpen(o,globalThis.rzHunts,O);return}if(R.code==="KeyE"&&G>=0){const oA=G,IA=()=>{if(oA===w&&!c.loot(Y,!0))return;const BA=g.interact(oA);oA>=w&&!Vo[oA].use&&BA.endsWith(" · Objetivo cumprido")?rankVisual.coletaItens([{id:"q"+(oA-w),n:1,nome:Vo[oA].label}]):O(BA),k()};oA<w?h(oA,IA):g.next(oA)&&IA()}}}});let rA=-1,P=!1;function v(R){if(R===0&&P)return!1;const lot=rankVisual.npcLot(R,xs);return lot!==void 0?lot===rA:rA<0}function j(R,AA,oA){n&&!i&&!document.querySelector("dialog[open]")&&(i=!0,we.victory(),we.coin(n.gold,0,1.15),SY(n,()=>{q.finish()&&(n.promotion===o.rank&&o.rank&&rankVisual.celebrate(o.rank),n=void 0,i=!1,k())})),Y={x:R.x,y:R.y};if(V&&AA>0&&(nextSave-=AA)<=0){nextSave=5;k()}const{u:IA,v:BA}=no(Y.x,Y.y);rA=q.inside?-1:ge.findIndex(jA=>hn(jA,IA,BA)),P=rA===0&&Math.abs(IA-ge[0].u)<112&&BA>=ge[0].v+ve.wall,!q.inside&&g.next(w)&&!g.ready(w)&&r.hide(Y)&&g.clearGroup(0);const GA=!!g.next(w)&&g.ready(w);if(!q.inside&&g.active.couro!==undefined)g.active.couro=Number(o.materials.bearHide>0);c.setLootEnabled(GA);for(let jA=1;jA<3;jA++)E[jA]=Math.max(0,E[jA]-AA);for(let jA=0;jA<hA.length;jA++)hA[jA]=Math.max(0,hA[jA]-AA);C.update(AA),rzXp.update(AA),rankVisual.coletaPasso(AA),rankVisual.avisoPasso(AA,rankVisual.crossingTitled()),I=Math.max(0,I-AA),m=Math.max(0,m-AA);function LA(jA,gt,Dt=0,bt){if(rankVisual.travessia.on||rankVisual.held.immune||Wt.god||m>0||o.hp<=0||N?.role==="Predador"&&N.slot===2)return;y>0&&(jA*=.5);let iA=!1;if(jA*=1-H().guard,jA=T.receive(rC(jA,e.cuffs,!!E[2],Tc(e)),gt,()=>{q.inside||c.taunt(),iA=!0}),jA===0){O("Esquiva");return}if(jA=rzIntroHit(jA,gt),jA<=0)return;if(q.inside&&gt?.bio)ailment.apply(gt.move?.kind==="roar"?"daze":gt.move?.kind==="charge"&&gt.style?.heavy?"stagger":gt.bio.element,T.mechanics.resistance);F=Math.max(F,Dt*T.mechanics.resistance),YA=0,dA=jA;{const WA=gt,EA=bt?.x??(WA&&Number.isFinite(WA.x)?Y.x-WA.x:0),st=bt?.y??(WA&&Number.isFinite(WA.y)?Y.y-WA.y:0),nt=Math.hypot(EA,st);OA.x=nt?EA/nt:0,OA.y=nt?st/nt:0}C.show(Y,"damage","−"+Math.min(jA,Math.ceil(o.hp)),162,{...OA}),o.hp=Math.max(0,o.hp-jA),we.hurt(0,jA/Math.max(1,co(o))),bt&&(b.x+=bt.x,b.y+=bt.y),m=.28,I=6,O("−"+jA+" HP"+(iA?" · Provocação instintiva · 3 s":"")),k()}AA>0&&(q.inside||c.update(Y,AA,oA,LA,J||o.hp===0||$A),!J&&o.hp>0&&(squad.sync(Y,o,O),q.update(Y,AA,oA,LA)),q.inside||a.update(AA),mQ(AA),YA+=AA,(RA.length||it.length)&&Yt(AA,oA),(HA.length||et.length||qt.length)&&It(AA),!J&&o.hp>0&&rA<0&&s.update(Y,AA,oA,jA=>ZA(jA,{x:0,y:0},80,12))),ailment.advance(AA,q.inside&&!J&&o.hp>0),F=q.inside&&o.hp<=0?0:Math.max(0,F-AA);const NA=T.mechanics.inCombat?T.mechanics.regen:I?0:4;!J&&o.hp>0&&(o.hp=Math.min(co(o),o.hp+AA*NA)),l+=AA,wA=Math.max(0,wA-AA*4);for(let jA=0;jA<D.length;jA++)D[jA]=Math.max(0,D[jA]-AA);if(y=Math.max(0,y-AA),_0.update(AA),(J||o.hp<=0)&&(N=void 0,y=0),N){const jA=f1(N.role,N.slot);jA&&N.t<.52&&!(jA.kind==="dash"&&N.shape==="line")&&(N.shape==="target"&&(N.target.x+=Y.x-N.x,N.target.y+=Y.y-N.y),N.x=Y.x,N.y=Y.y),(N.role==="Atirador"||N.role==="Mago"&&!jA)&&N.t<.52&&(N.shape!=="target"&&(N.target.x+=Y.x-N.x,N.target.y+=Y.y-N.y),N.x=Y.x,N.y=Y.y);const gt=N.t;N.t+=AA/N.seconds,gt<.52&&N.t>=.52&&$(N),N.t>=1&&(N=void 0)}T.update(AA,D,J||o.hp<=0,!!N||d,y,!!N),f=Math.max(0,f-AA),W=Math.max(0,W-AA);rankVisual.closeDistantSpeech(Y,J||o.hp<=0||q.inside);let fA=88;if(G=-1,q.inside){Is(Y,p)>250&&k();return}Vo.forEach((jA,gt)=>{if(gt===w||!v(gt)||!g.ready(gt))return;const Dt=Is(Y,jA);Dt<fA&&(gt<w||g.next(gt))&&(fA=Dt,G=gt)}),GA&&c.loot(Y,!1)&&(G=w),Is(Y,p)>250&&k()}const ailment=(function dungeonEffects(){
+})({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},M1,o.attributes);function k(){B===void 0?B=o.level:o.level>B&&(B=o.level,rankVisual.ascend(),we.levelUp());try{rzStore.write(JSON.stringify({version:1,rzStart:o.rzStart,rzArena:o.rzArena,rzMundo:o.rzMundo,crystals:o.crystals,receipt:n,learned:o.learned,victories:o.victories,portalRank:o.rank,rankClear:!!o.rankClear,earnedPoints:o.unspent+Object.values(o.attributes).reduce((n,a)=>n+a-5,0),ration:o.ration,forge:o.forge,scraps:o.scraps,made:[...o.made],founded:o.founded,guildName:o.guildName,guildRep:o.guildRep,weapons:[...o.weapons],name:o.name,gold:o.gold,potions:o.potions,tonics:o.tonics,elixirs:o.elixirs,trophies:o.trophies,materials:o.materials,drops:r.serialize(),rubro:o.rubro,vault:o.vault||{},correio:o.correio||[],introDone:V,backToBed,rifts:backToBed?rzOutside(q.serialize()):q.serialize(),hunts:a.serialize(),position:backToBed?ma:q.savePoint??Y,hp:backToBed?co(o):o.hp,xp:o.xp,level:o.level,completed:[...o.completed],attributes:o.attributes,cleared:[...g.cleared],active:g.active,tracked:g.tracked,role:o.role})),u=!0,p={...Y}}catch{u=!1}}function X(R){try{const AA=rzStore.read(O);if(AA?.version===1){o.rubro=AA.rubro;o.vault=AA.vault||{};o.correio=Array.isArray(AA.correio)?AA.correio.filter(c=>typeof c==="string"):[];backToBed=AA.backToBed===true;for(const BA of["crystals","gold","ration","potions","tonics","elixirs"])Number.isSafeInteger(AA[BA])&&AA[BA]>=0&&(o[BA]=AA[BA]);if(Number.isSafeInteger(AA.guildRep)&&AA.guildRep>=0&&(o.guildRep=AA.guildRep),(o.rzStart=rankVisual.starterRestore(AA),o.rzArena=rankVisual.arenaRestore(AA),o.rzMundo=rankVisual.mundoRestore(AA)),Array.isArray(AA.weapons))for(const BA of["dragon","lunar","arcane",...bB])AA.weapons.includes(BA)&&o.weapons.add(BA);if(typeof AA.name=="string"&&AA.name.trim()&&(o.name=Array.from(AA.name.trim()).slice(0,16).join("")),EC(o,AA),AA.role&&a.restore(AA.hunts),q.restore(AA.rifts,R),q.victory){const BA=AA.receipt;BA?.rank===q.victory&&Number.isSafeInteger(BA.gold)&&Number.isSafeInteger(BA.xp)&&typeof BA.bonus=="string"?n=BA:q.finish()}for(const key of rankVisual.trophies){const amount=AA.trophies?.[key];if(Number.isSafeInteger(amount)&&amount>0)o.trophies[key]=amount}for(const key of Object.keys(o.materials)){const n=AA.materials?.[key];if(Number.isSafeInteger(n)&&n>=0)o.materials[key]=n}if(!AA.materials&&AA.active?.couro===1&&!AA.completed.includes("couro"))o.materials.bearHide=1;rankVisual.forgeLoad(o,AA.forge),r.restore(AA.drops),V=AA.introDone===!0||AA.completed.length>0||Object.keys(AA.active).length>0||Is(AA.position,Yo)>5;for(const BA of Z0)AA.completed.includes(BA.id)&&(o.completed.add(BA.id),o.unspent+=BA.points);o.level=Number.isSafeInteger(AA.level)&&AA.level>0?AA.level:o.completed.has("jardim")?2:1,B=o.level,o.xp=Number.isSafeInteger(AA.xp)&&AA.xp>=0&&AA.xp<sa(o.level)?AA.xp:0,Number.isInteger(AA.huntPoints)&&AA.huntPoints>0&&(o.huntPoints=Math.min(AA.huntPoints,45),o.unspent+=o.huntPoints),o.level>=2&&(o.unspent+=5);if(Number.isSafeInteger(AA.earnedPoints)&&AA.earnedPoints>=0)o.unspent=AA.earnedPoints;else if(AA.completed.includes("primeiro"))o.unspent++;const oA=Object.fromEntries(Object.keys(o.attributes).map(BA=>[BA,AA.attributes[BA]-5]));if(qM(o,oA),o.hp=AA.hp>0?Math.min(AA.hp,co(o)):co(o),(AA.role==="Tanque"&&(AA.role=o.role="Lutador")),o.role&&AA.role&&Object.hasOwn(R0,AA.role)){const BA=AA.role,[GA,LA]=BA==="Lutador"&&o.attributes.Vigor>o.attributes.Força?["Vigor","Força"]:R0[BA],NA=o.attributes[GA],fA=o.attributes[LA];rankVisual.awakens(BA===rankVisual.starterRole(o.rzStart?.starter),NA,fA)&&(o.role=BA)}PY(o,AA.victories,AA.learned,AA);for(const BA of Z0){const GA=BA.id==="primeiro"&&AA.active[BA.id]===1?0:AA.active[BA.id];!o.completed.has(BA.id)&&Number.isInteger(GA)&&GA>=0&&(g.active[BA.id]=AA.cleared||BA.id==="couro"?Math.min(GA,BA.steps.length):0)}if(Array.isArray(AA.cleared))for(const BA of AA.cleared)BA!==0&&g.clearGroup(BA);if(g.active.couro!==undefined)g.active.couro=Number(o.materials.bearHide>0);rankVisual.classRestore(o,g.active),rankVisual.mundoReady(o,g.active,Ao),g.choose(),g.track(AA.tracked);const IA=q.inside?AA.position:rankVisual.resumeBank(rankVisual.vilaResume(rankVisual.arenaResume(AA.position)),R);Number.isFinite(IA?.x)&&Number.isFinite(IA?.y)&&R(IA.x,IA.y)?Y={...IA}:q.arena?Y={...(q.layout?.entry??q.arrivalFallback??{x:q.arena.x,y:q.arena.y+q.arena.size*.36})}:(AA.upper||Math.hypot(IA?.x-ge[0].x,IA?.y-ge[0].y)<540)&&(Y=ae(ge[0].u,ge[0].v+70))}rzStore.ready();k()}catch{O("Não foi possível ler o progresso local. Salvamento protegido.")}return Y}let nextSave=0;function flushSave(){if(V)k()}function onHidden(){if(document.hidden)flushSave()}document.addEventListener("visibilitychange",onHidden);window.addEventListener("pagehide",flushSave);function K(R){const AA=o.role;qM(o,R)&&(!AA&&o.role&&(rzOps(),f=3.6,W=0,rankVisual.celebrate(o.rank)),k())}function sA(){if(J)return"Voltando para casa…";if(rankVisual.miningOn())return"Minerando · solte E para parar";if((!q.inside||rankVisual.cave.name||rankVisual.sea.active)&&r.nearby(Y))return "E · Recolher saque";const R=q.hint(Y);if(R)return R;if(q.inside)return"";if(r.nearby(Y))return G===w?"E  ·  Recolher couro e saque":"E  ·  Recolher saque";if(G===w)return"E  ·  Recolher couro de urso";{if(!q.inside&&Math.hypot(Y.x-4262,Y.y-4358.4)<=113)return "E  ·  Nilo · Cofre da Vila";const rzB=!q.inside&&rankVisual.boardHint(Y);if(rzB)return rzB}if(G>=0){const AA=g.next(G);return AA?G>=w&&Vo[G].use?"E  ·  "+Vo[G].use.text:"E  ·  "+(G>=w?"Recolher ":AA.id!=="primeiro"&&AA.id!=="operacoes"&&AA.id!=="arma"&&!rankVisual.fieldQuest(AA.id)&&AA.id in g.active&&g.active[AA.id]===AA.steps.length?"Entregar a ":"Falar com ")+Vo[G].label:"E  ·  Conversar com "+Vo[G].label}return""}function tA(){if(!o.role){for(const R of Object.keys(o.attributes))o.unspent+=o.attributes[R]-5,o.attributes[R]=5;o.hp=Math.min(co(o),o.hp),k()}}function nA(R){if(R==="rz-all"){rankVisual.missionsToggle();return}if(J||o.hp<=0)return;if(R==="local"){const IA=q.inside?q.goal:a.markers[0];IA&&A(IA);return}if(q.inside)return;const AA=q.ruptures.find(IA=>IA.id===R);if(AA){A(AA);return}g.track(R);const oA=g.target();g.tracked!==R||!oA||(k(),Ao.includes(oA)?A(ae(oA.u,oA.v-43)):oA===Vo[w]?A(r.hide(Y)??ae(oA.u+60,oA.v)):A(oA))}const L=G4({refund:tA,player:o,ruptures:()=>q.inside?[]:q.ruptures,local:()=>{if(q.objective)return{title:q.location,goal:q.objective,inside:!0};const R=a.current();return R&&{...R,inside:!1}},target:()=>(rankVisual.missionsAll()?"A":"")+g.tracked+":"+g.active[g.tracked]+":"+g.cleared.size+":"+o.completed.size+":"+fieldOrders.map(d=>orderCount(o,d)).join(","),missions:g.list,track:nA,commit:K,hint:()=>{const T=sA();rankVisual.avisoTecla(J||o.hp<=0||document.querySelector("dialog[open]")?"":T,q.inside);return rankVisual.avisoFala(T)},saved:()=>u});function _(R){if(rankVisual.held.active||!V||J||o.hp<=0||!o.role||N||d||D[R]>0||document.querySelector("dialog[open]"))return;if(!ja(o,R)){O("Consulte o livro de habilidades para desbloquear este golpe.");return}if(!T.mechanics.spend(R)){O(o.role==="Mago"?"MP insuficiente":"Vigor insuficiente");return}const AA=q.inside?q.enemies:[...c.mapAnimals,...q.enemies];N=AV(o.role,R,Y,Z,AA),D[R]=N.cd;const oA=f1(o.role,R);oA?.kind==="dash"&&N.shape==="line"&&(N.range+=oA.distance)}function $(R){if(R.slot===0&&R.role==="Mago"&&!q.inside){const items=[];for(let fA=w+1;fA<Vo.length;fA++)if(!Vo[fA].use&&g.next(fA)&&g.ready(fA)&&Is(Y,Vo[fA])<512&&g.interact(fA).endsWith(" · Objetivo cumprido"))items.push({id:"q"+(fA-w),n:1,nome:Vo[fA].label});if(items.length){rankVisual.coletaItens(items);k()}}if(R.role==="Tanque"&&R.slot===3&&(y=6),R.role==="Tanque"&&R.slot===0){if(_0.shout(Y.x,Y.y),!q.inside)for(const NA of c.taunt())_0.taunted(NA);for(const NA of q.enemies)Is(Y,NA)<=320&&NA.ref&&_0.taunted(NA.ref)}const AA=R.role==="Mago"&&R.slot===3,oA=R.role==="Atirador"&&R.slot===1,IA=[],BA=o.attributes[R0[R.role][0]],GA=Math.round((R.damage+Math.floor((BA-rankVisual.awaken.first)*.45)+Sg(e,e.sword))*(1+(R.role==="Mago"?H().magic:R.role==="Atirador"?H().ranged:H().damage)));let LA=!1;if(T.attack(R.range,Math.max(1,GA),(NA,fA)=>{const jA={...R,range:NA};return jA.shape==="target"&&(jA.range=Is(jA,jA.target)),LA=ZA(R,{x:0,y:0},jA.range+jA.radius,fA,(gt,Dt)=>{if(!tV(jA,gt,Dt))return!1;const bt=gt.ref??gt;return AA&&(bt.root=2,_0.imprison(bt,2)),oA&&IA.length<6&&IA.push({x:gt.x,y:gt.y}),!0},mA(R),AA?4.5*T.mechanics.duration:0,false,1+.17*R.slot),LA},!0),oA){const NA=IA.length?IA:[-.31,0,.31].map(fA=>({x:R.x+Math.cos(R.angle+fA)*R.range,y:R.y+Math.sin(R.angle+fA)*R.range*.8}));for(const fA of NA)_0.explode(fA.x,fA.y,64),ZA(fA,{x:0,y:0},58,Math.max(1,Math.round(GA*.45)),void 0,mA(R))}if(LA&&R.role==="Tanque"&&R.slot===1){const NA=Math.min(8,co(o)-o.hp);NA>0&&(o.hp+=NA,C.show(Y,"heal","+"+Math.ceil(NA)+" HP"),k())}}const gA=3,hA=[0,0,0,0];function qA(R){return hA[R]<=0?!1:(O("Recarga · aguarde "+Math.ceil(hA[R])+" s"),!0)}function JA(){if(J||o.hp<=0||!o.ration||o.hp>=co(o)||qA(3))return!1;o.ration--;const R=Math.min(10,co(o)-o.hp);return o.hp+=R,C.show(Y,"heal","+"+Math.ceil(R)+" HP"),hA[3]=gA,k(),!0}function xA(R){if(!(J||o.hp<=0||document.querySelector("dialog[open]:not(#wardrobe)"))&&!qA(R==="potions"?0:R==="tonics"?1:2))if(R==="potions"){if(!o.potions)return O("Sem poções de vida");const AA=Math.min(30,co(o)-o.hp);if(AA<=0)return O("Vida cheia");o.potions--,o.hp+=AA,C.show(Y,"heal","+"+Math.ceil(AA)+" HP"),hA[0]=gA,k()}else{const AA=R==="tonics"?1:2,oA=AA===1?"tonics":"elixirs";if(E[AA]>0)return O("Efeito já ativo");if(!o[oA])return O("Sem poções de "+(AA===1?"vigor":"defesa"));o[oA]--,E[AA]=15,hA[AA]=gA,O(AA===1?"Vigor · velocidade +20% por 15 s":"Defesa · dano recebido −35% por 15 s"),k()}}window.addEventListener("keydown",R=>{if(R.repeat||R.altKey||R.ctrlKey||R.metaKey||J||document.querySelector("dialog[open]")||!V||o.hp<=0)return;if(rankVisual.travessia.on||rankVisual.sea.sailing&&R.code!=="KeyE")return;const AA=Aa.findIndex(oA=>R.code==="Key"+oA);if(AA>=0){_(AA);return}if(!N){if(R.code==="KeyE"&&(!q.inside||rankVisual.sea.active||rankVisual.cave.name)&&r.nearby(Y)){const loot=r.collect(Y,o);if(loot.gold)we.coin(loot.gold);rankVisual.coletaItens(loot.list);if(g.active.couro===0&&o.materials.bearHide>0)g.active.couro=1;k();return}if((rankVisual.sea.active||rankVisual.cave.name)&&R.code==="KeyE"){q.enter(Y);return}if(R.code==="KeyV"&&q.leave()){k();return}if(R.code==="KeyE"&&q.enter(Y)){k(),lE("victory");return}if(!q.inside){if(R.code==="KeyE"&&Math.hypot(Y.x-4262,Y.y-4358.4)<=113){rzVaultOpen(o,k);return}if(R.code==="KeyE"&&rankVisual.boardNear(Y)){rankVisual.boardOpen(o,globalThis.rzHunts,O);return}if(R.code==="KeyE"&&G>=0){const oA=G,IA=()=>{if(oA===w&&!c.loot(Y,!0))return;const BA=g.interact(oA);oA>=w&&!Vo[oA].use&&BA.endsWith(" · Objetivo cumprido")?rankVisual.coletaItens([{id:"q"+(oA-w),n:1,nome:Vo[oA].label}]):O(BA),k()};oA<w?h(oA,IA):g.next(oA)&&IA()}}}});let rA=-1,P=!1;function v(R){if(R===0&&P)return!1;const lot=rankVisual.npcLot(R,xs);return lot!==void 0?lot===rA:rA<0}function j(R,AA,oA){n&&!i&&!document.querySelector("dialog[open]")&&(i=!0,we.victory(),we.coin(n.gold,0,1.15),SY(n,()=>{q.finish()&&(n.promotion===o.rank&&o.rank&&rankVisual.celebrate(o.rank),n=void 0,i=!1,k())})),Y={x:R.x,y:R.y};if(V&&AA>0&&(nextSave-=AA)<=0){nextSave=5;k()}const{u:IA,v:BA}=no(Y.x,Y.y);rA=q.inside?-1:ge.findIndex(jA=>hn(jA,IA,BA)),P=rA===0&&Math.abs(IA-ge[0].u)<112&&BA>=ge[0].v+ve.wall,!q.inside&&g.next(w)&&!g.ready(w)&&r.hide(Y)&&g.clearGroup(0);const GA=!!g.next(w)&&g.ready(w);if(!q.inside&&g.active.couro!==undefined)g.active.couro=Number(o.materials.bearHide>0);c.setLootEnabled(GA);for(let jA=1;jA<3;jA++)E[jA]=Math.max(0,E[jA]-AA);for(let jA=0;jA<hA.length;jA++)hA[jA]=Math.max(0,hA[jA]-AA);C.update(AA),rzXp.update(AA),rankVisual.coletaPasso(AA),rankVisual.avisoPasso(AA,rankVisual.crossingTitled()),I=Math.max(0,I-AA),m=Math.max(0,m-AA);function LA(jA,gt,Dt=0,bt){if(rankVisual.travessia.on||rankVisual.held.immune||Wt.god||m>0||o.hp<=0||N?.role==="Predador"&&N.slot===2)return;y>0&&(jA*=.5);let iA=!1;if(jA*=1-H().guard,jA=T.receive(rC(jA,e.cuffs,!!E[2],Tc(e)),gt,()=>{q.inside||c.taunt(),iA=!0}),jA===0){O("Esquiva");return}if(jA=rzIntroHit(jA,gt),jA<=0)return;if(q.inside&&gt?.bio)ailment.apply(gt.move?.kind==="roar"?"daze":gt.move?.kind==="charge"&&gt.style?.heavy?"stagger":gt.bio.element,T.mechanics.resistance);F=Math.max(F,Dt*T.mechanics.resistance),YA=0,dA=jA;{const WA=gt,EA=bt?.x??(WA&&Number.isFinite(WA.x)?Y.x-WA.x:0),st=bt?.y??(WA&&Number.isFinite(WA.y)?Y.y-WA.y:0),nt=Math.hypot(EA,st);OA.x=nt?EA/nt:0,OA.y=nt?st/nt:0}C.show(Y,"damage","−"+Math.min(jA,Math.ceil(o.hp)),162,{...OA}),o.hp=Math.max(0,o.hp-jA),we.hurt(0,jA/Math.max(1,co(o))),bt&&(b.x+=bt.x,b.y+=bt.y),m=.28,I=6,O("−"+jA+" HP"+(iA?" · Provocação instintiva · 3 s":"")),k()}AA>0&&(q.inside||c.update(Y,AA,oA,LA,J||o.hp===0||$A),!J&&o.hp>0&&(squad.sync(Y,o,O),q.update(Y,AA,oA,LA)),q.inside||a.update(AA),mQ(AA),YA+=AA,(RA.length||it.length)&&Yt(AA,oA),(HA.length||et.length||qt.length)&&It(AA),!J&&o.hp>0&&rA<0&&s.update(Y,AA,oA,jA=>ZA(jA,{x:0,y:0},80,12))),ailment.advance(AA,q.inside&&!J&&o.hp>0),F=q.inside&&o.hp<=0?0:Math.max(0,F-AA);const NA=T.mechanics.inCombat?T.mechanics.regen:I?0:4;!J&&o.hp>0&&(o.hp=Math.min(co(o),o.hp+AA*NA)),l+=AA,wA=Math.max(0,wA-AA*4);for(let jA=0;jA<D.length;jA++)D[jA]=Math.max(0,D[jA]-AA);if(y=Math.max(0,y-AA),_0.update(AA),(J||o.hp<=0)&&(N=void 0,y=0),N){const jA=f1(N.role,N.slot);jA&&N.t<.52&&!(jA.kind==="dash"&&N.shape==="line")&&(N.shape==="target"&&(N.target.x+=Y.x-N.x,N.target.y+=Y.y-N.y),N.x=Y.x,N.y=Y.y),(N.role==="Atirador"||N.role==="Mago"&&!jA)&&N.t<.52&&(N.shape!=="target"&&(N.target.x+=Y.x-N.x,N.target.y+=Y.y-N.y),N.x=Y.x,N.y=Y.y);const gt=N.t;N.t+=AA/N.seconds,gt<.52&&N.t>=.52&&$(N),N.t>=1&&(N=void 0)}T.update(AA,D,J||o.hp<=0,!!N||d,y,!!N),f=Math.max(0,f-AA),W=Math.max(0,W-AA);rankVisual.closeDistantSpeech(Y,J||o.hp<=0||q.inside);let fA=88;if(G=-1,q.inside){Is(Y,p)>250&&k();return}Vo.forEach((jA,gt)=>{if(gt===w||!v(gt)||!g.ready(gt))return;const Dt=Is(Y,jA);Dt<fA&&(gt<w||g.next(gt))&&(fA=Dt,G=gt)}),GA&&c.loot(Y,!1)&&(G=w),Is(Y,p)>250&&k()}const ailment=(function dungeonEffects(){
  const effects={
    daze:{label:'Desorientação',seconds:1.3,speed:.7,color:'#ffdc8c'},
    stagger:{label:'Desequilíbrio',seconds:.65,speed:.52,color:'#ffac78'},
@@ -39093,6 +39244,41 @@ body .stage{width:100vw;height:100dvh;aspect-ratio:auto}
 #rzVault aside{justify-content:flex-end;color:#87e8f0;padding:10px 0}
 #rzVault output{display:block;min-height:22px;font-size:13px}
 #rzVault .action{background:#f3cd87;color:#112a31}#rzVault button:disabled{opacity:.63;cursor:default}
+</style><style>.controls .rz-mail[hidden]{display:none!important}
+.stage .controls .rz-mail svg{width:32px;height:32px;filter:drop-shadow(0 2px 2px #0007)}
+#rzCorreio{width:min(760px,94vw);box-sizing:border-box;max-height:min(620px,92dvh);margin:auto;border:1px solid #ceaa68;border-radius:16px;padding:clamp(12px,2.4vw,24px);background:radial-gradient(ellipse at 18% 0,#195558,transparent 55%),#091c26;color:#ede6cf;font:15px/1.45 system-ui;box-shadow:inset 0 0 0 4px #0c2227,inset 0 0 0 5px #b2935944,0 16px 60px #0009}
+#rzCorreio[open]{display:flex;flex-direction:column}
+#rzCorreio::backdrop{background:#03142096}
+#rzCorreio header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#rzCorreio h2{flex:1;margin:0;color:#ffdfa4;font:700 28px Georgia}
+#rzCorreio h3{margin:0;color:#ffdfa4;font:700 20px/1.25 Georgia}
+#rzCorreio button{cursor:pointer;color:#e2f5ef;background:linear-gradient(#24454b,#132a34);border:1px solid #688485;padding:9px 13px;border-radius:7px;font:600 14px system-ui}
+#rzCorreio button:enabled:hover,#rzCorreio button:focus-visible{border-color:#ffdc91;outline:none;box-shadow:inset 0 0 12px #efbc6144}
+#rzCorreio :is(.action,.rz-mail-all):enabled{background:#f3cd87;border-color:#ffe6b4;color:#112a31}
+#rzCorreio button:disabled{opacity:.63;cursor:default}
+#rzCorreio main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;min-height:0;flex:1;height:420px}
+#rzCorreio :is(nav,article){min-height:0;overflow:auto;background:#04161d85;border:1px solid #c6ae7244;border-radius:10px;padding:10px;box-sizing:border-box}
+#rzCorreio nav{display:flex;flex-direction:column;gap:6px}
+#rzCorreio nav button{text-align:left;display:grid;gap:2px;position:relative;flex:none;font-weight:400;color:#b9cfcc}
+#rzCorreio nav button.nova{color:#fff3d8;padding-right:28px}
+#rzCorreio nav button.nova::after{content:"";position:absolute;right:11px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#ffcf70}
+#rzCorreio nav button[aria-current=true]{border-color:#e7bd72;background:#20464b}
+#rzCorreio nav b{overflow-wrap:anywhere}
+#rzCorreio small{color:#90e8d0;font-size:13px}
+#rzCorreio article{padding:16px}
+#rzCorreio article p{white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
+#rzCorreio ul{list-style:none;margin:14px 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#rzCorreio li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;width:104px;padding:8px;box-sizing:border-box;border:1px solid #c6ae7266;border-radius:9px;background:#0c2a33;text-align:center;font-size:13px}
+#rzCorreio li canvas{width:72px!important;height:auto!important}
+#rzCorreio li:has(canvas[height="252"]){width:132px}
+#rzCorreio li canvas[height="252"]{width:110px!important}
+#rzCorreio li svg{width:52px;height:56px}
+#rzCorreio li>span:not(.nome){font-size:40px;line-height:56px;color:#8feaf2}
+#rzCorreio article .action{width:100%;padding:12px}
+#rzCorreio output{display:block;min-height:21px;margin-top:10px;color:#90e8d0}
+#rzCorreio.vazia nav{display:none}#rzCorreio.vazia main{grid-template-columns:1fr;height:160px}
+#rzCorreio.vazia article{display:grid;place-items:center;text-align:center}
+@media(max-width:600px){#rzCorreio main{grid-template-columns:1fr;grid-template-rows:minmax(74px,34%) 1fr;height:70dvh}#rzCorreio h2{font-size:23px}}
 </style></head>
   <body>
     <main class="stage opening">
@@ -39114,7 +39300,7 @@ body .stage{width:100vw;height:100dvh;aspect-ratio:auto}
       <p class="status" role="status">Carregando cenário…</p>
       <div class="controls">
         
-        <button class="journey-open" type="button" aria-label="Atributos" title="Atributos" aria-controls="attributes" aria-haspopup="dialog">
+        <button class="rz-mail" type="button" aria-label="Correio" title="Correio" aria-haspopup="dialog" hidden><svg viewBox="0 0 40 40" fill="none" stroke="#221a1b" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="34" height="24" rx="3" fill="#e9d3a4" stroke="#fff0c4"/><path fill="#cfae74" d="M4 32 16 20H24L36 32Z"/><path fill="#f8e8c3" stroke="#a37b45" d="M4 10H36L22 23Q20 25 18 23Z"/><circle cx="20" cy="23" r="5" fill="#b13a4b" stroke="#ffd9a0"/><path fill="#ffe2a0" stroke="none" d="M20 19.6 21 22 23.4 23 21 24 20 26.4 19 24 16.6 23 19 22Z"/></svg><span class="j-count" hidden></span></button><button class="journey-open" type="button" aria-label="Atributos" title="Atributos" aria-controls="attributes" aria-haspopup="dialog">
           <svg viewBox="0 0 40 40" fill="none" stroke="#221a1b" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path fill="#c2813c" d="M20 2 36 10 34 26 20 38 6 26 4 10Z"/><path fill="#19434b" stroke="#ffe6aa" d="M20 5 33 12 31 25 20 34 9 25 7 12Z"/><path fill="#fbce73" d="M11 25 11 18 15 16 15 28ZM18 30V13H14L20 6 26 13H22V30L20 32ZM25 28V20L29 18V25Z" stroke="#fff0c1" stroke-width=".9"/><path stroke="#99ead7" stroke-width="2" d="M29 4v10m-5-5h10"/></svg>
           <span class="j-count" hidden></span>
         </button>
