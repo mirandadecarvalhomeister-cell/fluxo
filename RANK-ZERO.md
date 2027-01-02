@@ -5,7 +5,7 @@ No Node 22, execute `npm ci`, `npm run build` e `npm run preview -- --host 127.0
 ## Beta individual
 
 - Em homologação, aplique supabase/migrate_rank_zero.sql e depois supabase/migrate_rank_zero_progress.sql. A função rank_zero_account usa a sessão do Fluxo e devolve o avatar e o inventário de Crystal. Uma conta começa com zero Crystal. Nenhuma recarga ou cobrança está habilitada.
-- Com Supabase ativo, rank_zero_sync guarda a jornada, o ouro e os cortes 5 a 7 por conta. A demonstração offline continua local. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
+- Com Supabase ativo, rank_zero_sync guarda a jornada, o ouro e os cortes 5 a 7 por conta. A demonstração offline continua local. Os preços de teste são 250, 500 e 900 ouro. Os cortes 8 e 9 custam 80 e 120 Crystal. O 8 só é vendido no corpo feminino (Jade): o masculino (Leão) saiu da loja por repetir a Juba, e quem já o usa continua com ele. O validador não mudou. Caçador das Sombras custa 200 Crystal. Mantenha os preços de Crystal sincronizados entre o SQL e profile.js.
 - Os cortes masculinos 10 (Corte baixo), 11 (Raspado), 12 (Moicano) e 13 (Careca) e o feminino 10 (Careca) são livres. Os óculos (glasses, de 0 a 3) também. Antes de publicar a página que os oferece, execute de novo supabase/migrate_rank_zero.sql no banco já configurado: a função anterior só aceita cortes de 0 a 9, recusa salvar os novos e descarta a escolha dos óculos. Um perfil sem o campo glasses fica sem óculos. O arquivo pode rodar mais de uma vez, não muda nenhum avatar salvo, e a página anterior continua funcionando com ele.
 - Para atualizar o cliente, gere Jogar Rank Zero.html no repositório do jogo e copie para public/rank-zero/game.html. Atualize bestiary.json a partir de fieldGuide. O arquivo HTML deve ser o pacote com avatar-hooks.
 - Para testar a migração sem Supabase, instale @electric-sql/pglite em um ambiente de teste e execute node tests/rank-zero-db.mjs na raiz. O teste cria roles e auth.uid simulados apenas em memória.
@@ -49,3 +49,31 @@ Entregar o couro a Kael completa o nível 2 para quem ainda está no primeiro n�
 ## Ladeiras de terra
 
 As 10 ladeiras sobre os rios usam o mesmo gramado do mapa em volta, e a trilha segue a terra da estrada de cada região. A mudança é só de desenho: preços, recompensas, XP, saves e o validador do Supabase não mudam, e nenhuma migração é necessária.
+
+## Medalhas dos apoiadores
+
+As medalhas Bronze, Prata e Ouro têm metal facetado e um reflexo de luz a cada quatro segundos, no nome do personagem e na página Apoiador. Com menos movimento no sistema, o reflexo fica parado. O desenho de Medal (Vale.jsx) usa as mesmas coordenadas e cores de medal, em avatar-hooks.mjs no jogo: mude os dois juntos. A mudança é só visual: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.
+
+## Perfil, amigos e conquistas
+
+As páginas `#jogos/rank-zero/perfil`, `/perfil/Nome`, `/amigos` e `/conquistas` ficam em `src/games/rankzero/Social.jsx`. São exclusivas do site: o jogo não muda e nada aqui altera o combate.
+
+- Antes de publicar o site, aplique `supabase/migrate_rank_zero_social.sql`, depois de `migrate_rank_zero_progress.sql` e `migrate_rank_zero_medals.sql`. Sem ela, as páginas avisam que chegam em breve.
+- As tabelas ficam fechadas. A página só usa `rank_zero_social`, que identifica os outros jogadores pelo nome do caçador e não devolve e-mail nem id de conta. Recusa e bloqueio não geram aviso.
+- As conquistas são calculadas em `rank_zero_feats`, a partir do progresso salvo, e herdam a confiança do validador. Os desenhos ficam em `medalhas.js`.
+- As medalhas de caça, uma por bicho, têm três níveis e usam `supabase/migrate_rank_zero_hunts.sql`, aplicada depois de `migrate_rank_zero_social.sql`. Ela redefine `rank_zero_feats`: se reaplicar a migração social, aplique esta de novo. Um gatilho em `rank_zero_progress` lê só os eventos já aceitos pelo validador e soma em `rank_zero_hunts`. Nos portais, o jogo envia o elenco vencido, e o banco recusa criaturas de outro Rank ou em número maior que o declarado. As metas de `hunts`, em `medalhas.js`, são as de `rank_zero_hunt_goals`. As imagens ficam em `public/rank-zero/caca`.
+- As capas ficam em `public/rank-zero/capas` e são liberadas por `rank_zero_covers`. As imagens de perfil ficam em `public/rank-zero/retratos`, com os retratos das conversas e criaturas desenhadas pelo próprio jogo. Ao incluir uma imagem, atualize `photos` em `social.js` e `rank_zero_photos` no Supabase.
+
+`node tests/rank-zero-social-db.mjs` testa a migração em um banco isolado e compara as listas do site com as do servidor. Precisa de `@electric-sql/pglite`.
+
+## Cabelos dos apoiadores
+
+Os pacotes Bronze, Prata e Ouro liberam 1, 2 e 3 cortes exclusivos em cada corpo: masculinos 14 a 16 e femininos 11 a 13 (planCut, em profile.js). Eles aparecem só em Aparências, nunca na lista de Criar personagem: qualquer conta experimenta, e só quem tem o pacote equipa. Quem já usa um deles continua com ele. A página envia supporter e supportTier ao jogo, que volta ao primeiro corte sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando com os dois. Os retratos da página de apoio ficam em public/rank-zero/cortes. Consulte SUPPORT.md.
+
+## Skin Clima de Verão dos apoiadores
+
+Qualquer pacote de apoiador libera a skin Clima de Verão (outfit verao) nos dois corpos. Ela é só visual: preços, recompensas, XP e saves não mudam. O jogo e a página deduzem a posse de supporter e supportTier, e rank_zero_account recusa salvar o traje sem a titularidade. Antes de publicar, execute no banco migrate_rank_zero_medals.sql e depois migrate_rank_zero.sql de novo. A página anterior continua funcionando. Consulte SUPPORT.md.
+
+## Avisos acima do jogador
+
+As mensagens ficam mais longe do nome do jogador. Missões, recompensas e saque são só texto com contorno; "Portal B surgiu", em qualquer Rank, é a única com caixa de fundo. A mudança é só de desenho: preços, recompensas, XP, saves e o validador não mudam, e nenhuma migração é necessária.

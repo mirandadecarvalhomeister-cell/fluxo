@@ -19,6 +19,7 @@ declare
   item text:=payload->>'item';
   cost integer;
   avatar_data jsonb;
+  need integer;
 begin
   if uid is null then raise exception 'Sessão necessária'; end if;
   select * into p from public.rank_zero_players where player_id=uid for update;
@@ -29,13 +30,24 @@ begin
       payload->>'skin' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'hair' ~ '^#[a-fA-F0-9]{6}$' and
       payload->>'eyes' ~ '^#[a-fA-F0-9]{6}$' and
-      payload->>'style' ~ case payload->>'body' when 'm' then '^([0-9]|1[0-3])$' else '^([0-9]|10)$' end and
+      payload->>'style' ~ case payload->>'body' when 'm' then '^([0-9]|1[0-6])$' else '^([0-9]|1[0-3])$' end and
       coalesce(payload->>'glasses','0') ~ '^[0-3]$' and
-      payload->>'outfit' in ('none','sombrio'),false)
+      payload->>'outfit' in ('none','sombrio','verao'),false)
       then raise exception 'Perfil inválido'; end if;
     if (payload->>'style')::int in (8,9) and not ('hair:'||(payload->>'style'))=any(coalesce(p.owned,'{}'))
       or payload->>'outfit'='sombrio' and not 'skin:sombrio'=any(coalesce(p.owned,'{}'))
       then raise exception 'Cosmético bloqueado'; end if;
+    -- Cortes de apoiador: 14 a 16 no corpo masculino e 11 a 13 no feminino, pelo maior pacote pago.
+    need:=(payload->>'style')::int-case payload->>'body' when 'm' then 13 else 10 end;
+    if need>0 then
+      if not exists(select 1 from public.rank_zero_supporters s where s.player_id=uid and s.tier>=need)
+        then raise exception 'Cosmético bloqueado'; end if;
+    end if;
+    -- Traje de verão: qualquer pacote pago.
+    if payload->>'outfit'='verao' then
+      if not exists(select 1 from public.rank_zero_supporters s where s.player_id=uid)
+        then raise exception 'Cosmético bloqueado'; end if;
+    end if;
     avatar_data:=jsonb_build_object('name',payload->>'name','body',payload->>'body',
       'skin',payload->>'skin','eyes',payload->>'eyes','hair',payload->>'hair',
       'style',(payload->>'style')::int,'outfit',payload->>'outfit',
