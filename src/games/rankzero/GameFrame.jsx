@@ -51,6 +51,10 @@ function bridge(config) {
       if(status&&!status.hidden&&Date.now()<limit)return setTimeout(wait,40);
       send('rz-ready');
     })();
+    // Na abertura a foto do jogador ainda não aparece. A página mantém o próprio botão até ela surgir.
+    const stage=document.querySelector('.stage');
+    const tell=()=>send('rz-photo',!stage.classList.contains('opening'));
+    if(!config.preview&&stage){tell();new MutationObserver(tell).observe(stage,{attributeFilter:['class']})}
   });
   window.addEventListener('message',e=>{
     if(e.source!==parent)return;
@@ -74,7 +78,7 @@ function bridge(config) {
 export default function GameFrame({id,avatar,players=null,preview=false,dir=0,close=false,heads,onHeads,onTurn,onExit,onVault}){
   const ref=useRef(null),initial=useRef(avatar),board=useRef(null),grip=useRef(null),queue=useRef({});
   const [status,notify]=useState('');
-  const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[error,fail]=useState('');
+  const [source,html]=useState(''),[ready,start]=useState(false),[drawn,show]=useState(false),[photo,reveal]=useState(false),[error,fail]=useState('');
   const [load,step]=useState({at:0,say:'Abrindo o portal…'}),[gone,drop]=useState(false);
   function ask(view){
     const q=queue.current;
@@ -106,6 +110,7 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
       if(e.source!==ref.current?.contentWindow||e.origin!=='null')return;
       const {type,data}=e.data||{};
       if(type==='rz-ready'){start(true);step({at:100,say:'O vale espera por você.'});if(!preview)ref.current.focus()}
+      if(type==='rz-photo'&&!preview)reveal(data===true);
       if(type==='rz-error'){console.error(data);fail('Falha ao executar o jogo. Reabra esta página.')}
       if(type==='rz-frame'&&preview){
         board.current?.getContext('2d').clearRect(0,0,720,840);
@@ -200,7 +205,9 @@ export default function GameFrame({id,avatar,players=null,preview=false,dir=0,cl
     {preview&&<canvas ref={board} width="720" height="840" hidden={!drawn} tabIndex={0} role="img" aria-label="Prévia do seu personagem. Arraste ou use as setas para girar." {...turn}/>}
     {!preview&&!gone&&<Loading {...load} error={ready?'':error} leaving={ready} onExit={()=>onExit()}/>}
     {(preview?!ready||error:ready&&error)&&<p role="status">{error||'Preparando o Vale…'}</p>}
-    {!preview&&status&&<small className="rz-sync">{status}</small>}
-    {!preview&&ready&&<button onClick={()=>error?onExit():ready?ref.current.contentWindow.postMessage({type:'exit'},'*'):onExit()}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}
+    {/* Só aparece quando o envio falha. Salvar com sucesso não mostra aviso. */}
+    {!preview&&status&&<small className="rz-sync" role="status">{status}</small>}
+    {/* Depois da abertura, a saída fica na ficha, ao clicar na foto do jogador. */}
+    {!preview&&ready&&(!photo||error)&&<button onClick={()=>error?onExit():ref.current.contentWindow.postMessage({type:'exit'},'*')}>{error?'Voltar ao Fluxo':'Sair do jogo'}</button>}
   </div>
 }
