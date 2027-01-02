@@ -216,6 +216,15 @@ console.log('Curva de XP e arma de classe com picareta OK')
   await assert.rejects(validate(rico,rico,[[n+1,'spend','guardiao:elmo']]),/RZ_ECONOMY/)
 }
 console.log('Preços da armadura do Guardião OK')
+// Árvore do estilo: refazer os pontos e trocar de estilo custam o mesmo no jogo e no servidor.
+{
+  const rico={level:12,xp:0,gold:6000,role:'Lutador',completed:['couro'],victories:0}
+  await validate(rico,{...rico,gold:5000},[[++n,'spend','estilo:refaz']])
+  await validate(rico,{...rico,gold:1000},[[++n,'spend','estilo:troca']])
+  await assert.rejects(validate(rico,{...rico,gold:5001},[[n+1,'spend','estilo:refaz']]),/RZ_ECONOMY/)
+  await assert.rejects(validate({...rico,gold:4999},{...rico,gold:0},[[n+1,'spend','estilo:troca']]),/RZ_ECONOMY/)
+}
+console.log('Preços da árvore do estilo OK')
 // Só um em cada três animais deixa saque. O abate sem saque paga XP e não soma ouro ao próximo do mesmo lugar.
 const hunter={level:3,xp:0,gold:0,role:'Lutador',completed:['couro'],victories:0}
 const bears=(x,y)=>[[++n,'kill','urso',0,x,y],[++n,'kill','urso',0,500,600],[++n,'loot',500,600]]
