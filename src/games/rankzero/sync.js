@@ -42,7 +42,7 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
     const state=await download(id);
     return store(id,await call(id,'buy',state,{item},uuid()),state);
   }
-  function session(id,initial,notify){
+  function session(id,initial,notify,onGates=()=>{}){
     let state=initial, timer, running, conflict, disposed=false;
     function schedule(delay){
       if(!timer&&!disposed&&!conflict)timer=setTimeout(()=>{timer=null;flush().catch(()=>{})},delay);
@@ -58,6 +58,8 @@ export function progressClient({rpc,local,commit,uuid=()=>crypto.randomUUID()}){
       while(state.pending){
         const sent=state;
         const cloud=await call(id,'save',sent,{storage:document(sent.storage)},sent.pending);
+        // Portais abertos pelo servidor: o gasto sai da lista e chega outro no lugar.
+        onGates(cloud.portals);
         const keys=Object.keys(document(sent.storage));
         if(state===sent&&keys.every(k=>sent.storage[k]===cloud.storage[k]))state=store(id,cloud,state);
         else{

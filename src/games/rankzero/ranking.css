@@ -1,0 +1,105 @@
+/* Ranking: pódio, sua posição e lista, na moldura de bronze da criação de personagem. */
+.rz-ranking{--bronze:linear-gradient(140deg,#ae6942,#ffd89e 28%,#955533 48%,#efaf72 81%,#654028);--cut:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);isolation:isolate}
+.rz-ranking:before{content:"";position:absolute;z-index:-1;inset:76px 0 auto;height:600px;background:linear-gradient(#06131999,#061319),url(/rank-zero/vale.png) center 0/cover}
+.rz-page:has(.rz-ranking) .rz-wrap{position:relative;isolation:isolate}
+.rz-rank-head{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.rz-rank-head>:first-child{flex:1 1 320px}
+.rz-page .rz-rank-head h2{margin:0;color:#fff3ce;font-size:clamp(34px,4vw,50px);line-height:1.08}
+.rz-page .rz-rank-head p{margin:12px 0 0;max-width:520px;color:#dbe8e2}
+.rz-rank-head>:last-child{display:grid;gap:10px;justify-items:end}
+.rz-page .rz-rank-head small{letter-spacing:0;color:#90e6d5;font:14px system-ui}
+.rz-rank-tabs{display:flex;gap:8px}
+.rz-page .rz-ranking button{min-height:44px;border-radius:3px;border-color:#bd995d}
+.rz-page .rz-ranking :is(a,button):focus-visible{outline:2px solid #90e6d5;outline-offset:2px}
+.rz-page .rz-rank-tabs button{padding:8px 20px;font-weight:600}
+.rz-page .rz-rank-tabs [aria-pressed=true]{color:#312111;background:linear-gradient(#fbe4af,#dbad68)}
+.rz-page .rz-ranking a{padding:0;color:inherit;overflow-wrap:anywhere}.rz-page .rz-ranking a:hover{color:#f8d290;text-decoration:underline}
+.rz-ranking em{font-style:normal}
+
+.rz-laurel{fill:var(--tone,#8fe3d3);stroke:#10201f;stroke-width:1;pointer-events:none}
+.rz-place-1{--tone:#ffdf9f}.rz-place-2,.rz-place-3{--tone:#8fe3d3}
+.rz-rank{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);color:#07161b;font:700 14px Georgia,serif}
+.rz-rank-E{background:#8aff76}.rz-rank-D{background:#38f5a3}.rz-rank-C{background:#62d9ff}.rz-rank-B{background:#cf90ff}.rz-rank-A{background:#ffd163}.rz-rank-S{background:#ff7a7a}
+.rz-rank-face{display:block;flex:none;width:46px;height:46px;border-radius:50%;background:#3b6a6a;overflow:hidden}
+.rz-rank-face img{display:block;width:100%;height:100%;object-fit:cover}
+
+.rz-podium{list-style:none;display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:34px 0 0;padding:0}
+.rz-podium li{flex:1 1 0;max-width:270px;min-width:0;text-align:center}
+.rz-podium .rz-place-1{order:2}.rz-podium .rz-place-2{order:1}.rz-podium .rz-place-3{order:3}
+.rz-podium li>div{position:relative;width:120px;margin:0 auto}
+.rz-podium .rz-place-1>div{width:156px}
+.rz-podium .rz-rank-face{width:100%;height:auto;aspect-ratio:1;background:none}
+.rz-podium .rz-laurel{position:absolute;left:-17%;top:30%;width:134%}
+.rz-podium section{margin-top:14px;padding:14px 6px 24px;background:linear-gradient(#1b4145,#0b1f25);border-top:3px solid var(--tone)}
+.rz-podium .rz-place-1 section{padding-bottom:42px}.rz-podium .rz-place-3 section{padding-bottom:12px}
+.rz-page .rz-podium b{font:400 40px/1 Georgia,serif;color:var(--tone)}
+.rz-podium strong{display:block;margin:8px 0 6px;font:600 22px/1.2 Georgia,serif}
+.rz-page .rz-podium p{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;margin:4px 0 0;font-size:14px;color:#d0ded8}
+.rz-podium .rz-rank{width:26px;height:26px;font-size:12px}
+.rz-podium p em{color:#ffe5aa;font-weight:700;font-size:18px}
+.rz-page .rz-rank-prize{margin:18px 0;text-align:center;color:#c9dad5}
+
+.rz-rank-me,.rz-rank-list{background:var(--bronze);clip-path:var(--cut);padding:2px;margin-bottom:16px}
+.rz-rank-me>div,.rz-rank-list>table{clip-path:var(--cut);background:linear-gradient(155deg,#17363a,#0b1b21 46%,#102a2f)}
+.rz-rank-me>div{display:flex;align-items:center;gap:18px;padding:12px 22px;background:#183a3e}
+.rz-page .rz-rank-me b{font:400 30px Georgia,serif;color:#90e6d5}
+.rz-rank-me .rz-rank-face{width:56px;height:56px}
+.rz-page .rz-rank-me p{flex:1 1 0;min-width:0;margin:0;color:#d0ded8;font-size:14px}
+.rz-rank-me strong{display:block;font:600 18px Georgia,serif;color:#fcf3dc}
+.rz-rank-me em{color:#ffe5aa;font-weight:700;white-space:nowrap}
+.rz-rank-list table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.rz-rank-list :is(td,th){text-align:left;padding:9px 16px;border-bottom:1px solid #afcfce22;font-weight:400}
+.rz-rank-list thead th{padding-block:14px;font:600 13px system-ui;color:#b9cfca;border-color:#d8b87355}
+.rz-rank-list tr:last-child>*{border-bottom:0}
+.rz-rank-list thead :nth-child(1){width:12%}.rz-rank-list thead :nth-child(3),.rz-rank-list thead :nth-child(4){width:12%}.rz-rank-list thead :nth-child(5){width:22%}
+.rz-rank-list td:first-child{font:400 20px Georgia,serif;color:#f2cf8e}
+.rz-rank-list :is(td,th):last-child{text-align:right}
+.rz-rank-list td:last-child{color:#ffe5aa;font-weight:700}
+.rz-rank-list th>div{display:flex;align-items:center;gap:10px;font:600 18px Georgia,serif}
+.rz-rank-list th em{color:#a9c0bb}
+.rz-rank-mine>*{background:#21505266}
+.rz-page .rz-rank-more{text-align:center}.rz-page .rz-rank-more button{color:#f2cf8e;padding:8px 26px}
+
+.rz-rank-empty{padding:40px 0}
+.rz-page .rz-rank-held{padding:14px 18px;background:#2b2413;border:1px solid #bd995d;color:#ffe5aa}
+.rz-page :is(.rz-rank-medals,.rz-rank-score){margin-top:20px;padding:28px;background:#0c1e24;border:1px solid #947b504f}
+.rz-page :is(.rz-rank-medals,.rz-rank-score) h3{font:400 28px/1.2 Georgia,serif;color:#fff3d5;margin:0 0 18px}
+.rz-rank-score dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:0}
+.rz-rank-score dt{color:#a9c3c1}.rz-rank-score dd{margin:2px 0 0;font:26px/1.2 Georgia,serif;color:#f8d290}
+.rz-page .rz-rank-score p{margin:18px 0 0}
+.rz-rank-medals ul{display:flex;flex-wrap:wrap;gap:20px;list-style:none;margin:0;padding:0;text-align:center}
+.rz-rank-medals span{position:relative;display:grid;place-items:center;width:110px;height:80px}
+.rz-rank-medals .rz-laurel{position:absolute;width:100%}
+.rz-page .rz-rank-medals b{font:400 28px Georgia,serif;color:var(--tone)}
+.rz-rank-engine{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+
+/* Chamada na página inicial do jogo. */
+.rz-page .rz-rank-home{width:min(1160px,88%);margin:44px auto 0}
+.rz-rank-home header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin:0 0 18px;padding:0;border:0}
+.rz-page .rz-rank-home h2{margin:0;color:#fff3ce;font-size:clamp(28px,3vw,40px)}
+.rz-page .rz-rank-home header a{color:#f2cf8e;font-weight:600;padding:10px 0}
+.rz-rank-home>div{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rz-page .rz-rank-home div a{display:block;padding:24px;color:inherit;background:linear-gradient(155deg,#17363a,#0b1b21 60%,#102a2f);border:1px solid #947b504f;border-top:3px solid #dbad68}
+.rz-page .rz-rank-home div a:hover{border-color:#dfbd7c}
+.rz-page .rz-rank-home a:focus-visible{outline:2px solid #90e6d5;outline-offset:2px}
+.rz-page .rz-rank-home h3{margin:0;font:400 26px/1.2 Georgia,serif;color:#fff3d5}
+.rz-page .rz-rank-home p{margin:6px 0 0;font-size:14px;color:#c9dad5}
+.rz-rank-home ol{list-style:none;margin:16px 0 0;padding:0}
+.rz-rank-home li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid #afcfce22}
+.rz-rank-home b{font:400 20px Georgia,serif;color:#f2cf8e}
+.rz-rank-home li span{flex:1;min-width:0;overflow-wrap:anywhere;font:600 17px Georgia,serif;color:#fcf3dc}
+.rz-rank-home em{font-style:normal;font-weight:600;font-size:14px;color:#ffe5aa;white-space:nowrap}
+@media(max-width:860px){.rz-rank-home>div{grid-template-columns:1fr}.rz-ranking:before{inset-block-start:110px;height:480px}}
+@media(max-width:600px){
+  .rz-rank-head>:last-child{justify-items:start}
+  .rz-podium{gap:4px;margin-top:26px}
+  .rz-podium .rz-place-1{order:0}
+  .rz-podium li>div{width:80px}.rz-podium .rz-place-1>div{width:94px}
+  .rz-page .rz-podium section{padding:14px 4px 16px}
+  .rz-page .rz-podium b{font-size:30px}.rz-podium strong{font-size:16px}.rz-podium p em{font-size:16px}
+  .rz-rank-me>div{gap:10px;padding:12px 14px}.rz-page .rz-rank-me b{font-size:24px}.rz-rank-me .rz-rank-face{width:44px;height:44px}
+  .rz-rank-me .rz-rank{display:none}
+  .rz-rank-list :is(td,th){padding:9px 6px}.rz-rank-list th>div{font-size:16px;gap:8px}.rz-rank-list .rz-rank-face{width:38px;height:38px}
+  .rz-rank-list :is(td,th):nth-child(4){display:none}
+  .rz-rank-list thead :nth-child(1){width:15%}.rz-rank-list thead :nth-child(3){width:14%}.rz-rank-list thead :nth-child(5){width:27%}
+}
